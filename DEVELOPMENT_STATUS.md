@@ -20,6 +20,7 @@ _Updated 24 December 2026_
 - Everything each member can read, every email and every log line was searched for their Santa's identity. A new endpoint fails this test until it is added to the search.
 - Withdrawals, blocks and account deletions repair matches, including several at once and one during matching.
 - Breaking eleven rules on purpose, one at a time, each makes a test fail.
+- Found and fixed along the way: a second budget vote clicked before the first had been sent was ignored.
 
 ## Verified in milestone 2
 - 140 API tests, 48 web unit tests (run in two time zones) and 19 browser tests on both desktop and phone, all passing against the production build.

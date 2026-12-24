@@ -14,6 +14,8 @@ import type { PanelProps } from "./types";
 export function BudgetVote({ exchange, send, show }: PanelProps) {
   const { budgeting, viewer, winning_amount_paise: winner, dates, status } = exchange;
   const vote = useMutation({
+    // Votes are sent one after another, so the last one clicked is the one that counts.
+    scope: { id: `vote-${exchange.slug}` },
     mutationFn: (option_id: string) => send<Budgeting>("/votes", "POST", { option_id }),
     onSuccess: (budgeting) => show({ ...exchange, budgeting }),
   });
@@ -72,7 +74,7 @@ export function BudgetVote({ exchange, send, show }: PanelProps) {
           return (
             <li key={option.id}>
               {canVote ? (
-                <button type="button" aria-pressed={mine} className={cn(box, "transition-colors hover:border-forest")} onClick={() => !vote.isPending && !mine && vote.mutate(option.id)}>
+                <button type="button" aria-pressed={mine} className={cn(box, "transition-colors hover:border-forest")} onClick={() => !mine && vote.mutate(option.id)}>
                   <span className="sr-only">Vote for </span>
                   {body}
                 </button>

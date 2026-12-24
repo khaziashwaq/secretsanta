@@ -108,6 +108,11 @@ test("strangers find an exchange, join, vote, see the result, and one leaves", a
   await expect(tab.getByRole("heading", { name: "You're in" })).toBeVisible();
   await expect(tab.getByText("Above your ₹580 limit", { exact: true })).toBeVisible();
   await expect(tab.getByText("Could go above your ₹580 limit")).toBeVisible();
+  // On a slow connection, changing your mind before the first vote has arrived still counts.
+  await tab.route("**/votes", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.continue();
+  });
   await tab.getByRole("button", { name: /₹300/ }).click();
   await expect(tab.getByRole("button", { name: /₹300/ })).toHaveAttribute("aria-pressed", "true");
   await tab.getByRole("button", { name: /₹500/ }).click();
