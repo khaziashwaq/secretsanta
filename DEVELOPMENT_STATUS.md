@@ -2,26 +2,44 @@
 
 _Updated 24 December 2026_
 
-**Now:** planning documents written, awaiting the owner's review.
-**Next:** detailed task plan for milestone 1, then build it.
+**Now:** milestone 1 is built and tested locally. Nothing is deployed.
+**Next:** milestone 2, creating, joining and voting on exchanges.
 
 | Milestone | State |
 |---|---|
-| Planning | Awaiting review |
-| 1 to 7 | Not started |
+| Planning | Done |
+| 1. Landing page, accounts, profiles, addresses | Built, tested locally |
+| 2 to 7 | Not started |
 
-## Decisions awaiting the owner
-- Offer assisted India Post drop-off as the first real shipping method ([why](docs/08-courier-research.md#approaches)).
+## Verified in milestone 1
+- 85 API tests on a real database, 21 web unit tests, and 17 browser tests run on both desktop and phone against the production build.
+- The browser tests cover sign-up, confirmation, login, a second tab, profile, addresses, logout, password reset and deletion. Main pages have no automated WCAG A or AA violations, and public pages fit a 360 px screen.
+- Safety checks were tested by removing each and confirming that a test fails: address ownership, session reuse detection, sign-out on password reset, and binding of encrypted addresses to their owner.
+- The production start command runs with production settings.
+
+## Not verified
+- Real email. Only the development mailbox has been used; Resend has never been called.
+- Deployment to Neon, Render or Vercel, including whether Vercel's visitor address header behaves as documented.
+- Google login. The database is ready for it, and the endpoint answers "not available".
+
+## Choices made while building
+- Sign-up doesn't ask for a username. "Username taken" would complicate a form that must not reveal who has an account; one is generated and can be changed.
+- Profile pictures are eight illustrations, not uploads. This avoids moderation and file storage.
+- Changing a password goes through an emailed link. There is no separate form.
+- Milestone 3 must freeze a copy of each address at matching, because addresses are now edited in place.
+- Exchanges on the public pages are labelled samples until milestone 2.
+
+## Needed from the owner
+- Accounts and a domain to deploy; see [deployment](docs/10-deployment.md).
+- A real support address in `web/config/brand.ts` (now `support@example.com`).
+- Legal review of the terms and privacy drafts before real users.
 
 ## Open risks
 - No courier has confirmed that one account may collect from many private homes.
 - Printed labels may reveal the Santa.
 - Post-booking weight surcharges and payment fees fall on the platform while the fee is ₹0.
 - Data retention rules need legal confirmation.
-
-## Verified so far
-- `docs/schema.sql` loads on PostgreSQL 16; ten integrity rules were tested by attempting to break them.
-- Wireframes checked at 1280 px and 390 px.
+- The India Post tariff on the landing page is typed in by hand (`web/lib/tariff.ts`). Recheck it before launch.
 
 ## Notes for the next session
 - Courier, Render, Vercel and government sites are blocked by the cloud environment's network policy; findings came from search excerpts and a few page reads. Labels in the research document show which.

@@ -1,5 +1,6 @@
 -- Secretly: reference schema (design artefact).
--- Once Alembic migrations exist, the migrations are authoritative and this file is historical.
+-- The Identity tables are built: api/migrations is authoritative for them, and this file matches it.
+-- The rest is the design for later milestones.
 -- Conventions: UUID keys; money = bigint paise (*_paise); timestamptz in UTC; status = text + CHECK
 -- (cheaper to evolve than native enums); every foreign key is indexed.
 -- "Encrypted" columns hold AES-256-GCM output produced by the API, never by Postgres.
@@ -13,6 +14,7 @@ CREATE TABLE users (
   password_hash     text,                         -- argon2id; NULL for Google-only accounts
   role              text NOT NULL DEFAULT 'member' CHECK (role IN ('member','admin')),
   status            text NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','deleted')),
+  token_version     integer NOT NULL DEFAULT 1,   -- raised to end every session at once
   email_verified_at timestamptz,
   phone_verified_at timestamptz,
   adult_attested_at timestamptz NOT NULL,         -- 18+ only
@@ -60,7 +62,7 @@ CREATE TABLE user_profiles (                      -- everything here may be show
   user_id             uuid PRIMARY KEY REFERENCES users ON DELETE CASCADE,
   username            citext NOT NULL UNIQUE CHECK (username ~ '^[a-z0-9_]{3,24}$'),
   display_name        text NOT NULL CHECK (char_length(display_name) BETWEEN 1 AND 40),
-  avatar_url          text,
+  avatar_key          text NOT NULL DEFAULT 'parcel',  -- one of the bundled illustrations
   city                text,
   state_code          text,
   pin_code            text CHECK (pin_code ~ '^[1-9][0-9]{5}$'),  -- private: estimates only
@@ -81,10 +83,10 @@ CREATE TABLE addresses (                          -- one private delivery/pickup
   state_code     text NOT NULL,
   is_default     boolean NOT NULL DEFAULT false,
   created_at     timestamptz NOT NULL DEFAULT now(),
-  archived_at    timestamptz                      -- edits create a new row, so booked parcels keep their address
+  updated_at     timestamptz NOT NULL DEFAULT now()  -- edited in place; matching freezes a copy per assignment
 );
 CREATE INDEX ON addresses (user_id);
-CREATE UNIQUE INDEX one_default_address ON addresses (user_id) WHERE is_default AND archived_at IS NULL;
+CREATE UNIQUE INDEX one_default_address ON addresses (user_id) WHERE is_default;
 
 CREATE TABLE user_blocks (
   blocker_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,

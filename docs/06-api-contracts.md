@@ -1,6 +1,6 @@
 # 6. API contracts
 
-Base path `/api/v1`. JSON. Times are ISO 8601 UTC. Money is integer paise in fields ending `_paise`. Lists use `?cursor=&limit=` and return `{items, next_cursor}`. FastAPI publishes the exact OpenAPI schema; the web client's types are generated from it.
+Base path `/api/v1`. JSON. Times are ISO 8601 UTC. Money is integer paise in fields ending `_paise`. Lists use `?cursor=&limit=` and return `{items, next_cursor}`. FastAPI publishes the exact OpenAPI schema; the web client's types are generated from it (`npm run types` in `web/`).
 
 ```json
 {"error": {"code": "voting_closed", "message": "Voting closed on 12 January at 8:00 pm.", "fields": {}, "request_id": "…"}}
@@ -11,16 +11,17 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | Endpoint | Access | Notes |
 |---|---|---|
 | **Authentication** | | |
-| `POST /auth/register` | P | `{email, password, display_name, username, is_adult, terms_version}`. Always 202 |
+| `POST /auth/register` | P | `{email, password, display_name, is_adult, terms_version}`. Always 202, so it never reveals who has an account. A username is generated and can be changed later |
 | `POST /auth/login` | P | `{access_token, expires_in}` and refresh cookie |
-| `POST /auth/refresh`, `POST /auth/logout` | cookie | Rotates; reuse of an old token returns 401 `session_revoked` |
+| `POST /auth/refresh`, `POST /auth/logout` | cookie | Rotates. Reuse of an old token returns 401 `session_revoked` and ends that login, except within 10 seconds, which covers two tabs |
 | `POST /auth/verify-email`, `/auth/resend-verification` | P | |
 | `POST /auth/forgot-password`, `/auth/reset-password` | P | Reset ends all sessions |
 | `GET /auth/google/start`, `/callback` | P | 501 until configured |
 | **Users** | | |
-| `GET`, `PATCH`, `DELETE /users/me` | U | |
+| `GET`, `PATCH /users/me` | U | |
+| `POST /users/me/delete` | U | `{password}`. Erases profile and addresses, anonymises the account |
 | `GET /users/{username}` | P | Public fields only |
-| `GET`, `POST /users/me/addresses`, `PUT`, `DELETE …/{id}` | U | |
+| `GET`, `POST /users/me/addresses`, `PUT`, `DELETE …/{id}` | U | At most 5 |
 | `POST`, `DELETE /users/{username}/block`, `POST /reports` | V | |
 | `GET`, `POST`, `PATCH /users/me/wishlist` | U | 409 `wishlist_exists` on a second POST |
 | **Exchanges** | | |

@@ -1,0 +1,23 @@
+# Render blueprint for the API. Values marked "sync: false" are typed into Render's dashboard.
+services:
+  - type: web
+    name: secretly-api
+    runtime: python
+    plan: free
+    region: singapore # closest region to India
+    rootDir: api
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    # The free plan has no pre-deploy step, so migrations run on start. They do nothing when current.
+    startCommand: .venv/bin/alembic upgrade head && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /api/v1/health
+    envVars:
+      - { key: PYTHON_VERSION, value: 3.13.5 }
+      - { key: ENVIRONMENT, value: production }
+      - { key: WEB_ORIGIN, sync: false }
+      - { key: DATABASE_URL, sync: false }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: PROXY_SECRET, sync: false }
+      - { key: ADDRESS_KEYS, sync: false }
+      - { key: ADDRESS_KEY_VERSION, value: "1" }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: EMAIL_FROM, sync: false }

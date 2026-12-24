@@ -15,8 +15,8 @@ Browser ──► Vercel: Next.js ──/api/* proxied──► Render: FastAPI 
 | Modular monolith | Matching and booking need plain transactions | Services, message queue |
 | Browser calls `/api` on the web domain, proxied to Render | Vercel and Render's default domains are different sites, so browsers can block the refresh cookie. Proxying makes it first-party and removes CORS | Direct cross-site calls |
 | Synchronous SQLAlchemy with psycopg 3 | Simpler transactions and tests, no async-driver issues with Neon's pooler. Ample for MVP load | asyncpg |
-| Access token (15 min) in memory; refresh token in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie, rotated on use | A stolen refresh token is detected on reuse and its whole family revoked | Tokens in localStorage |
-| PostgreSQL for rate limits, email outbox and idempotency | One source of truth, no extra service | Redis, Celery |
+| Access token (15 min) in memory; refresh token in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie, rotated on use. A token stays usable for 10 seconds after rotation, so two tabs or a lost reply don't log anyone out | A stolen refresh token is detected on reuse and its whole family revoked | Tokens in localStorage |
+| PostgreSQL for rate limits, notification outbox and idempotency | One source of truth, no extra service | Redis, Celery |
 | One idempotent `/internal/tick` | Free Render sleeps after 15 minutes, so in-process timers would silently miss deadlines | APScheduler |
 
 ## Layout
@@ -89,7 +89,7 @@ Argon2id passwords; identical responses whether or not an email exists; rate lim
 | Service | Limit | Consequence |
 |---|---|---|
 | Render free | Sleeps after 15 minutes, about a minute to wake; SMTP ports blocked | Landing page is served by Vercel and cached; Resend is used over HTTPS |
-| Resend free | 100 emails a day, 3,000 a month | A 100-person match uses the whole day. Prioritised outbox: account email first, reveals next, progress in-app only |
+| Resend free | 100 emails a day, 3,000 a month | A 100-person match uses the whole day. Prioritised outbox: reveals first, progress in-app only. Account email is sent straight away instead, so its one-time tokens are never stored |
 | Vercel Hobby | Personal or non-commercial use only | Fine for development; a paid plan is likely needed once payments go live |
 | Neon free | Scales to zero after 5 minutes idle; published compute allowances vary by page | Each tick keeps the database awake about 5 minutes. Every 10 minutes is roughly 90 compute-hours a month at the smallest size, against a published 100 (some pages say 50); hourly is about 15. Hence hourly until launch |
 | Razorpay | 2% + GST per payment, UPI included | About ₹2.17 on a ₹92 label. With a ₹0 platform fee, the platform pays it |
