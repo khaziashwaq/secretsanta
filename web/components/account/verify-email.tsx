@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { ApiError, api, messageOf } from "@/lib/api";
+import { returnPath } from "@/lib/return-path";
 import { useLinkToken } from "@/lib/use-link-token";
 
 /** Asks for a click, because some email scanners open links and would use them up. */
@@ -24,7 +25,7 @@ export function VerifyEmail() {
         <p className="mt-4 text-lg">
           {confirm.isSuccess ? "Next, add a delivery address and a little about yourself." : "Your email is most likely confirmed. Log in to check."}
         </p>
-        <Button asChild className="mt-6"><Link href="/home">Continue</Link></Button>
+        <Button asChild className="mt-6"><Link href={`/login?next=${encodeURIComponent(returnPath() ?? "/home")}`}>Continue</Link></Button>
       </div>
     );
 

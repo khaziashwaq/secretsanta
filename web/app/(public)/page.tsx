@@ -1,8 +1,8 @@
 import { EyeOff, Flag, Lock, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { HiddenName, LabelLine, Parcel, Stamp } from "@/components/brand/parcel";
+import { LandingExchanges } from "@/components/exchange/landing-exchanges";
 import { PriceBreakdown } from "@/components/money/price-breakdown";
-import { LaterSamples, OpenSamples } from "@/components/site/sample-exchanges";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { formatPaise } from "@/lib/money";
@@ -26,7 +26,7 @@ const safety = [
   [Lock, "Your address stays private", "It's encrypted. Your own Santa can open it when they're ready to send, and an administrator can if there's a problem. We record each time."],
   [EyeOff, "Display names only", "Nobody sees your legal name, email or phone number on your profile. Your Santa gets a name and number for the parcel, never your email."],
   [UserCheck, "Adults with confirmed email", "Everyone is 18 or over and confirms their email before joining an exchange."],
-  [Flag, "Help if something goes wrong", "Exchanges will open with reporting, blocking and missing-gift help in place, plus volunteers who step in as backup Santas."],
+  [Flag, "Help if something goes wrong", "Before the first gifts are sent we'll have reporting, blocking and missing-gift help in place, plus volunteers who step in as backup Santas."],
 ] as const;
 
 const testimonials = [
@@ -40,7 +40,7 @@ const questions = [
   { question: "What if the budget is more than I wanted?", answer: "After voting closes you have at least 24 hours to leave, with no penalty. You can also set a private limit, and we'll warn you before anything goes over it." },
   { question: "What happens if there's a tie?", answer: "The lower budget wins, so fewer people are priced out." },
   { question: "Will my recipient find out who I am?", answer: "We never tell them. A printed courier label can carry a sender's name, so we'll show you what's on yours before you send. You can choose to reveal yourself once the gift arrives." },
-  { question: "Can I run one just for people I know?", answer: "Yes. You'll be able to make an exchange private and share an invitation link." },
+  { question: "Can I run one just for people I know?", answer: "Yes. Make the exchange private when you create it, then share its invitation link." },
 ];
 
 export default function LandingPage() {
@@ -82,17 +82,7 @@ export default function LandingPage() {
       </section>
 
       <section className="shell grid gap-12">
-        <div>
-          <h2>Exchanges you could join</h2>
-          <p className="mt-2 mb-6 max-w-[62ch] text-mute">
-            These are samples, to show the kind of thing we have in mind. Real exchanges open soon.
-          </p>
-          <OpenSamples />
-        </div>
-        <div>
-          <h2 className="mb-6">Planned for later</h2>
-          <LaterSamples />
-        </div>
+        <LandingExchanges />
       </section>
 
       <section className="shell">

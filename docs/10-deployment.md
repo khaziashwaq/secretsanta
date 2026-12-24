@@ -13,12 +13,14 @@ Deploy in this order, because each step needs a value from the one before.
    | `DATABASE_URL` | From Neon |
    | `WEB_ORIGIN` | The web address, `https://…`, without a trailing slash |
    | `PROXY_SECRET` | `openssl rand -base64 32` |
+   | `TICK_SECRET` | `openssl rand -base64 32` |
    | `ADDRESS_KEYS` | `{"1":"<openssl rand -base64 32>"}` |
    | `RESEND_API_KEY`, `EMAIL_FROM` | From Resend |
 
    **Keep a copy of `ADDRESS_KEYS` in a password manager.** If it is lost, every stored address is unreadable.
 4. **Vercel.** Import the repository with root directory `web`. Set `API_ORIGIN` (the Render address), `PROXY_SECRET` (the same value) and `SITE_URL`.
-5. **Check.** Sign up with a real address, confirm it, log in, save an address, reload, log out.
+5. **Scheduler.** In the GitHub repository, under Settings, Secrets and variables, Actions, add a *variable* `API_URL` (the Render address, no trailing slash) and a *secret* `TICK_SECRET` (the same value as on Render). `.github/workflows/tick.yml` then runs hourly. GitHub runs schedules only from the default branch, and pauses them after 60 days without repository activity. Deadlines still hold if it stops, but nothing happens until someone opens the exchange.
+6. **Check.** Sign up with a real address, confirm it, log in, save an address, reload, log out. Then create an exchange and run the Scheduler workflow by hand; it should succeed.
 
 The API refuses to start in production with a missing or development secret, and names the ones to fix.
 

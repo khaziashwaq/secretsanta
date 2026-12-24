@@ -1,4 +1,5 @@
-import { Cover, type CoverKey } from "@/components/brand/covers";
+import { Cover } from "@/components/brand/covers";
+import type { CoverKey } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type Sample = { name: string; cover: CoverKey; description: string; size: string; budgets: string };

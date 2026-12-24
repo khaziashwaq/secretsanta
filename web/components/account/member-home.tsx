@@ -6,6 +6,7 @@ import Link from "next/link";
 import { LoadProblem, Loading } from "@/components/site/states";
 import { Button } from "@/components/ui/button";
 import { addressesQuery, meQuery } from "@/lib/queries";
+import { MyExchanges } from "@/components/exchange/my-exchanges";
 import { ResendVerification } from "./resend-verification";
 
 export function MemberHome() {
@@ -41,9 +42,9 @@ export function MemberHome() {
     <>
       <h1 className="break-words">Hello, {me.data.display_name}</h1>
       <p className="mt-4 text-lg">
-        {next === -1 ? "You're all set. We'll have exchanges for you to join soon." : "A few things to do before your first exchange."}
+        {next === -1 ? "You're all set." : "A few things to do before your first exchange."}
       </p>
-      <ol className="mt-8 border-t border-line">
+      {next !== -1 && <ol className="mt-8 border-t border-line">
         {steps.map((step, i) => (
           <li key={step.title} className="flex gap-4 border-b border-line py-5">
             {step.done ? <Check className="mt-0.5 shrink-0 text-forest" aria-hidden /> : <Circle className="mt-0.5 shrink-0 text-field" aria-hidden />}
@@ -57,8 +58,8 @@ export function MemberHome() {
             </div>
           </li>
         ))}
-      </ol>
-      {next === -1 && <Button asChild variant="secondary" className="mt-8"><Link href="/explore">See sample exchanges</Link></Button>}
+      </ol>}
+      <MyExchanges />
     </>
   );
 }

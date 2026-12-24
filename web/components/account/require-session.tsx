@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { LoadProblem, Loading } from "@/components/site/states";
 import { UnreachableError } from "@/lib/api";
+import { forgetReturnPath, rememberReturnPath } from "@/lib/return-path";
 import { useSession } from "@/lib/use-session";
 
 export function RequireSession({ children }: { children: React.ReactNode }) {
@@ -12,7 +13,11 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (status === "signed_out") router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (status === "signed_in") forgetReturnPath(pathname);
+    if (status === "signed_out") {
+      if (pathname !== "/home") rememberReturnPath(pathname);
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    }
   }, [status, pathname, router]);
 
   if (status === "signed_in") return children;

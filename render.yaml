@@ -17,6 +17,7 @@ services:
       - { key: DATABASE_URL, sync: false }
       - { key: JWT_SECRET, generateValue: true }
       - { key: PROXY_SECRET, sync: false }
+      - { key: TICK_SECRET, sync: false }
       - { key: ADDRESS_KEYS, sync: false }
       - { key: ADDRESS_KEY_VERSION, value: "1" }
       - { key: RESEND_API_KEY, sync: false }

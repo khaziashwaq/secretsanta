@@ -1,6 +1,6 @@
 import { expect, expectSoundPage, test } from "./helpers";
 
-for (const path of ["/", "/explore", "/exchanges/new", "/privacy", "/terms", "/login", "/register", "/forgot-password", "/verify-email", "/reset-password", "/nowhere"])
+for (const path of ["/", "/explore", "/privacy", "/terms", "/login", "/register", "/forgot-password", "/verify-email", "/reset-password", "/nowhere"])
   test(`${path} is accessible, fits a 360 px screen, and logs no errors`, async ({ page, isMobile }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && !m.text().includes("404") && errors.push(m.text()));
@@ -16,10 +16,11 @@ test("the landing page leads to both main actions without waking the API", async
   const calls: string[] = [];
   page.on("request", (r) => r.url().includes("/api/") && calls.push(r.url()));
   await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(calls).toEqual([]);
   await page.getByRole("link", { name: "Create an Exchange" }).click();
-  await expect(page).toHaveURL("/exchanges/new");
-  await page.goBack();
+  await expect(page).toHaveURL("/login?next=%2Fexchanges%2Fnew");
+  await page.goto("/");
   await page.getByRole("link", { name: "Explore Exchanges", exact: true }).click();
   await expect(page).toHaveURL("/explore");
-  expect(calls).toEqual([]);
 });

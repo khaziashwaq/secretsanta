@@ -43,6 +43,14 @@ export function TextField({ label, hint, error, optional, className, ...props }:
   );
 }
 
+export function TextAreaField({ label, hint, error, optional, ...props }: Common & React.ComponentProps<"textarea">) {
+  return (
+    <Wrapper {...{ label, hint, error, optional }}>
+      {(aria) => <textarea {...props} {...aria} className={control} />}
+    </Wrapper>
+  );
+}
+
 export function PasswordField({ label, hint, error, ...props }: Common & React.ComponentProps<"input">) {
   const [visible, setVisible] = useState(false);
   return (

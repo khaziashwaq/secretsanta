@@ -22,7 +22,6 @@ Secretly lets strangers across India join a public gift exchange, agree a budget
 
 | Status | What is happening | Moves on when |
 |---|---|---|
-| `draft` | Creator is still editing | Creator publishes |
 | `open` | People join and vote | Joining deadline. Below the minimum: `cancelled` |
 | `voting` | Membership closed, voting continues | Voting deadline |
 | `review` | Budget decided. Anyone may leave without penalty, for at least 24 hours | Matching time. Below the minimum: `cancelled` |

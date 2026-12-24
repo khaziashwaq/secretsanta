@@ -1,8 +1,9 @@
+import { execFileSync } from "node:child_process";
 import { randomInt, randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, test as base, type Page, type PlaywrightWorkerArgs } from "@playwright/test";
 
 const MAILBOX = path.join(__dirname, "../../test-results-mail");
 
@@ -71,4 +72,31 @@ export async function expectSoundPage(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ; ")}`)).toEqual([]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+}
+
+export const E2E_DATABASE = process.env.E2E_DATABASE_URL ?? "postgresql://postgres@localhost:5432/secretly_e2e";
+
+/** Makes a deadline of an exchange have just passed. */
+export function passTime(slug: string, deadline: "join_deadline" | "voting_deadline" | "matching_at") {
+  execFileSync("uv", ["run", "python", path.join(__dirname, "pass_time.py"), E2E_DATABASE, slug, deadline], {
+    cwd: path.join(__dirname, "../../../api"),
+  });
+}
+
+/** A confirmed member who only uses the API, for filling up exchanges quickly. */
+export async function apiMember(playwright: PlaywrightWorkerArgs["playwright"], displayName: string) {
+  const headers = { "x-real-ip": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` };
+  const request = await playwright.request.newContext({ baseURL: "http://localhost:3100", extraHTTPHeaders: headers });
+  const email = newEmail();
+  const send = async (url: string, data: object, extra: Record<string, string> = {}) => {
+    const response = await request.post(`/api/v1${url}`, { data, headers: extra });
+    expect(response.ok(), `${url}: ${await response.text()}`).toBe(true);
+    return response;
+  };
+  await send("/auth/register", { email, password: PASSWORD, display_name: displayName, is_adult: true, terms_version: "2026-12-draft" });
+  const token = new URLSearchParams(new URL(await linkFromEmail(email, "Confirm your email")).hash.slice(1)).get("token");
+  await send("/auth/verify-email", { token });
+  const { access_token } = await (await send("/auth/login", { email, password: PASSWORD })).json();
+  return (url: string, data: object, extra: Record<string, string> = {}) =>
+    send(url, data, { Authorization: `Bearer ${access_token}`, ...extra }).then((r) => r.json());
 }

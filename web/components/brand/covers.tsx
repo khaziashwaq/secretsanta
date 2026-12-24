@@ -1,3 +1,5 @@
+import type { CoverKey } from "@/lib/catalog";
+
 const kraft = "#ddbf92", berry = "#a93636", gold = "#c8932f", cream = "#fbf5e9", forest = "#1c4b36", ink = "#22332a";
 
 const covers = {
@@ -58,9 +60,39 @@ const covers = {
       </>
     ),
   },
-} as const;
-
-export type CoverKey = keyof typeof covers;
+  sweets: {
+    background: forest,
+    drawing: (
+      <>
+        <path d="M120 74h160v36H120z" fill={berry} />
+        <path d="M112 66h176v12H112z" fill={gold} />
+        {[142, 181, 220, 259].map((x) => <circle key={x} cx={x} cy="50" r="18" fill={gold} />)}
+        {[161, 200, 239].map((x) => <circle key={x} cx={x} cy="24" r="18" fill={kraft} />)}
+      </>
+    ),
+  },
+  plants: {
+    background: gold,
+    drawing: (
+      <>
+        <path d="M160 70h80l-10 40h-60z" fill={berry} />
+        <path d="M200 70V26" stroke={forest} strokeWidth="6" />
+        <path d="M200 60c-34 2-48-16-50-38 28 0 48 12 50 38zM200 46c32 0 46-16 48-36-28 0-46 12-48 36z" fill={forest} />
+      </>
+    ),
+  },
+  handmade: {
+    background: berry,
+    drawing: (
+      <>
+        <path d="M222 62 316 14" stroke={kraft} strokeWidth="6" strokeLinecap="round" />
+        <circle cx="190" cy="62" r="42" fill={cream} />
+        <path d="M152 48c26-16 56-12 78 8M149 66c28-14 58-8 76 18M168 26c-16 22-16 50 2 74M192 20c-14 26-12 56 6 82" fill="none" stroke={gold} strokeWidth="4" />
+        <path d="M160 92c-30 24-70 6-110 14" fill="none" stroke={cream} strokeWidth="4" strokeLinecap="round" />
+      </>
+    ),
+  },
+} as const satisfies Record<CoverKey, unknown>;
 
 export function Cover({ name, className }: { name: CoverKey; className?: string }) {
   const { background, drawing } = covers[name];

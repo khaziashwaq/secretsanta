@@ -1,0 +1,28 @@
+# Wakes the API every hour so that passed deadlines take effect even when nobody is looking.
+# Does nothing until the API_URL variable and the TICK_SECRET secret are set; see docs/10-deployment.md.
+name: Scheduler
+
+on:
+  schedule:
+    - cron: "17 * * * *" # away from the busy top of the hour
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: scheduler
+
+jobs:
+  tick:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The header is read from a file so the secret never appears in the process list.
+      - run: |
+          printf 'X-Tick-Secret: %s' "$TICK_SECRET" > header
+          curl --fail-with-body --silent --show-error --max-time 90 --retry 2 --retry-all-errors \
+            --request POST --header @header "$API_URL/api/v1/internal/tick"
+        env:
+          API_URL: ${{ vars.API_URL }}
+          TICK_SECRET: ${{ secrets.TICK_SECRET }}

@@ -1,5 +1,5 @@
 -- Secretly: reference schema (design artefact).
--- The Identity tables are built: api/migrations is authoritative for them, and this file matches it.
+-- The Identity, exchange and voting tables are built: api/migrations is authoritative for them, and this file matches it.
 -- The rest is the design for later milestones.
 -- Conventions: UUID keys; money = bigint paise (*_paise); timestamptz in UTC; status = text + CHECK
 -- (cheaper to evolve than native enums); every foreign key is indexed.
@@ -101,69 +101,67 @@ CREATE INDEX ON user_blocks (blocked_id);
 CREATE TABLE exchanges (
   id                   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   creator_id           uuid NOT NULL REFERENCES users,
+  creation_key         uuid NOT NULL,             -- the client's Idempotency-Key: a retry can't create a second one
   slug                 text NOT NULL UNIQUE,
   name                 text NOT NULL CHECK (char_length(name) BETWEEN 3 AND 80),
   description          text NOT NULL DEFAULT '',
   theme                text NOT NULL,
   cover_key            text NOT NULL,             -- key of a bundled illustration (no uploads in MVP)
   visibility           text NOT NULL CHECK (visibility IN ('public','private')),
-  invite_token_hash    bytea UNIQUE,
-  gift_kind            text NOT NULL DEFAULT 'physical' CHECK (gift_kind IN ('physical','digital')),
-  allowed_states       text[],                    -- NULL = all India
-  min_participants     integer NOT NULL CHECK (min_participants >= 3),
-  max_participants     integer NOT NULL CHECK (max_participants <= 500),
+  invite_version       integer NOT NULL DEFAULT 1, -- the invitation is derived from this and a server secret
+  allowed_states       text[] CHECK (cardinality(allowed_states) > 0),  -- NULL = all India
+  min_participants     integer NOT NULL,
+  max_participants     integer NOT NULL,
   status               text NOT NULL DEFAULT 'open' CHECK (status IN
-                         ('draft','open','voting','review','matched','completed','cancelled')),
+                         ('open','voting','review','matched','completed','cancelled')),
+  cancel_reason        text CHECK (cancel_reason IN ('too_few_people','creator')),
+  winning_amount_paise bigint,
   join_deadline        timestamptz NOT NULL,
   voting_deadline      timestamptz NOT NULL,
   matching_at          timestamptz NOT NULL,
   dispatch_deadline    timestamptz NOT NULL,
   delivery_deadline    timestamptz NOT NULL,
-  winning_option_id    uuid,
   created_at           timestamptz NOT NULL DEFAULT now(),
   updated_at           timestamptz NOT NULL DEFAULT now(),
-  CHECK (min_participants <= max_participants),
+  UNIQUE (creator_id, creation_key),
+  CHECK (min_participants >= 3 AND min_participants <= max_participants AND max_participants <= 500),
   CHECK (join_deadline <= voting_deadline
      AND voting_deadline + interval '24 hours' <= matching_at   -- time to leave if the budget is too high
      AND matching_at < dispatch_deadline
      AND dispatch_deadline < delivery_deadline),
-  CHECK ((visibility = 'private') = (invite_token_hash IS NOT NULL))
+  CHECK ((status = 'cancelled') = (cancel_reason IS NOT NULL)),
+  CHECK (status IN ('open','voting','cancelled') OR winning_amount_paise IS NOT NULL)
 );
-CREATE INDEX ON exchanges (creator_id);
-CREATE INDEX exchanges_discovery ON exchanges (join_deadline) WHERE visibility = 'public' AND status = 'open';
-CREATE INDEX exchanges_due ON exchanges (status, matching_at);
+CREATE INDEX exchanges_discovery ON exchanges (join_deadline, id) WHERE visibility = 'public' AND status = 'open';
+CREATE INDEX ON exchanges (status);
 
-CREATE TABLE exchange_members (
+CREATE TABLE exchange_members (                   -- later milestones add the frozen address and backup_volunteer
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   exchange_id        uuid NOT NULL REFERENCES exchanges,
   user_id            uuid NOT NULL REFERENCES users,
-  address_id         uuid REFERENCES addresses,   -- frozen at matching
   status             text NOT NULL DEFAULT 'active' CHECK (status IN ('active','left','withdrawn','removed')),
   max_total_paise    bigint CHECK (max_total_paise > 0),  -- private spending ceiling
-  backup_volunteer   boolean NOT NULL DEFAULT false,
-  joined_at          timestamptz NOT NULL DEFAULT now(),
+  joined_at          timestamptz NOT NULL,
   ended_at           timestamptz,
   UNIQUE (exchange_id, user_id),                  -- rejoining reactivates this row
-  UNIQUE (id, exchange_id)
+  UNIQUE (id, exchange_id),
+  CHECK ((status = 'active') = (ended_at IS NULL))
 );
 CREATE INDEX ON exchange_members (user_id);
-CREATE INDEX ON exchange_members (address_id);
 
 CREATE TABLE budget_options (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   exchange_id   uuid NOT NULL REFERENCES exchanges ON DELETE CASCADE,
-  amount_paise  bigint NOT NULL CHECK (amount_paise BETWEEN 10000 AND 1000000),
+  amount_paise  bigint NOT NULL CHECK (amount_paise BETWEEN 10000 AND 1000000 AND mod(amount_paise, 100) = 0),
   UNIQUE (exchange_id, amount_paise),
   UNIQUE (id, exchange_id)
 );
-ALTER TABLE exchanges ADD FOREIGN KEY (winning_option_id, id) REFERENCES budget_options (id, exchange_id);
-CREATE INDEX ON exchanges (winning_option_id);
 
 CREATE TABLE budget_votes (
   member_id    uuid PRIMARY KEY,                  -- one vote per member, enforced here
   exchange_id  uuid NOT NULL,
   option_id    uuid NOT NULL,
-  voted_at     timestamptz NOT NULL DEFAULT now(),
+  voted_at     timestamptz NOT NULL,
   FOREIGN KEY (member_id, exchange_id) REFERENCES exchange_members (id, exchange_id) ON DELETE CASCADE,
   FOREIGN KEY (option_id, exchange_id) REFERENCES budget_options (id, exchange_id)
 );

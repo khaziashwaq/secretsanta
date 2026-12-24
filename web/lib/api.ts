@@ -32,8 +32,10 @@ export const sessionHint = {
   clear: () => localStorage.removeItem(HINT),
 };
 
-async function send(path: string, init: { method?: string; body?: unknown } = {}): Promise<Response> {
-  const headers: Record<string, string> = {};
+type Request = { method?: string; body?: unknown; headers?: Record<string, string> };
+
+async function send(path: string, init: Request = {}): Promise<Response> {
+  const headers: Record<string, string> = { ...init.headers };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   if (init.body !== undefined) headers["Content-Type"] = "application/json";
   let response: Response;
@@ -87,11 +89,15 @@ export function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-export async function api<T = void>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+export async function api<T = void>(path: string, init?: Request): Promise<T> {
   let response = await send(path, init);
   if (response.status === 401 && accessToken) {
     const { error } = await response.clone().json();
-    if (error?.code === "not_signed_in" && (await refreshSession())) response = await send(path, init);
+    if (error?.code === "not_signed_in") {
+      // If the session is over this asks again as a visitor, which public pages still answer.
+      await refreshSession();
+      response = await send(path, init);
+    }
   }
   return unwrap<T>(response);
 }

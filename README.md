@@ -2,7 +2,7 @@
 
 Secret Santa for complete strangers across India: join a public exchange, vote on the budget, send one gift, and always know the postage before you pay it.
 
-**Working now:** the landing page, accounts, profiles and an encrypted address book. Exchanges come next; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+**Working now:** the landing page, accounts, profiles, an encrypted address book, and exchanges you can create, find, join and vote in. Matching comes next; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 **Stack:** Next.js and Tailwind (`web/`) on Vercel, FastAPI (`api/`) on Render, PostgreSQL on Neon.
 

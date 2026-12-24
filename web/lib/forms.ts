@@ -10,6 +10,8 @@ export function showErrors<T extends FieldValues>(form: UseFormReturn<T>, error:
       form.setError(name as Path<T>, { message }, { shouldFocus: index === 0 }),
     );
     if (known.length) return null;
+    const others = [...new Set(Object.values(error.fields))];
+    if (others.length) return others.join(" ");
   }
   return messageOf(error);
 }

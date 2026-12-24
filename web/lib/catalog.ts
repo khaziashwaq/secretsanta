@@ -4,6 +4,14 @@ type Schemas = components["schemas"];
 export type Me = Schemas["Me"];
 export type PublicProfile = Schemas["PublicProfile"];
 export type Address = Schemas["AddressOut"];
+export type ExchangeCardData = Schemas["ExchangeCard"];
+export type ExchangeDetail = Schemas["ExchangeDetail"];
+export type ExchangePage = Schemas["ExchangePage"];
+export type Budgeting = Schemas["Budgeting"];
+export type Member = Schemas["MemberOut"];
+export type PostageEstimate = Schemas["PostageEstimate"];
+export type Theme = ExchangeCardData["theme"];
+export type CoverKey = ExchangeCardData["cover_key"];
 export type AvatarKey = Me["avatar_key"];
 export type GiftCategory = Me["liked_categories"][number];
 export type Interest = Me["interests"][number];
@@ -13,6 +21,16 @@ export type StateCode = Address["state_code"];
 export const avatars: Record<AvatarKey, string> = {
   parcel: "Parcel", kite: "Kite", chai: "Chai", marigold: "Marigold",
   book: "Book", lamp: "Lamp", mango: "Mango", peacock: "Peacock",
+};
+
+export const themes: Record<Theme, string> = {
+  anything: "Anything goes", books: "Books", coffee_tea: "Coffee and tea", stationery: "Stationery",
+  snacks: "Snacks and sweets", plants: "Plants", handmade: "Handmade", festive: "Festive",
+};
+
+export const coverNames: Record<CoverKey, string> = {
+  parcels: "Parcels", books: "Books", coffee: "Coffee", stationery: "Stationery",
+  strangers: "Two strangers", sweets: "Sweets", plants: "Plants", handmade: "Yarn",
 };
 
 export const giftCategories: Record<GiftCategory, string> = {

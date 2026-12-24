@@ -245,6 +245,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Discover */
+        get: operations["discover_api_v1_exchanges_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_api_v1_exchanges_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mine */
+        get: operations["mine_api_v1_exchanges_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_api_v1_exchanges__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update */
+        patch: operations["update_api_v1_exchanges__slug__patch"];
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_api_v1_exchanges__slug__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renew Invite
+         * @description Replace the invitation link. Earlier links stop working.
+         */
+        post: operations["renew_invite_api_v1_exchanges__slug__invite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Members */
+        get: operations["list_members_api_v1_exchanges__slug__members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join
+         * @description Joining when already a member changes nothing, so retries are safe.
+         */
+        post: operations["join_api_v1_exchanges__slug__join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set Ceiling */
+        patch: operations["set_ceiling_api_v1_exchanges__slug__membership_patch"];
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Leave */
+        post: operations["leave_api_v1_exchanges__slug__leave_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Budgets */
+        get: operations["budgets_api_v1_exchanges__slug__budgets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Vote */
+        post: operations["vote_api_v1_exchanges__slug__votes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Results */
+        get: operations["results_api_v1_exchanges__slug__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -337,6 +549,57 @@ export interface components {
              */
             id: string;
         };
+        /** BudgetOut */
+        BudgetOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Amount Paise */
+            amount_paise: number;
+            /** Votes */
+            votes: number;
+        };
+        /** Budgeting */
+        Budgeting: {
+            /** Options */
+            options: components["schemas"]["BudgetOut"][];
+            postage: components["schemas"]["PostageEstimate"];
+            /** My Option Id */
+            my_option_id: string | null;
+        };
+        /**
+         * Dates
+         * @description Matching waits a day after voting so people can leave. Later gaps allow for shopping and the post.
+         */
+        Dates: {
+            /**
+             * Join Deadline
+             * Format: date-time
+             */
+            join_deadline: string;
+            /**
+             * Voting Deadline
+             * Format: date-time
+             */
+            voting_deadline: string;
+            /**
+             * Matching At
+             * Format: date-time
+             */
+            matching_at: string;
+            /**
+             * Dispatch Deadline
+             * Format: date-time
+             */
+            dispatch_deadline: string;
+            /**
+             * Delivery Deadline
+             * Format: date-time
+             */
+            delivery_deadline: string;
+        };
         /** DeleteAccountIn */
         DeleteAccountIn: {
             /** Password */
@@ -349,6 +612,161 @@ export interface components {
              * Format: email
              */
             email: string;
+        };
+        /** ExchangeCard */
+        ExchangeCard: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /**
+             * Theme
+             * @enum {string}
+             */
+            theme: "anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive";
+            /**
+             * Cover Key
+             * @enum {string}
+             */
+            cover_key: "parcels" | "books" | "coffee" | "stationery" | "strangers" | "sweets" | "plants" | "handmade";
+            /**
+             * Visibility
+             * @enum {string}
+             */
+            visibility: "public" | "private";
+            /** Allowed States */
+            allowed_states: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB")[] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "voting" | "review" | "matched" | "completed" | "cancelled";
+            /** Cancel Reason */
+            cancel_reason: ("too_few_people" | "creator") | null;
+            /** Member Count */
+            member_count: number;
+            /** Min Participants */
+            min_participants: number;
+            /** Max Participants */
+            max_participants: number;
+            /** Budgets Paise */
+            budgets_paise: number[];
+            /** Winning Amount Paise */
+            winning_amount_paise: number | null;
+            dates: components["schemas"]["Dates"];
+            postage: components["schemas"]["PostageEstimate"];
+        };
+        /** ExchangeCreate */
+        ExchangeCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Theme
+             * @enum {string}
+             */
+            theme: "anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive";
+            /**
+             * Cover Key
+             * @enum {string}
+             */
+            cover_key: "parcels" | "books" | "coffee" | "stationery" | "strangers" | "sweets" | "plants" | "handmade";
+            /**
+             * Visibility
+             * @enum {string}
+             */
+            visibility: "public" | "private";
+            /** Allowed States */
+            allowed_states?: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB")[] | null;
+            /** Min Participants */
+            min_participants: number;
+            /** Max Participants */
+            max_participants: number;
+            /** Budgets Paise */
+            budgets_paise: number[];
+            dates: components["schemas"]["Dates"];
+        };
+        /** ExchangeDetail */
+        ExchangeDetail: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /**
+             * Theme
+             * @enum {string}
+             */
+            theme: "anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive";
+            /**
+             * Cover Key
+             * @enum {string}
+             */
+            cover_key: "parcels" | "books" | "coffee" | "stationery" | "strangers" | "sweets" | "plants" | "handmade";
+            /**
+             * Visibility
+             * @enum {string}
+             */
+            visibility: "public" | "private";
+            /** Allowed States */
+            allowed_states: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB")[] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "voting" | "review" | "matched" | "completed" | "cancelled";
+            /** Cancel Reason */
+            cancel_reason: ("too_few_people" | "creator") | null;
+            /** Member Count */
+            member_count: number;
+            /** Min Participants */
+            min_participants: number;
+            /** Max Participants */
+            max_participants: number;
+            /** Budgets Paise */
+            budgets_paise: number[];
+            /** Winning Amount Paise */
+            winning_amount_paise: number | null;
+            dates: components["schemas"]["Dates"];
+            postage: components["schemas"]["PostageEstimate"];
+            creator: components["schemas"]["Person"] | null;
+            budgeting: components["schemas"]["Budgeting"];
+            viewer: components["schemas"]["Viewer"];
+            /** Invite Token */
+            invite_token: string | null;
+        };
+        /** ExchangePage */
+        ExchangePage: {
+            /** Items */
+            items: components["schemas"]["ExchangeCard"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /**
+         * ExchangeUpdate
+         * @description Only the fields that are sent are changed.
+         */
+        ExchangeUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Theme */
+            theme?: ("anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive") | null;
+            /** Cover Key */
+            cover_key?: ("parcels" | "books" | "coffee" | "stationery" | "strangers" | "sweets" | "plants" | "handmade") | null;
+            /** Max Participants */
+            max_participants?: number | null;
+            /** Budgets Paise */
+            budgets_paise?: number[] | null;
+            dates?: components["schemas"]["Dates"] | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -398,10 +816,80 @@ export interface components {
             /** Disliked Categories */
             disliked_categories: ("books" | "stationery" | "coffee_tea" | "snacks" | "plants" | "handmade" | "home_decor" | "games_puzzles" | "art_craft" | "accessories" | "self_care" | "music" | "kitchen" | "tech_accessories")[];
         };
+        /** MemberOut */
+        MemberOut: {
+            /** Username */
+            username: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Avatar Key
+             * @enum {string}
+             */
+            avatar_key: "parcel" | "kite" | "chai" | "marigold" | "book" | "lamp" | "mango" | "peacock";
+            /** City */
+            city: string | null;
+            /** State Code */
+            state_code: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB") | null;
+        };
+        /** MembershipIn */
+        MembershipIn: {
+            /** Max Total Paise */
+            max_total_paise?: number | null;
+        };
         /** MessageOut */
         MessageOut: {
             /** Message */
             message: string;
+        };
+        /** Person */
+        Person: {
+            /** Username */
+            username: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Avatar Key
+             * @enum {string}
+             */
+            avatar_key: "parcel" | "kite" | "chai" | "marigold" | "book" | "lamp" | "mango" | "peacock";
+        };
+        /** PostageEstimate */
+        PostageEstimate: {
+            /** From Paise */
+            from_paise: number;
+            /** To Paise */
+            to_paise: number;
+            /** Tax Paise */
+            tax_paise: null;
+            /**
+             * Price Kind
+             * @default published_tariff
+             * @constant
+             */
+            price_kind: "published_tariff";
+            /**
+             * Max Weight Grams
+             * @default 500
+             * @constant
+             */
+            max_weight_grams: 500;
+            /**
+             * Source Name
+             * @default India Post Speed Post
+             */
+            source_name: string;
+            /**
+             * Source Url
+             * @default https://www.indiapost.gov.in/mailproducts/domesticservices/speedpostparceldomestic
+             */
+            source_url: string;
+            /**
+             * Effective From
+             * Format: date
+             * @default 2026-08-01
+             */
+            effective_from: string;
         };
         /**
          * ProfileUpdate
@@ -474,6 +962,15 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** Result */
+        Result: {
+            /** Winning Amount Paise */
+            winning_amount_paise: number;
+            /** Tied */
+            tied: boolean;
+            /** Options */
+            options: components["schemas"]["BudgetOut"][];
+        };
         /** SessionOut */
         SessionOut: {
             /** Access Token */
@@ -498,6 +995,34 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * Viewer
+         * @description What applies to the person asking, and to nobody else.
+         */
+        Viewer: {
+            /**
+             * Is Member
+             * @default false
+             */
+            is_member: boolean;
+            /**
+             * Is Creator
+             * @default false
+             */
+            is_creator: boolean;
+            /** Max Total Paise */
+            max_total_paise: number | null;
+            /** Join Block */
+            join_block: ("closed" | "full" | "outside_region" | "state_needed" | "email_not_verified") | null;
+        };
+        /** VoteIn */
+        VoteIn: {
+            /**
+             * Option Id
+             * Format: uuid
+             */
+            option_id: string;
         };
     };
     responses: never;
@@ -1001,6 +1526,461 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicProfile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discover_api_v1_exchanges_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                theme?: ("anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive") | null;
+                state?: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB") | null;
+                budget_max_paise?: number | null;
+                sort?: "closing" | "newest";
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_api_v1_exchanges_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mine_api_v1_exchanges_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeCard"][];
+                };
+            };
+        };
+    };
+    read_api_v1_exchanges__slug__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Invite"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_api_v1_exchanges__slug__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_exchanges__slug__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    renew_invite_api_v1_exchanges__slug__invite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_members_api_v1_exchanges__slug__members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_api_v1_exchanges__slug__join_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Invite"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MembershipIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_ceiling_api_v1_exchanges__slug__membership_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MembershipIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_api_v1_exchanges__slug__leave_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    budgets_api_v1_exchanges__slug__budgets_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Invite"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budgeting"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    vote_api_v1_exchanges__slug__votes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Budgeting"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    results_api_v1_exchanges__slug__results_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Invite"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Result"];
                 };
             };
             /** @description Validation Error */

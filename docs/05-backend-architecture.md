@@ -24,7 +24,7 @@ Browser ──► Vercel: Next.js ──/api/* proxied──► Render: FastAPI 
 ```
 api/app/
   core/        config, db, security, crypto, errors, logging, rate limiting
-  modules/<auth|users|exchanges|voting|wishlists|matching|shipping|payments|notifications|trust|admin>/
+  modules/<auth|users|exchanges (with voting)|wishlists|matching|shipping|payments|notifications|trust|admin>/
                router.py → service.py → repository.py, plus models.py, schemas.py
   jobs/        tick.py
 api/migrations/   api/tests/{unit,integration}/
@@ -55,9 +55,13 @@ A ring also makes withdrawal simple: in A→B→C, if B leaves, A gives to C. Th
 
 Verify the signature over raw bytes, store with a unique event key, return 200, then process. Duplicates do nothing. Late events are recorded but never move a parcel backwards; `delivered` and `returned_to_origin` are final except by an admin. The tick polls live shipments not updated for 6 hours, replays failed webhooks and compares payments with the provider.
 
+## Changing an exchange
+
+Every change locks the exchange row, reads the clock *after* getting the lock, applies any deadline that has passed, and only then acts. So the last place goes to one person, and a vote that waited past the deadline is late. When a person and an exchange are both locked, the person comes first.
+
 ## Scheduler
 
-`tick` runs hourly in development and every 10 minutes for real exchanges: advance exchanges, match, send queued email, sync shipments, expire old data. Every step is safe to repeat and locks its rows with `SKIP LOCKED`. Deadlines are also checked on every request, so a late tick delays a notification but never accepts a late vote. Trigger: a scheduled GitHub Action during development, a Render cron job (from $1 a month) for launch.
+`tick` runs hourly in development and every 10 minutes for real exchanges: advance exchanges, match, send queued email, sync shipments, expire old data. Every step is safe to repeat and locks its rows with `SKIP LOCKED`. Deadlines are also checked on every request, so a late tick delays a notification but never accepts a late vote. A late tick also reaches the same decision as a punctual one: membership is counted as it stood at the joining deadline. Trigger: a scheduled GitHub Action (`.github/workflows/tick.yml`) during development, a Render cron job (from $1 a month) for launch.
 
 ## Shipping provider interface
 

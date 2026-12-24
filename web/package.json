@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
+    "test": "TZ=America/Los_Angeles vitest run && TZ=Pacific/Auckland vitest run",
     "e2e": "playwright test",
     "types": "sh scripts/types.sh"
   },

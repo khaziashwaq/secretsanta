@@ -25,17 +25,20 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `POST`, `DELETE /users/{username}/block`, `POST /reports` | V | |
 | `GET`, `POST`, `PATCH /users/me/wishlist` | U | 409 `wishlist_exists` on a second POST |
 | **Exchanges** | | |
-| `GET /exchanges` | P | `q, theme, state, budget_max_paise, status, sort` |
-| `POST /exchanges` | V K | Includes 2 to 5 `budget_options_paise` |
-| `GET /exchanges/{id}` | P or invite | Includes `cost_estimate`; private without invite: 404 |
-| `PATCH /exchanges/{id}`, `POST …/cancel` | creator | Restricted once others join |
-| `POST /exchanges/{id}/join` | V K | `{invite_token?, max_total_paise?, backup_volunteer?}`. 409 `exchange_full`, `joining_closed`, `already_joined`; 422 `outside_region` |
-| `POST /exchanges/{id}/leave` | M | After matching, needs `{reason}` |
-| `PATCH /exchanges/{id}/membership` | M | Ceiling, volunteering |
-| **Voting** | | |
-| `GET /exchanges/{id}/budgets` | P | Options, counts, estimated totals, own vote if any |
-| `POST /exchanges/{id}/votes` | M | `{option_id}`; creates or replaces. 409 `voting_closed` |
-| `GET /exchanges/{id}/results` | P | 409 `voting_open` before the deadline |
+| `GET /exchanges` | P | Public and still open. `q, theme, state, budget_max_paise, sort=closing\|newest` |
+| `POST /exchanges` | V K | 2 to 5 `budgets_paise` and five `dates`. The creator joins at once |
+| `GET /exchanges/mine` | U | Joined or created, newest first |
+| `GET /exchanges/{slug}` | P or invite | Includes `budgeting`, `postage` and `viewer`. Private exchanges take the invitation in an `X-Invite` header; without it, 404 as if missing |
+| `PATCH /exchanges/{slug}`, `POST …/cancel` | creator | 409 `too_late`: dates are fixed once someone else joins, budgets once someone votes |
+| `POST /exchanges/{slug}/invite` | creator | Replaces a private invitation; the old link stops working |
+| `POST /exchanges/{slug}/join` | V | `{max_total_paise?}`. Joining twice is harmless. 409 `exchange_full`, `joining_closed`; 422 `outside_region`, `state_needed` |
+| `POST /exchanges/{slug}/leave` | M | 204. After matching (milestone 3) it will need a reason |
+| `PATCH /exchanges/{slug}/membership` | M | `{max_total_paise}`, private to the member |
+| `GET /exchanges/{slug}/members` | M | Public profile fields only |
+| **Budget voting** | | |
+| `GET /exchanges/{slug}/budgets` | P or invite | Options, counts, postage estimate, own vote if any |
+| `POST /exchanges/{slug}/votes` | M | `{option_id}`; creates or replaces. 409 `voting_closed` |
+| `GET /exchanges/{slug}/results` | P or invite | 409 `no_result` before the deadline |
 | **Matching** | | |
 | `POST /exchanges/{id}/match` | A, X, K | Returns `{status, participant_count}`, **never pairs** |
 | `POST /exchanges/{id}/rematch` | A K | `{reason}`; refused once any shipment is live |
@@ -57,7 +60,7 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `GET /notifications`, `POST …/{id}/read` | U | |
 | `GET /admin/overview`, `/admin/{exchanges,shipments,payments,reports,disputes,audit-logs}` | A | |
 | `POST /admin/…/{action}` | A K | Every action requires `reason` |
-| `GET /health`, `POST /internal/tick` | P, X | |
+| `GET /health`, `POST /internal/tick` | P, X | The tick needs an `X-Tick-Secret` header; otherwise 404 |
 
 **Quote example.** `tax_paise: null` means the provider did not state tax; the interface must say so.
 

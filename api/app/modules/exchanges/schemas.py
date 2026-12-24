@@ -109,7 +109,7 @@ class BudgetOut(BaseModel):
 class Budgeting(BaseModel):
     options: list[BudgetOut]
     postage: PostageEstimate
-    my_option_id: UUID | None = None
+    my_option_id: UUID | None
 
 
 class Result(BaseModel):
@@ -142,15 +142,15 @@ class Viewer(BaseModel):
 
     is_member: bool = False
     is_creator: bool = False
-    max_total_paise: int | None = None
-    join_block: JoinBlock | None = None
+    max_total_paise: int | None
+    join_block: JoinBlock | None
 
 
 class ExchangeDetail(ExchangeCard):
     creator: Person | None  # null once they have deleted their account
     budgeting: Budgeting
     viewer: Viewer
-    invite_token: str | None = None  # private exchanges, creator only
+    invite_token: str | None  # private exchanges, creator only
 
 
 class ExchangePage(BaseModel):

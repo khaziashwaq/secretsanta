@@ -7,11 +7,12 @@ type Props = {
   trigger: React.ReactNode;
   title: string;
   action: string;
+  dismiss?: string;
   onConfirm: () => void;
   children: React.ReactNode;
 };
 
-export function Confirm({ trigger, title, action, onConfirm, children }: Props) {
+export function Confirm({ trigger, title, action, dismiss = "Keep it", onConfirm, children }: Props) {
   return (
     <AlertDialog.Root>
       <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
@@ -22,7 +23,7 @@ export function Confirm({ trigger, title, action, onConfirm, children }: Props) 
           <AlertDialog.Description className="mt-2 break-words">{children}</AlertDialog.Description>
           <div className="mt-6 flex flex-wrap gap-3">
             <AlertDialog.Action asChild><Button variant="danger" onClick={onConfirm}>{action}</Button></AlertDialog.Action>
-            <AlertDialog.Cancel asChild><Button variant="secondary">Keep it</Button></AlertDialog.Cancel>
+            <AlertDialog.Cancel asChild><Button variant="secondary">{dismiss}</Button></AlertDialog.Cancel>
           </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>

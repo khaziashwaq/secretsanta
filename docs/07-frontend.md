@@ -12,7 +12,7 @@ web/
     ui/         shadcn/ui, restyled with our tokens
     brand/      Parcel  LabelLine  HiddenName  Stamp  Avatar  Cover
     money/      PriceBreakdown  PriceSourceTag
-    exchange/   ExchangeCard  ExchangeFilters  LifecycleTimeline  BudgetVote  CostEstimate  CreateWizard
+    exchange/   ExchangeView  Explorer  ExchangeCard  BudgetVote  JoinPanel  CreatorTools  CreateExchange  EditExchange
     gift/       WishlistEditor  WishlistView  AssignmentReveal
     shipping/   ParcelForm  QuoteOptions  QuoteApproval  OverLimit  TrackingTimeline
   lib/          api client (generated types), auth, dates (Asia/Kolkata), money
@@ -29,6 +29,9 @@ Folders for later milestones are listed so new work has an agreed home.
 - **One way to show money.** `PriceBreakdown` requires a `priceKind`, so an unlabelled price does not compile.
 - **`HiddenName`** renders a hidden sender from no data. The API never sends the name, so there is nothing to find in the page source.
 - **Live votes** refresh every 10 seconds while the page is visible. WebSockets would keep the free server awake for little benefit.
+- **Dates** are always India time, whatever the browser says. Every deadline falls at 8:00 pm.
+- **Invitations** sit after `#` in the link, so they never reach a server log. The browser remembers them through sign-up.
+- **The landing page** shows real exchanges from a cache refreshed in the background, or labelled samples when there are none.
 - **Forms** use React Hook Form and Zod; the server remains the authority.
 - **Every screen** has loading, empty, error and success states, keyboard access, visible focus, and works at 360 px.
 - **Tests:** Vitest for components, Playwright for each milestone's journey, axe checks on key pages.
