@@ -13,6 +13,7 @@ from app.core.errors import AppError
 from app.modules.auth import repository as repo
 from app.modules.auth.models import OneTimeToken, RefreshToken, User
 from app.modules.auth.schemas import RegisterIn
+from app.modules.exchanges import service as exchanges
 from app.modules.notifications import email as mail
 from app.modules.notifications.email import EmailSender
 from app.modules.users import service as users
@@ -195,6 +196,7 @@ def delete_account(session: Session, user_id: UUID, password: str) -> None:
         )
     user = repo.lock_user(session, user_id)
     assert user is not None  # noqa: S101 - rows are never removed
+    exchanges.leave_all(session, user_id)
     users.erase_personal_data(session, user_id)
     repo.revoke_all(session, user_id, _now())
     user.email = f"deleted-{user_id}@deleted.invalid"

@@ -22,3 +22,20 @@ def current_user(
 
 
 CurrentUser = Annotated[User, Depends(current_user)]
+
+
+def optional_user(
+    session: SessionDep, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]
+) -> User | None:
+    """For pages anyone may see. An expired token is still refused, so the client knows to renew it."""
+    return current_user(session, credentials) if credentials else None
+
+
+def verified_user(user: CurrentUser) -> User:
+    if user.email_verified_at is None:
+        raise AppError(403, "email_not_verified", "Confirm your email first.")
+    return user
+
+
+OptionalUser = Annotated[User | None, Depends(optional_user)]
+VerifiedUser = Annotated[User, Depends(verified_user)]

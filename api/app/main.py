@@ -6,7 +6,9 @@ from app.core.config import get_settings
 from app.core.db import SessionDep
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestLogMiddleware, configure_logging
+from app.jobs.tick import router as tick_router
 from app.modules.auth.router import router as auth_router
+from app.modules.exchanges.router import router as exchanges_router
 from app.modules.users.router import router as users_router
 
 
@@ -26,6 +28,8 @@ def create_app() -> FastAPI:
     v1 = APIRouter(prefix="/api/v1")
     v1.include_router(auth_router)
     v1.include_router(users_router)
+    v1.include_router(exchanges_router)
+    v1.include_router(tick_router)
 
     @v1.get("/health", tags=["System"])
     def health(session: SessionDep) -> dict[str, str]:

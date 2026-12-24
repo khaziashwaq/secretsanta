@@ -26,6 +26,7 @@ def update_me(data: ProfileUpdate, user: CurrentUser, session: SessionDep) -> Me
 
 @router.post("/me/delete", status_code=204)
 def delete_me(data: DeleteAccountIn, response: Response, user: CurrentUser, session: SessionDep) -> None:
+    session.commit()  # hand back this request's connection while the counter uses its own
     enforce(get_session_factory(), f"delete:{user.id}", 10, timedelta(minutes=15))
     auth.delete_account(session, user.id, data.password)
     response.delete_cookie(COOKIE, path=COOKIE_PATH)

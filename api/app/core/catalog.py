@@ -15,6 +15,8 @@ Interest = Literal[
     "reading", "cooking", "travel", "cricket", "football", "fitness", "music", "films", "gaming", "gardening",
     "photography", "art", "writing", "history", "science", "pets", "yoga", "dance", "craft", "board_games",
 ]  # fmt: skip
+Theme = Literal["anything", "books", "coffee_tea", "stationery", "snacks", "plants", "handmade", "festive"]
+CoverKey = Literal["parcels", "books", "coffee", "stationery", "strangers", "sweets", "plants", "handmade"]
 # ISO 3166-2:IN
 StateCode = Literal[
     "AN", "AP", "AR", "AS", "BR", "CH", "CG", "DH", "DL", "GA", "GJ", "HR", "HP", "JK", "JH", "KA", "KL", "LA",
@@ -70,3 +72,5 @@ AddressLine = Annotated[str, AfterValidator(_readable), _length(3, 120)]
 OptionalLine = Annotated[str, AfterValidator(clean_text), _length(0, 120)]
 PinCode = Annotated[str, AfterValidator(_pin)]
 IndianMobile = Annotated[str, AfterValidator(_phone)]
+ExchangeName = Annotated[str, AfterValidator(_readable), _length(3, 80)]
+Description = Annotated[str, AfterValidator(clean_text), _length(0, 600)]

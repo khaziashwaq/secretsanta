@@ -72,6 +72,7 @@ class TestSettings:
             environment="production",
             jwt_secret="x" * 40,
             proxy_secret="p" * 40,
+            tick_secret="t" * 40,
             address_keys={1: base64.b64encode(b"r" * 32).decode()},
             resend_api_key="re_1",
             web_origin="https://secretly.example",

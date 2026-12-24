@@ -9,6 +9,7 @@ os.environ["DATABASE_URL"] = f"{_BASE_URL}_{_WORKER}" if _WORKER else _BASE_URL
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
+from uuid import uuid4
 
 import psycopg
 import pytest
@@ -19,6 +20,7 @@ from psycopg import sql
 from sqlalchemy import text
 
 from app.core.db import get_engine
+from app.core.security import issue_access_token
 from app.main import app
 from app.modules.notifications.email import get_email_sender
 
@@ -40,7 +42,7 @@ def database() -> None:
 def db(database: None) -> Iterator[None]:
     yield
     with get_engine().begin() as connection:
-        connection.execute(text("TRUNCATE users, rate_limits CASCADE"))
+        connection.execute(text("TRUNCATE users, rate_limits, exchanges CASCADE"))
 
 
 @dataclass
@@ -96,5 +98,36 @@ def make_user(client: TestClient, outbox: Outbox) -> MakeUser:
         assert session.status_code == 200
         person.headers["Authorization"] = f"Bearer {session.json()['access_token']}"
         return person
+
+    return make
+
+
+@pytest.fixture
+def people(client: TestClient) -> Callable[[int], list[TestClient]]:
+    """Many verified people at once. Skips the sign-up endpoints, which hash passwords slowly by design."""
+
+    def make(count: int) -> list[TestClient]:
+        made = []
+        with get_engine().begin() as connection:
+            for _ in range(count):
+                user_id = uuid4()
+                connection.execute(
+                    text(
+                        "INSERT INTO users (id, email, email_verified_at, adult_attested_at, terms_version)"
+                        " VALUES (:id, :email, now(), now(), 'test')"
+                    ),
+                    {"id": user_id, "email": f"{user_id}@example.com"},
+                )
+                connection.execute(
+                    text(
+                        "INSERT INTO user_profiles (user_id, username, display_name)"
+                        " VALUES (:id, :username, 'Friend')"
+                    ),
+                    {"id": user_id, "username": f"u_{user_id.hex[:20]}"},
+                )
+                person = TestClient(app, base_url="http://testserver/api/v1/")
+                person.headers["Authorization"] = f"Bearer {issue_access_token(user_id, 1)[0]}"
+                made.append(person)
+        return made
 
     return make

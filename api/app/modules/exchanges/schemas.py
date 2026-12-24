@@ -1,0 +1,158 @@
+from datetime import timedelta
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, model_validator
+
+from app.core.catalog import AvatarKey, CoverKey, Description, ExchangeName, StateCode, Theme
+from app.modules.shipping.tariff import PostageEstimate
+
+Status = Literal["open", "voting", "review", "matched", "completed", "cancelled"]
+JoinBlock = Literal["closed", "full", "outside_region", "state_needed", "email_not_verified"]
+
+
+def _budgets(amounts: list[int]) -> list[int]:
+    if len(set(amounts)) != len(amounts):
+        raise ValueError("Each budget must be different.")
+    if any(a % 100 or not 10_000 <= a <= 1_000_000 for a in amounts):
+        raise ValueError("Use whole rupees between ₹100 and ₹10,000.")
+    if not 2 <= len(amounts) <= 5:
+        raise ValueError("Offer 2 to 5 budgets.")
+    return sorted(amounts)
+
+
+Budgets = Annotated[list[int], AfterValidator(_budgets)]
+States = Annotated[
+    list[StateCode], Field(min_length=1, max_length=36), AfterValidator(lambda v: sorted(set(v)))
+]
+Ceiling = Annotated[int, Field(ge=10_000, le=10_000_000)]
+
+
+class Dates(BaseModel):
+    """Matching waits a day after voting so people can leave. Later gaps allow for shopping and the post."""
+
+    join_deadline: AwareDatetime
+    voting_deadline: AwareDatetime
+    matching_at: AwareDatetime
+    dispatch_deadline: AwareDatetime
+    delivery_deadline: AwareDatetime
+
+    @model_validator(mode="after")
+    def in_order(self) -> Self:
+        if self.voting_deadline < self.join_deadline:
+            raise ValueError("Voting can't close before joining does.")
+        if self.matching_at < self.voting_deadline + timedelta(hours=24):
+            raise ValueError("Leave at least 24 hours between voting and matching.")
+        if self.dispatch_deadline < self.matching_at + timedelta(days=3):
+            raise ValueError("Give people at least 3 days to buy and send.")
+        if self.delivery_deadline < self.dispatch_deadline + timedelta(days=4):
+            raise ValueError("Allow at least 4 days for the post.")
+        return self
+
+
+class ExchangeCreate(BaseModel):
+    name: ExchangeName
+    description: Description = ""
+    theme: Theme
+    cover_key: CoverKey
+    visibility: Literal["public", "private"]
+    allowed_states: States | None = None
+    min_participants: Annotated[int, Field(ge=3, le=500)]
+    max_participants: Annotated[int, Field(ge=3, le=500)]
+    budgets_paise: Budgets
+    dates: Dates
+
+    @model_validator(mode="after")
+    def room_for_the_minimum(self) -> Self:
+        if self.max_participants < self.min_participants:
+            raise ValueError("The most can't be lower than the fewest.")
+        return self
+
+
+class ExchangeUpdate(BaseModel):
+    """Only the fields that are sent are changed."""
+
+    name: ExchangeName | None = None
+    description: Description | None = None
+    theme: Theme | None = None
+    cover_key: CoverKey | None = None
+    max_participants: Annotated[int, Field(ge=3, le=500)] | None = None
+    budgets_paise: Budgets | None = None
+    dates: Dates | None = None
+
+
+class MembershipIn(BaseModel):
+    max_total_paise: Ceiling | None = None
+
+
+class VoteIn(BaseModel):
+    option_id: UUID
+
+
+class Person(BaseModel):
+    username: str
+    display_name: str
+    avatar_key: AvatarKey
+
+
+class MemberOut(Person):
+    city: str | None
+    state_code: StateCode | None
+
+
+class BudgetOut(BaseModel):
+    id: UUID
+    amount_paise: int
+    votes: int
+
+
+class Budgeting(BaseModel):
+    options: list[BudgetOut]
+    postage: PostageEstimate
+    my_option_id: UUID | None = None
+
+
+class Result(BaseModel):
+    winning_amount_paise: int
+    tied: bool
+    options: list[BudgetOut]
+
+
+class ExchangeCard(BaseModel):
+    slug: str
+    name: str
+    description: str
+    theme: Theme
+    cover_key: CoverKey
+    visibility: Literal["public", "private"]
+    allowed_states: list[StateCode] | None
+    status: Status
+    cancel_reason: Literal["too_few_people", "creator"] | None
+    member_count: int
+    min_participants: int
+    max_participants: int
+    budgets_paise: list[int]
+    winning_amount_paise: int | None
+    dates: Dates
+    postage: PostageEstimate
+
+
+class Viewer(BaseModel):
+    """What applies to the person asking, and to nobody else."""
+
+    is_member: bool = False
+    is_creator: bool = False
+    max_total_paise: int | None = None
+    join_block: JoinBlock | None = None
+
+
+class ExchangeDetail(ExchangeCard):
+    creator: Person | None  # null once they have deleted their account
+    budgeting: Budgeting
+    viewer: Viewer
+    invite_token: str | None = None  # private exchanges, creator only
+
+
+class ExchangePage(BaseModel):
+    items: list[ExchangeCard]
+    next_cursor: str | None

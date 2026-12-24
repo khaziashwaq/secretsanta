@@ -7,6 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_JWT_SECRET = "development-only-secret-never-use-in-production"
 DEV_PROXY_SECRET = "development-proxy-secret"
+DEV_TICK_SECRET = "development-tick-secret"
 DEV_ADDRESS_KEY = base64.b64encode(b"development-only-32-byte-key-!!!").decode()
 
 
@@ -20,6 +21,8 @@ class Settings(BaseSettings):
 
     jwt_secret: SecretStr = SecretStr(DEV_JWT_SECRET)
     proxy_secret: SecretStr = SecretStr(DEV_PROXY_SECRET)
+    # Sent by the scheduler that applies deadlines.
+    tick_secret: SecretStr = SecretStr(DEV_TICK_SECRET)
     # Version to base64 key, e.g. {"1": "..."}. Keep old versions until every row is re-encrypted.
     address_keys: dict[int, SecretStr] = Field(default_factory=lambda: {1: SecretStr(DEV_ADDRESS_KEY)})
     address_key_version: int = 1
@@ -60,6 +63,11 @@ class Settings(BaseSettings):
                 problems.append("JWT_SECRET")
             if self.proxy_secret.get_secret_value() == DEV_PROXY_SECRET:
                 problems.append("PROXY_SECRET")
+            if (
+                len(self.tick_secret.get_secret_value()) < 32
+                or self.tick_secret.get_secret_value() == DEV_TICK_SECRET
+            ):
+                problems.append("TICK_SECRET")
             if any(k.get_secret_value() == DEV_ADDRESS_KEY for k in self.address_keys.values()):
                 problems.append("ADDRESS_KEYS")
             if self.resend_api_key is None:
