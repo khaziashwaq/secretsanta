@@ -12,7 +12,7 @@ export async function LandingExchanges() {
         <h2>Start one of these</h2>
         <p className="mt-2 mb-6 max-w-[62ch] text-mute">
           {exchanges ? "Nothing is open to join just yet, so you could be first. Here are some ideas." : "A few ideas for an exchange."}{" "}
-          <Link href="/exchanges/new" className="underline">Create an exchange</Link>
+          <Link href="/exchanges/new" className="underline">Start your own</Link>
         </p>
         <SampleExchanges />
       </div>
