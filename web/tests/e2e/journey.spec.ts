@@ -26,13 +26,40 @@ test("a new person signs up, sets up their account, and later deletes it", async
   await page.getByRole("textbox", { name: "Display name" }).fill("मेहर");
   await page.getByLabel("State").selectOption("Meghalaya");
   await page.getByText("Reading", { exact: true }).click();
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Profile saved.")).toBeVisible();
+  await expectSoundPage(page);
+
+  await page.goto("/home");
+  await page.getByRole("link", { name: "Make a wishlist" }).click();
+  await expectSoundPage(page);
+  await page.getByLabel("Idea 1", { exact: true }).fill("A Ruskin Bond paperback");
+  await page.getByLabel("Idea 3", { exact: true }).fill("Filter coffee");
+  await page.getByLabel("Link for idea 3").fill("http://example.com/coffee");
+  await page.getByLabel("Details for idea 2").fill("Dotted, A5");
   await page.getByRole("group", { name: "Gifts I'd enjoy" }).getByText("Books", { exact: true }).click();
   await page.getByRole("group", { name: "Gifts I'd rather not get" }).getByText("Books", { exact: true }).click();
   await expect(page.getByText("Books can't be in both lists.")).toBeVisible();
   await page.getByRole("group", { name: "Gifts I'd rather not get" }).getByText("Books", { exact: true }).click();
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Profile saved.")).toBeVisible();
+  await page.getByRole("button", { name: "Save wishlist" }).click();
+  await expect(page.getByText("Say what it is.")).toBeVisible();
+  await page.getByLabel("Details for idea 2").fill("");
+  await page.getByRole("button", { name: "Save wishlist" }).click();
+  // The gap has closed, and the message sits beside the idea it is about.
+  await expect(page.getByLabel("Idea 2", { exact: true })).toHaveValue("Filter coffee");
+  await expect(page.getByLabel("Link for idea 2")).toHaveAttribute("aria-invalid", "true");
   await expectSoundPage(page);
+  await page.getByLabel("Link for idea 2").fill("example.com/coffee");
+  await page.getByRole("button", { name: "Save wishlist" }).click();
+  await expect(page.getByText("Wishlist saved. Add 1 more idea to be matched.")).toBeVisible();
+  await page.getByLabel("Idea 3", { exact: true }).fill("A dotted notebook");
+  await page.getByRole("button", { name: "Add another idea" }).click();
+  await page.getByLabel("Please avoid").fill("Scented candles.");
+  await page.getByRole("button", { name: "Save wishlist" }).click();
+  await expect(page.getByText("Wishlist saved. It's ready for your Santa.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Link for idea 2")).toHaveValue("https://example.com/coffee");
+  await expect(page.getByRole("checkbox", { name: "Books" }).first()).toBeChecked();
 
   await page.goto("/addresses");
   await page.getByRole("button", { name: "Add an address" }).click();

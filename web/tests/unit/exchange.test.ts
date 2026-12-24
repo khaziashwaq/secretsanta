@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { exchangeSchema, newExchange } from "@/components/exchange/form";
-import type { PostageEstimate } from "@/lib/catalog";
+import type { ExchangeCardData, PostageEstimate } from "@/lib/catalog";
 import { addDays, dayOf, deadlineOn, formatMoment } from "@/lib/dates";
-import { limitCheck, parseRupees, placeOf } from "@/lib/exchange";
+import { hostOf, limitCheck, parseRupees, placeOf, standing } from "@/lib/exchange";
 import { rememberReturnPath, returnPath, forgetReturnPath } from "@/lib/return-path";
 
 describe("dates are India time in any browser", () => {
@@ -72,4 +72,12 @@ it("remembers where someone was going, for a day", () => {
   expect(returnPath()).toBeNull();
   localStorage.setItem("return-path", "nonsense");
   expect(returnPath()).toBeNull();
+});
+
+it("says why an exchange was cancelled without mentioning anyone", () => {
+  expect(standing({ status: "cancelled", cancel_reason: "no_match", winning_amount_paise: null } as ExchangeCardData)).toBe("Cancelled, because we couldn't match everyone.");
+});
+
+it("names where a link goes", () => {
+  expect(hostOf("https://www.example.com/a?b=c")).toBe("example.com");
 });

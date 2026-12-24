@@ -18,7 +18,11 @@ export function AddressBook() {
   const queries = useQueryClient();
   const addresses = useQuery(addressesQuery);
   const [editing, setEditing] = useState<string | "new" | null>(null);
-  const refresh = () => queries.invalidateQueries({ queryKey: addressesQuery.queryKey });
+  const refresh = () => {
+    // An exchange page may be waiting for an address.
+    void queries.invalidateQueries({ queryKey: ["exchange"] });
+    return queries.invalidateQueries({ queryKey: addressesQuery.queryKey });
+  };
   const remove = useMutation({
     mutationFn: (id: string) => api(`/users/me/addresses/${id}`, { method: "DELETE" }),
     onSettled: refresh,

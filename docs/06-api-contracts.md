@@ -22,8 +22,10 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `POST /users/me/delete` | U | `{password}`. Erases profile and addresses, anonymises the account |
 | `GET /users/{username}` | P | Public fields only |
 | `GET`, `POST /users/me/addresses`, `PUT`, `DELETE …/{id}` | U | At most 5 |
-| `POST`, `DELETE /users/{username}/block`, `POST /reports` | V | |
-| `GET`, `POST`, `PATCH /users/me/wishlist` | U | 409 `wishlist_exists` on a second POST |
+| `GET /users/me/blocks` | U | |
+| `POST`, `DELETE /users/{username}/block` | V, U | 204, whether or not it changed a match. 20 blocks a day |
+| `POST /reports` | V | Milestone 4 |
+| `GET`, `PUT /users/me/wishlist` | U | `{items: [{title, url, note}], avoid, note}`, replaced as a whole. 409 `wishlist_in_use` below three ideas once matched |
 | **Exchanges** | | |
 | `GET /exchanges` | P | Public and still open. `q, theme, state, budget_max_paise, sort=closing\|newest` |
 | `POST /exchanges` | V K | 2 to 5 `budgets_paise` and five `dates`. The creator joins at once |
@@ -32,7 +34,7 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `PATCH /exchanges/{slug}`, `POST …/cancel` | creator | 409 `too_late`: dates are fixed once someone else joins, budgets once someone votes |
 | `POST /exchanges/{slug}/invite` | creator | Replaces a private invitation; the old link stops working |
 | `POST /exchanges/{slug}/join` | V | `{max_total_paise?}`. Joining twice is harmless. 409 `exchange_full`, `joining_closed`; 422 `outside_region`, `state_needed` |
-| `POST /exchanges/{slug}/leave` | M | 204. After matching (milestone 3) it will need a reason |
+| `POST /exchanges/{slug}/leave` | M | 204. After matching it needs `{reason}`: `budget`, `postage`, `time` or `other`; otherwise 422 `reason_needed` |
 | `PATCH /exchanges/{slug}/membership` | M | `{max_total_paise}`, private to the member |
 | `GET /exchanges/{slug}/members` | M | Public profile fields only |
 | **Budget voting** | | |
@@ -40,9 +42,10 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `POST /exchanges/{slug}/votes` | M | `{option_id}`; creates or replaces. 409 `voting_closed` |
 | `GET /exchanges/{slug}/results` | P or invite | 409 `no_result` before the deadline |
 | **Matching** | | |
-| `POST /exchanges/{id}/match` | A, X, K | Returns `{status, participant_count}`, **never pairs** |
-| `POST /exchanges/{id}/rematch` | A K | `{reason}`; refused once any shipment is live |
-| `GET /exchanges/{id}/my-assignment` | M | Recipient's public profile and wishlist, or 404 `not_matched` |
+| `POST /exchanges/{slug}/match` | A | Applies what is due; never early, never twice. Returns `{status, participant_count}`, **never pairs** |
+| `POST /exchanges/{slug}/rematch` | A | `{reason}`. From milestone 5, refused once any shipment is live |
+| `GET /exchanges/{slug}/my-assignment` | M | Recipient's public profile, city, state, preferences and wishlist, or 404 `not_matched` |
+| `POST /exchanges/{slug}/my-assignment/open` | M | The same, and remembers the parcel was opened |
 | `POST /assignments/{id}/address` | S | Reveals the address; audited. POST because it has a recorded effect |
 | **Shipping** | | |
 | `POST /shipments/quote` | S | `{assignment_id, weight_grams, length_mm, width_mm, height_mm, origin_address_id}` |
@@ -57,7 +60,8 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `POST /payments/verify` | S | |
 | `POST /payments/webhook` | signature | Raw-body HMAC, deduplicated by event id |
 | **Other** | | |
-| `GET /notifications`, `POST …/{id}/read` | U | |
+| `GET /notifications` | U | The newest 20 |
+| `POST /notifications/read` | U | `{until}`: everything up to that moment is read |
 | `GET /admin/overview`, `/admin/{exchanges,shipments,payments,reports,disputes,audit-logs}` | A | |
 | `POST /admin/…/{action}` | A K | Every action requires `reason` |
 | `GET /health`, `POST /internal/tick` | P, X | The tick needs an `X-Tick-Secret` header; otherwise 404 |

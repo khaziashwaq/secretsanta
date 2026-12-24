@@ -1,29 +1,31 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
 import { Notice } from "@/components/ui/notice";
 import { messageOf } from "@/lib/api";
-import type { ExchangeDetail } from "@/lib/catalog";
-import { formatMoment } from "@/lib/dates";
+import { states, type ExchangeDetail } from "@/lib/catalog";
+import { formatDay, formatMoment } from "@/lib/dates";
 import { limitCheck } from "@/lib/exchange";
 import { formatPaise } from "@/lib/money";
 import { Panel } from "./join-panel";
 import { LimitField, readLimit } from "./limit-field";
 import type { PanelProps } from "./types";
+import { Withdraw } from "./withdraw";
 
 export function MembershipPanel({ exchange, send, show }: PanelProps) {
   const { viewer, winning_amount_paise: winner, status, dates } = exchange;
   const leave = useMutation({
-    mutationFn: () => send<void>("/leave"),
+    mutationFn: (reason: string | null) => send<void>("/leave", "POST", reason ? { reason } : undefined),
     // A full load, because a private exchange can no longer be shown to someone who has left.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     onSuccess: () => window.location.assign("/home"),
   });
   if (status === "cancelled")
-    return <Panel title="You were in this one"><p>Nobody was matched, so there&apos;s nothing to send.</p></Panel>;
+    return <Panel title="You were in this one"><p>You don&apos;t need to send anything.</p></Panel>;
 
   const free = ["open", "voting", "review"].includes(status);
   const verdict = winner === null ? null : limitCheck(winner, exchange.postage, viewer.max_total_paise);
@@ -32,19 +34,23 @@ export function MembershipPanel({ exchange, send, show }: PanelProps) {
       {verdict && winner !== null && viewer.max_total_paise !== null && (
         <Notice tone="problem">
           The {formatPaise(winner)} budget {verdict === "over" ? "goes" : "could go"} above your {formatPaise(viewer.max_total_paise)} limit
-          once postage is added. You can leave freely until {formatMoment(dates.matching_at)}.
+          once postage is added.{free && ` You can leave freely until ${formatMoment(dates.matching_at)}.`}
         </Notice>
       )}
       {status === "open" && !exchange.budgeting.my_option_id && <p>Vote on the budget, then invite someone else along.</p>}
+      {free ? <GetReady exchange={exchange} /> : <YourParcel exchange={exchange} />}
       <LimitEditor exchange={exchange} send={send} show={show} />
-      {leave.isError && <Notice tone="problem" live>{messageOf(leave.error)}</Notice>}
+      {free && leave.isError && <Notice tone="problem" live>{messageOf(leave.error)}</Notice>}
+      {status === "matched" && (
+        <Withdraw busy={leave.isPending} problem={leave.error && messageOf(leave.error)} onWithdraw={(reason) => leave.mutate(reason)} />
+      )}
       {free && (
         <Confirm
           trigger={<Button variant="secondary" busy={leave.isPending}>Leave this exchange</Button>}
           title="Leave this exchange?"
           action="Leave"
           dismiss="Stay"
-          onConfirm={() => leave.mutate()}
+          onConfirm={() => leave.mutate(null)}
         >
           {status === "open"
             ? "Your vote will be removed. You can join again while there's room."
@@ -54,6 +60,66 @@ export function MembershipPanel({ exchange, send, show }: PanelProps) {
         </Confirm>
       )}
     </Panel>
+  );
+}
+
+const tasks = {
+  wishlist: { text: "Add three ideas to your wishlist", href: "/wishlist" },
+  address: { text: "Add a delivery address", href: "/addresses" },
+} as const;
+
+/** What stands between this member and being matched. */
+function GetReady({ exchange }: { exchange: ExchangeDetail }) {
+  const { needs } = exchange.viewer;
+  if (!needs.length)
+    return (
+      <div>
+        <p className="font-semibold text-forest">You&apos;re ready to be matched.</p>
+        <Destination exchange={exchange} />
+      </div>
+    );
+  return (
+    <Notice>
+      <p className="font-semibold">Before {formatMoment(exchange.dates.matching_at)}, you need to:</p>
+      <ul className="mt-1 list-disc pl-5">
+        {needs.map((need) => (
+          <li key={need} className="py-1">
+            <Link href={tasks[need].href} className="underline underline-offset-4">{tasks[need].text}</Link>
+            {need === "address" && exchange.allowed_states && " in one of this exchange's states"}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1">Otherwise you&apos;ll be taken out when people are matched.</p>
+    </Notice>
+  );
+}
+
+function Destination({ exchange }: { exchange: ExchangeDetail }) {
+  const place = exchange.viewer.destination;
+  if (!place) return null;
+  const matched = exchange.status === "matched";
+  return (
+    <p className="break-words">
+      Your own gift {matched ? "is going" : "will go"} to {place.city}, {states[place.state_code]} {place.pin_code}.{" "}
+      {!matched && <Link href="/addresses" className="underline underline-offset-4">Change</Link>}
+    </p>
+  );
+}
+
+function YourParcel({ exchange }: { exchange: ExchangeDetail }) {
+  const { parcel } = exchange.viewer;
+  return (
+    <>
+      {parcel === "none" ? (
+        <p>We&apos;re still finding you someone to send to. We&apos;ll email you when we have.</p>
+      ) : (
+        <>
+          <p>{parcel === "opened" ? "You know who your gift is for." : "Everyone has been matched, and your parcel is waiting."} Send it by {formatDay(exchange.dates.dispatch_deadline)}.</p>
+          <Button asChild><Link href={`/exchanges/${exchange.slug}/assignment`}>{parcel === "opened" ? "See their wishlist" : "Go to your parcel"}</Link></Button>
+        </>
+      )}
+      <Destination exchange={exchange} />
+    </>
   );
 }
 

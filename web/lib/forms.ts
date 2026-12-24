@@ -1,11 +1,11 @@
-import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
+import { get, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
 import { z } from "zod";
 import { ApiError, messageOf } from "./api";
 
 /** Put the API's field messages beside their fields, and return whatever is left for the top of the form. */
 export function showErrors<T extends FieldValues>(form: UseFormReturn<T>, error: unknown): string | null {
   if (error instanceof ApiError) {
-    const known = Object.entries(error.fields).filter(([name]) => name in form.getValues());
+    const known = Object.entries(error.fields).filter(([name]) => get(form.getValues(), name) !== undefined);
     known.forEach(([name, message], index) =>
       form.setError(name as Path<T>, { message }, { shouldFocus: index === 0 }),
     );
@@ -54,4 +54,21 @@ export const addressSchema = z.object({
   state_code: z.string().min(1, "Choose a state."),
   pin_code: pin,
   is_default: z.boolean(),
+});
+
+export const wishlistSchema = z.object({
+  items: z.array(
+    z
+      .object({
+        title: z.string().trim().max(120, "Use at most 120 characters."),
+        url: z.string().trim(),
+        note: z.string().trim().max(200, "Use at most 200 characters."),
+      })
+      .refine((idea) => idea.title.length >= 2 || !(idea.title || idea.url || idea.note), {
+        path: ["title"],
+        message: "Say what it is.",
+      }),
+  ),
+  avoid: z.string().trim().max(500, "Use at most 500 characters."),
+  note: z.string().trim().max(500, "Use at most 500 characters."),
 });

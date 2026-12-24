@@ -5,16 +5,20 @@ import { Check, Circle } from "lucide-react";
 import Link from "next/link";
 import { LoadProblem, Loading } from "@/components/site/states";
 import { Button } from "@/components/ui/button";
-import { addressesQuery, meQuery } from "@/lib/queries";
+import { addressesQuery, meQuery, wishlistQuery } from "@/lib/queries";
 import { MyExchanges } from "@/components/exchange/my-exchanges";
+import { IDEAS_NEEDED } from "@/components/wishlist/wishlist-editor";
+import { News } from "./news";
 import { ResendVerification } from "./resend-verification";
 
 export function MemberHome() {
   const me = useQuery(meQuery);
   const addresses = useQuery(addressesQuery);
-  if (me.isPending || addresses.isPending) return <Loading what="your home page" />;
+  const wishlist = useQuery(wishlistQuery);
+  if (me.isPending || addresses.isPending || wishlist.isPending) return <Loading what="your home page" />;
   if (me.isError) return <LoadProblem error={me.error} retry={() => void me.refetch()} />;
   if (addresses.isError) return <LoadProblem error={addresses.error} retry={() => void addresses.refetch()} />;
+  if (wishlist.isError) return <LoadProblem error={wishlist.error} retry={() => void wishlist.refetch()} />;
 
   const steps = [
     {
@@ -28,6 +32,12 @@ export function MemberHome() {
       title: "Tell people a little about you",
       detail: "Your state and a few interests give a stranger something to go on.",
       action: <Button asChild><Link href="/profile">Edit your profile</Link></Button>,
+    },
+    {
+      done: wishlist.data.items.length >= IDEAS_NEEDED,
+      title: "Make a wishlist",
+      detail: "Three ideas or more. Only the person choosing your gift will see them.",
+      action: <Button asChild><Link href="/wishlist">Make a wishlist</Link></Button>,
     },
     {
       done: addresses.data.length > 0,
@@ -44,6 +54,7 @@ export function MemberHome() {
       <p className="mt-4 text-lg">
         {next === -1 ? "You're all set." : "A few things to do before your first exchange."}
       </p>
+      <News />
       {next !== -1 && <ol className="mt-8 border-t border-line">
         {steps.map((step, i) => (
           <li key={step.title} className="flex gap-4 border-b border-line py-5">

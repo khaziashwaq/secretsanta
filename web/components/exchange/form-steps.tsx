@@ -79,6 +79,7 @@ export function PeopleStep({ form }: StepProps) {
         <TextField label="Fewest people" hint="Below this, it's cancelled and nobody buys anything." type="number" inputMode="numeric" min={3} max={500} error={errors.min_participants?.message} {...form.register("min_participants", { valueAsNumber: true })} />
         <MostPeople form={form} />
       </div>
+      <p className="text-mute">In a group of three, everyone can work out who their Santa is. With more people it stays a surprise.</p>
     </>
   );
 }

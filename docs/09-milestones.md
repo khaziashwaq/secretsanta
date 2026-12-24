@@ -14,7 +14,7 @@ Each milestone is a working slice through database, API and interface. It is don
 
 **Two adjustments to the requested order**
 - Real courier booking (6) is built before payments (7) but **cannot be switched on for the public until 7 is done**, because the platform would be paying for everyone's postage.
-- **Reporting, blocking, disputes and a minimal admin queue arrive with 3 to 5**, not 7. Strangers should not exchange real gifts without them.
+- **Blocking (3), reporting with a minimal admin queue (4) and disputes (5) arrive early**, not 7. Strangers should not exchange real gifts without them.
 
 **Earliest real exchange: after milestone 5**, using assisted drop-off, provided legal pages and the privacy review are done. It does not depend on 6 or 7.
 

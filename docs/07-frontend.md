@@ -6,14 +6,14 @@ web/
     (public)/   page.tsx  explore/  exchanges/[slug]/  people/[username]/  privacy/  terms/
     (auth)/     login/  register/  verify-email/  forgot-password/  reset-password/
     (app)/      home/  profile/  addresses/  account/  exchanges/new/  exchanges/[slug]/assignment/
-                send/[assignmentId]/  shipments/[id]/  wishlist/  notifications/
+                send/[assignmentId]/  shipments/[id]/  wishlist/
     (admin)/    admin/…
   components/
     ui/         shadcn/ui, restyled with our tokens
     brand/      Parcel  LabelLine  HiddenName  Stamp  Avatar  Cover
     money/      PriceBreakdown  PriceSourceTag
     exchange/   ExchangeView  Explorer  ExchangeCard  BudgetVote  JoinPanel  CreatorTools  CreateExchange  EditExchange
-    gift/       WishlistEditor  WishlistView  AssignmentReveal
+    gift/       WishlistEditor (wishlist/)  AssignmentView (exchange/)
     shipping/   ParcelForm  QuoteOptions  QuoteApproval  OverLimit  TrackingTimeline
   lib/          api client (generated types), auth, dates (Asia/Kolkata), money
   config/       brand.ts

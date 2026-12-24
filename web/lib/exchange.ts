@@ -44,9 +44,11 @@ export function standing(exchange: ExchangeCardData, now = new Date()): string {
     case "completed":
       return "Finished.";
     case "cancelled":
-      return exchange.cancel_reason === "too_few_people"
-        ? "Cancelled, because too few people joined."
-        : "Cancelled by the person who created it.";
+      return {
+        too_few_people: "Cancelled, because there weren't enough people.",
+        no_match: "Cancelled, because we couldn't match everyone.",
+        creator: "Cancelled by the person who created it.",
+      }[exchange.cancel_reason ?? "creator"];
   }
 }
 
@@ -56,3 +58,6 @@ export function parseRupees(text: string): number | null | undefined {
   if (!digits) return null;
   return /^\d{1,6}$/.test(digits) ? Number(digits) * 100 : undefined;
 }
+
+/** "shop.example.com", for telling people where a link goes before they follow it. */
+export const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");

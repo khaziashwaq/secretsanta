@@ -5,6 +5,7 @@ import { Avatar } from "@/components/brand/avatar";
 import { LoadProblem, Loading } from "@/components/site/states";
 import { ApiError, api } from "@/lib/api";
 import { interests, states, type PublicProfile } from "@/lib/catalog";
+import { BlockPerson } from "./blocking";
 
 export function PublicProfileView({ username }: { username: string }) {
   const query = useQuery({
@@ -38,6 +39,7 @@ export function PublicProfileView({ username }: { username: string }) {
           <p className="mt-2 text-lg">{person.interests.map((key) => interests[key]).join(", ")}</p>
         </section>
       )}
+      <BlockPerson person={person} />
     </>
   );
 }

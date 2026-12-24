@@ -17,6 +17,7 @@ const publicLinks = [
 const memberLinks = [
   ["/home", "Home"],
   ["/explore", "Explore exchanges"],
+  ["/wishlist", "Wishlist"],
   ["/profile", "Profile"],
   ["/addresses", "Addresses"],
   ["/account", "Account"],

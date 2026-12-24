@@ -2,7 +2,7 @@
 
 Secret Santa for complete strangers across India: join a public exchange, vote on the budget, send one gift, and always know the postage before you pay it.
 
-**Working now:** the landing page, accounts, profiles, an encrypted address book, and exchanges you can create, find, join and vote in. Matching comes next; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+**Working now:** the landing page, accounts, profiles, an encrypted address book, and exchanges you can create, find, join, vote in and be matched in. Postage comes next; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 **Stack:** Next.js and Tailwind (`web/`) on Vercel, FastAPI (`api/`) on Render, PostgreSQL on Neon.
 
@@ -25,6 +25,18 @@ cd web && npm install && npm run dev
 ```
 
 Open http://localhost:3000. Emails are not sent in development; each one is saved in `api/.dev-mailbox/`, and the link is in its `text`. The API reference is at http://localhost:3000/api/docs.
+
+Deadlines are applied when someone opens an exchange, but emails wait for the scheduler. To run it by hand:
+
+```bash
+curl -X POST -H "X-Tick-Secret: development-tick-secret" http://localhost:8000/api/v1/internal/tick
+```
+
+To make a confirmed account an administrator, in `api/`:
+
+```bash
+uv run python -m app.admin grant EMAIL
+```
 
 To change a setting, copy `api/.env.example` to `api/.env`, or `web/.env.example` to `web/.env.local`.
 

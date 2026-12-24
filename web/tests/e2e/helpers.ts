@@ -88,8 +88,8 @@ export async function apiMember(playwright: PlaywrightWorkerArgs["playwright"], 
   const headers = { "x-real-ip": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` };
   const request = await playwright.request.newContext({ baseURL: "http://localhost:3100", extraHTTPHeaders: headers });
   const email = newEmail();
-  const send = async (url: string, data: object, extra: Record<string, string> = {}) => {
-    const response = await request.post(`/api/v1${url}`, { data, headers: extra });
+  const send = async (url: string, data: object, extra: Record<string, string> = {}, method = "POST") => {
+    const response = await request.fetch(`/api/v1${url}`, { method, data, headers: extra });
     expect(response.ok(), `${url}: ${await response.text()}`).toBe(true);
     return response;
   };
@@ -97,6 +97,39 @@ export async function apiMember(playwright: PlaywrightWorkerArgs["playwright"], 
   const token = new URLSearchParams(new URL(await linkFromEmail(email, "Confirm your email")).hash.slice(1)).get("token");
   await send("/auth/verify-email", { token });
   const { access_token } = await (await send("/auth/login", { email, password: PASSWORD })).json();
-  return (url: string, data: object, extra: Record<string, string> = {}) =>
-    send(url, data, { Authorization: `Bearer ${access_token}`, ...extra }).then((r) => r.json());
+  return (url: string, data: object, extra: Record<string, string> = {}, method = "POST") =>
+    send(url, data, { Authorization: `Bearer ${access_token}`, ...extra }, method).then(async (r) => (r.status() === 204 ? null : r.json()));
+}
+export type ApiMember = Awaited<ReturnType<typeof apiMember>>;
+
+/** Give an API member everything they need to be matched. */
+export async function prepare(member: ApiMember, name: string) {
+  const items = ["paperback", "tea sampler", "brass bookmark"].map((thing) => ({ title: `${name}'s ${thing}`, url: "https://www.example.com/x" }));
+  await member("/users/me/wishlist", { items, avoid: "Scented candles.", note: "Surprise me!" }, {}, "PUT");
+  await member("/users/me/addresses", {
+    recipient_name: `${name} Private`, phone: "9876543210", line1: "221 Hidden Lane", city: "Shillong", state_code: "ML", pin_code: "793001",
+  });
+}
+
+/** Run the scheduler, as the timed job does in production. */
+export async function tick(playwright: PlaywrightWorkerArgs["playwright"]) {
+  const request = await playwright.request.newContext();
+  const response = await request.post("http://localhost:8100/api/v1/internal/tick", { headers: { "X-Tick-Secret": "development-tick-secret" } });
+  expect(response.ok()).toBe(true);
+}
+
+const slugOf = (page: Page) => new URL(page.url()).pathname.split("/").pop()!;
+
+export async function publish(page: Page, name: string, { isPrivate = false } = {}) {
+  await page.goto("/exchanges/new");
+  await page.getByRole("textbox", { name: "Name" }).fill(name);
+  await page.getByRole("button", { name: "Continue" }).click();
+  if (isPrivate) await page.getByText("Only people with the link").click();
+  await page.getByLabel("Fewest people").fill("3");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  return slugOf(page);
 }

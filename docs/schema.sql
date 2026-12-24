@@ -1,5 +1,5 @@
 -- Secretly: reference schema (design artefact).
--- The Identity, exchange and voting tables are built: api/migrations is authoritative for them, and this file matches it.
+-- The Identity, exchange, voting, wishlist, matching and notification tables are built: api/migrations is authoritative for them, and this file matches it.
 -- The rest is the design for later milestones.
 -- Conventions: UUID keys; money = bigint paise (*_paise); timestamptz in UTC; status = text + CHECK
 -- (cheaper to evolve than native enums); every foreign key is indexed.
@@ -88,7 +88,7 @@ CREATE TABLE addresses (                          -- one private delivery/pickup
 CREATE INDEX ON addresses (user_id);
 CREATE UNIQUE INDEX one_default_address ON addresses (user_id) WHERE is_default;
 
-CREATE TABLE user_blocks (
+CREATE TABLE user_blocks (                        -- blocked pairs are never matched, in either direction
   blocker_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
   blocked_id uuid NOT NULL REFERENCES users ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -114,7 +114,7 @@ CREATE TABLE exchanges (
   max_participants     integer NOT NULL,
   status               text NOT NULL DEFAULT 'open' CHECK (status IN
                          ('open','voting','review','matched','completed','cancelled')),
-  cancel_reason        text CHECK (cancel_reason IN ('too_few_people','creator')),
+  cancel_reason        text CHECK (cancel_reason IN ('too_few_people','creator','no_match')),
   winning_amount_paise bigint,
   join_deadline        timestamptz NOT NULL,
   voting_deadline      timestamptz NOT NULL,
@@ -135,7 +135,7 @@ CREATE TABLE exchanges (
 CREATE INDEX exchanges_discovery ON exchanges (join_deadline, id) WHERE visibility = 'public' AND status = 'open';
 CREATE INDEX ON exchanges (status);
 
-CREATE TABLE exchange_members (                   -- later milestones add the frozen address and backup_volunteer
+CREATE TABLE exchange_members (                   -- a later milestone adds backup_volunteer
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   exchange_id        uuid NOT NULL REFERENCES exchanges,
   user_id            uuid NOT NULL REFERENCES users,
@@ -145,7 +145,9 @@ CREATE TABLE exchange_members (                   -- later milestones add the fr
   ended_at           timestamptz,
   UNIQUE (exchange_id, user_id),                  -- rejoining reactivates this row
   UNIQUE (id, exchange_id),
-  CHECK ((status = 'active') = (ended_at IS NULL))
+  CHECK ((status = 'active') = (ended_at IS NULL)),
+  withdrawal_reason text,                         -- after matching only; administrators see it
+  CHECK ((status = 'withdrawn') = (withdrawal_reason IS NOT NULL))
 );
 CREATE INDEX ON exchange_members (user_id);
 
@@ -168,62 +170,68 @@ CREATE TABLE budget_votes (
 CREATE INDEX ON budget_votes (option_id, exchange_id);
 
 -- ───────────── Wishlists ─────────────
-CREATE TABLE wishlists (
-  id                   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id              uuid NOT NULL UNIQUE REFERENCES users ON DELETE CASCADE,
-  preferred_categories text[] NOT NULL DEFAULT '{}',
-  dislikes             text NOT NULL DEFAULT '',
-  restrictions         text NOT NULL DEFAULT '',  -- allergies, dietary, etc.
-  note                 text NOT NULL DEFAULT '',
-  updated_at           timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE wishlist_items (
-  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  wishlist_id  uuid NOT NULL REFERENCES wishlists ON DELETE CASCADE,
-  position     smallint NOT NULL CHECK (position BETWEEN 1 AND 5),
-  title        text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 120),
-  url          text CHECK (url ~ '^https://'),
-  note         text NOT NULL DEFAULT '',
-  UNIQUE (wishlist_id, position)
+CREATE TABLE wishlists (                          -- preferred categories live on user_profiles
+  user_id    uuid PRIMARY KEY REFERENCES users ON DELETE CASCADE,
+  avoid      text NOT NULL DEFAULT '',
+  note       text NOT NULL DEFAULT '',
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
--- ───────────── Matching ─────────────
-CREATE TABLE match_runs (
-  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  exchange_id   uuid NOT NULL REFERENCES exchanges,
-  kind          text NOT NULL CHECK (kind IN ('initial','repair','admin_rematch')),
-  status        text NOT NULL CHECK (status IN ('succeeded','failed')),
-  failure_code  text,
-  triggered_by  uuid REFERENCES users,            -- NULL = scheduler
-  reason        text,
-  created_at    timestamptz NOT NULL DEFAULT now(),
+CREATE TABLE wishlist_items (
+  user_id  uuid NOT NULL REFERENCES wishlists ON DELETE CASCADE,
+  position smallint NOT NULL CHECK (position BETWEEN 1 AND 5),
+  title    text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 120),
+  url      text CHECK (url ~ '^https://'),        -- shown, never fetched
+  note     text NOT NULL DEFAULT '',
+  PRIMARY KEY (user_id, position)
+);
+
+CREATE TABLE match_runs (                         -- every attempt, successful or not
+  id           uuid PRIMARY KEY,
+  exchange_id  uuid NOT NULL REFERENCES exchanges,
+  kind         text NOT NULL CHECK (kind IN ('initial','repair','admin_rematch')),
+  status       text NOT NULL CHECK (status IN ('succeeded','failed')),
+  triggered_by uuid REFERENCES users,
+  reason       text,
+  created_at   timestamptz NOT NULL,
   CHECK (kind <> 'admin_rematch' OR (triggered_by IS NOT NULL AND reason IS NOT NULL))
 );
 CREATE UNIQUE INDEX one_initial_match ON match_runs (exchange_id) WHERE kind = 'initial' AND status = 'succeeded';
 CREATE INDEX ON match_runs (exchange_id);
 CREATE INDEX ON match_runs (triggered_by);
 
-CREATE TABLE assignments (
-  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  exchange_id     uuid NOT NULL,
-  match_run_id    uuid NOT NULL REFERENCES match_runs,
-  santa_id        uuid NOT NULL,
-  recipient_id    uuid NOT NULL,
-  kind            text NOT NULL DEFAULT 'primary' CHECK (kind IN ('primary','backup')),
-  status          text NOT NULL DEFAULT 'active' CHECK (status IN ('active','fulfilled','superseded','defaulted')),
-  created_at      timestamptz NOT NULL DEFAULT now(),
-  ended_at        timestamptz,
+CREATE TABLE assignments (                        -- later milestones add backups and more statuses
+  id           uuid PRIMARY KEY,
+  exchange_id  uuid NOT NULL,
+  match_run_id uuid NOT NULL REFERENCES match_runs,
+  santa_id     uuid NOT NULL,
+  recipient_id uuid NOT NULL,
+  status       text NOT NULL DEFAULT 'active' CHECK (status IN ('active','superseded')),
+  created_at   timestamptz NOT NULL,
+  opened_at    timestamptz,                       -- when the Santa opened the parcel
+  ended_at     timestamptz,
   FOREIGN KEY (santa_id, exchange_id)     REFERENCES exchange_members (id, exchange_id),
   FOREIGN KEY (recipient_id, exchange_id) REFERENCES exchange_members (id, exchange_id),
-  CHECK (santa_id <> recipient_id)
+  CHECK (santa_id <> recipient_id),
+  CHECK ((status = 'active') = (ended_at IS NULL))
 );
-CREATE UNIQUE INDEX one_gift_given ON assignments (exchange_id, santa_id)
-  WHERE kind = 'primary' AND status IN ('active','fulfilled');
-CREATE UNIQUE INDEX one_gift_received ON assignments (exchange_id, recipient_id)
-  WHERE status IN ('active','fulfilled');
+CREATE UNIQUE INDEX one_gift_given    ON assignments (santa_id)     WHERE status = 'active';
+CREATE UNIQUE INDEX one_gift_received ON assignments (recipient_id) WHERE status = 'active';
+CREATE INDEX ON assignments (exchange_id);
 CREATE INDEX ON assignments (match_run_id);
 CREATE INDEX ON assignments (santa_id, exchange_id);
 CREATE INDEX ON assignments (recipient_id, exchange_id);
+
+CREATE TABLE delivery_addresses (                 -- sealed copy made at matching, erased when the membership ends
+  member_id   uuid PRIMARY KEY REFERENCES exchange_members ON DELETE CASCADE,
+  key_version smallint NOT NULL,
+  ciphertext  bytea NOT NULL,                     -- bound to the member and their user id
+  nonce       bytea NOT NULL CHECK (octet_length(nonce) = 12),
+  pin_code    text NOT NULL,
+  city        text NOT NULL,
+  state_code  text NOT NULL,
+  created_at  timestamptz NOT NULL
+);
 
 -- ───────────── Shipping ─────────────
 CREATE TABLE shipping_quotes (                    -- append-only: a new price is a new row
@@ -346,21 +354,21 @@ CREATE INDEX ON reports (reporter_id);
 CREATE INDEX ON reports (subject_user_id);
 CREATE INDEX ON reports (subject_exchange_id);
 
-CREATE TABLE notifications (                      -- in-app feed and email outbox in one table
-  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id       uuid NOT NULL REFERENCES users ON DELETE CASCADE,
-  kind          text NOT NULL,
-  dedupe_key    text NOT NULL UNIQUE,
-  payload       jsonb NOT NULL DEFAULT '{}',      -- ids only; never an address or a Santa's identity
-  email_status  text NOT NULL DEFAULT 'pending' CHECK (email_status IN ('none','pending','sent','failed')),
-  email_priority smallint NOT NULL DEFAULT 5,     -- account emails first when the daily quota is short
-  attempts      smallint NOT NULL DEFAULT 0,
+CREATE TABLE notifications (                      -- in-app news and email outbox in one table; never names a pair
+  id              uuid PRIMARY KEY,
+  user_id         uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  exchange_id     uuid NOT NULL REFERENCES exchanges,
+  kind            text NOT NULL,
+  dedupe_key      text NOT NULL UNIQUE,
+  email_status    text NOT NULL DEFAULT 'pending' CHECK (email_status IN ('pending','sent','skipped','failed')),
+  attempts        smallint NOT NULL DEFAULT 0,
   next_attempt_at timestamptz NOT NULL DEFAULT now(),
-  read_at       timestamptz,
-  created_at    timestamptz NOT NULL DEFAULT now()
+  read_at         timestamptz,
+  created_at      timestamptz NOT NULL DEFAULT clock_timestamp()
 );
-CREATE INDEX ON notifications (user_id, created_at DESC);
-CREATE INDEX email_outbox ON notifications (email_priority, next_attempt_at) WHERE email_status = 'pending';
+CREATE INDEX ON notifications (user_id, created_at);
+CREATE INDEX ON notifications (exchange_id);
+CREATE INDEX email_outbox ON notifications (next_attempt_at) WHERE email_status = 'pending';
 
 CREATE TABLE audit_logs (                         -- append-only; app role gets INSERT and SELECT only
   id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

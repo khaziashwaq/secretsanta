@@ -90,7 +90,10 @@ def _outdated(kind: str, exchange: Exchange) -> bool:
 
 
 def send_pending(session: Session, sender: EmailSender, *, limit: int = 40, seconds: float = 45) -> int:
-    """Send queued emails, oldest first. Each is locked while it is sent, so two runs never send it twice."""
+    """Send queued emails, parcels first, then oldest first.
+
+    Each is locked while it is sent, so two runs never send it twice.
+    """
     settings = get_settings()
     stop, sent = time.monotonic() + seconds, 0
     for _ in range(limit):
@@ -103,7 +106,11 @@ def send_pending(session: Session, sender: EmailSender, *, limit: int = 40, seco
             .where(
                 Notification.email_status == "pending", Notification.next_attempt_at <= func.clock_timestamp()
             )
-            .order_by(Notification.next_attempt_at, Notification.created_at)
+            .order_by(
+                Notification.kind.in_(["matched", "new_recipient"]).desc(),
+                Notification.next_attempt_at,
+                Notification.created_at,
+            )
             .limit(1)
             .with_for_update(of=Notification, skip_locked=True)
         ).first()

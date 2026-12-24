@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ChipGroup, SelectField, TextField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { api } from "@/lib/api";
-import { avatars, giftCategories, interests, keysOf, states, type Me } from "@/lib/catalog";
+import { avatars, interests, keysOf, states, type Me } from "@/lib/catalog";
 import { profileSchema, showErrors } from "@/lib/forms";
 import { meQuery } from "@/lib/queries";
 
@@ -25,11 +25,7 @@ export function ProfileEditor() {
 function Editor({ me }: { me: Me }) {
   const queries = useQueryClient();
   const [avatar, setAvatar] = useState(me.avatar_key);
-  const [picked, setPicked] = useState({
-    interests: me.interests,
-    liked_categories: me.liked_categories,
-    disliked_categories: me.disliked_categories,
-  });
+  const [picked, setPicked] = useState({ interests: me.interests });
   const [result, setResult] = useState<{ saved: boolean; message: string } | null>(null);
   const form = useForm({
     resolver: zodResolver(profileSchema),
@@ -42,13 +38,8 @@ function Editor({ me }: { me: Me }) {
     },
   });
   const { errors, isSubmitting } = form.formState;
-  const overlap = picked.liked_categories.filter((c) => picked.disliked_categories.includes(c));
-  const overlapMessage = overlap.length
-    ? `${overlap.map((c) => giftCategories[c]).join(" and ")} can't be in both lists.`
-    : undefined;
 
   const submit = form.handleSubmit(async (values) => {
-    if (overlap.length) return;
     setResult(null);
     try {
       const body = {
@@ -108,17 +99,15 @@ function Editor({ me }: { me: Me }) {
             {keysOf(states).map((code) => <option key={code} value={code}>{states[code]}</option>)}
           </SelectField>
         </div>
-        <ChipGroup label="Interests" options={interests} value={picked.interests} onChange={(v) => setPicked({ ...picked, interests: v })} />
+        <ChipGroup label="Interests" options={interests} value={picked.interests} onChange={(v) => setPicked({ interests: v })} />
       </section>
 
       <section className="mt-12 grid gap-6 border-t border-line pt-8">
         <div>
-          <h2>Only for you, for now</h2>
-          <p className="mt-1 text-mute">Your PIN code is never shown. It helps us estimate postage. Your assigned Santa will see your gift preferences.</p>
+          <h2>Only for you</h2>
+          <p className="mt-1 text-mute">Your PIN code is never shown. It helps us estimate postage. What you&apos;d like to receive goes on <Link href="/wishlist" className="underline">your wishlist</Link>.</p>
         </div>
         <TextField label="PIN code" optional inputMode="numeric" className="max-w-48" error={errors.pin_code?.message} {...form.register("pin_code")} />
-        <ChipGroup label="Gifts I'd enjoy" options={giftCategories} value={picked.liked_categories} onChange={(v) => setPicked({ ...picked, liked_categories: v })} />
-        <ChipGroup label="Gifts I'd rather not get" options={giftCategories} value={picked.disliked_categories} error={overlapMessage} onChange={(v) => setPicked({ ...picked, disliked_categories: v })} />
       </section>
 
       <div className="mt-10 grid justify-items-start gap-4">

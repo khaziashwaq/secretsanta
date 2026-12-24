@@ -24,7 +24,7 @@ Secretly lets strangers across India join a public gift exchange, agree a budget
 |---|---|---|
 | `open` | People join and vote | Joining deadline. Below the minimum: `cancelled` |
 | `voting` | Membership closed, voting continues | Voting deadline |
-| `review` | Budget decided. Anyone may leave without penalty, for at least 24 hours | Matching time. Below the minimum: `cancelled` |
+| `review` | Budget decided. Anyone may leave without penalty, for at least 24 hours | Matching time. Below the minimum: `cancelled`. If blocks make a full match impossible, retried for 24 hours, then `cancelled` |
 | `matched` | Gifts are bought, sent and tracked | Every assignment is received, or closed by an admin |
 | `completed` / `cancelled` | Final | |
 
@@ -40,7 +40,7 @@ Members missing a wishlist or address are reminded during `review` and removed a
 
 **Leaving.**
 - *Before matching:* free.
-- *After matching, before anything is sent on either side:* the withdrawing person's Santa is reassigned to the withdrawing person's recipient. Everyone else is untouched.
+- *After matching, before anything is sent on either side:* the withdrawing person's Santa is reassigned to the withdrawing person's recipient. Others are untouched unless a block rules that pair out, when as few as possible move. Blocking someone you are matched with does the same. With one person left, the exchange is cancelled.
 - *After something is sent:* the recipient goes to a backup Santa, and the gift already travelling to the person who left is still delivered.
 - *Because postage exceeds the ceiling:* as above, with no mark on their record. Other post-matching withdrawals are recorded and visible to admins.
 

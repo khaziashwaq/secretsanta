@@ -1,21 +1,4 @@
-import type { Page } from "@playwright/test";
-import { apiMember, expect, expectSoundPage, linkFromEmail, logIn, newEmail, newMember, passTime, register, test } from "./helpers";
-
-const slugOf = (page: Page) => new URL(page.url()).pathname.split("/").pop()!;
-
-async function publish(page: Page, name: string, { isPrivate = false } = {}) {
-  await page.goto("/exchanges/new");
-  await page.getByRole("textbox", { name: "Name" }).fill(name);
-  await page.getByRole("button", { name: "Continue" }).click();
-  if (isPrivate) await page.getByText("Only people with the link").click();
-  await page.getByLabel("Fewest people").fill("3");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Publish" }).click();
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-  return slugOf(page);
-}
+import { apiMember, expect, expectSoundPage, linkFromEmail, logIn, newEmail, newMember, passTime, publish, register, test } from "./helpers";
 
 test("creating an exchange step by step, then editing and cancelling it", async ({ page }) => {
   test.slow();
@@ -158,7 +141,7 @@ test("strangers find an exchange, join, vote, see the result, and one leaves", a
 
   passTime(slug, "matching_at");
   await page.reload();
-  await expect(page.getByText("Cancelled, because too few people joined.")).toBeVisible();
+  await expect(page.getByText("Cancelled, because there weren't enough people.")).toBeVisible();
 });
 
 test("a private exchange opens only with its link, which survives signing up", async ({ page, browser }) => {

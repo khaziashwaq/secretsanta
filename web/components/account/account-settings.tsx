@@ -12,6 +12,7 @@ import { Notice } from "@/components/ui/notice";
 import { api, forgetSession, logOut, messageOf } from "@/lib/api";
 import { passwordSchema, showErrors } from "@/lib/forms";
 import { meQuery } from "@/lib/queries";
+import { BlockedPeople } from "./blocking";
 import { ResendVerification } from "./resend-verification";
 
 // Next.js keeps recent pages alive in memory, so leaving an account always reloads the page.
@@ -49,6 +50,7 @@ export function AccountSettings() {
         {out.isError && <Notice tone="problem" live>{messageOf(out.error)}</Notice>}
         <Button variant="secondary" busy={out.isPending} onClick={() => out.mutate()}>Log out</Button>
       </section>
+      <BlockedPeople />
       <DeleteAccount />
     </>
   );
@@ -72,7 +74,7 @@ function DeleteAccount() {
   return (
     <section className="mt-12 border-t border-line pt-8">
       <h2>Delete your account</h2>
-      <p className="mt-2 max-w-[60ch]">This erases your email, profile and addresses straight away. It can&apos;t be undone.</p>
+      <p className="mt-2 max-w-[60ch]">This erases your email, profile, wishlist and addresses straight away, and takes you out of your exchanges. It can&apos;t be undone.</p>
       {open ? (
         <form method="post" onSubmit={submit} noValidate className="mt-5 grid max-w-md gap-5">
           {problem && <Notice tone="problem" live>{problem}</Notice>}

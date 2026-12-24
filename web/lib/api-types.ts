@@ -157,6 +157,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me/wishlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read
+         * @description Only the owner sees this here. Their Santa sees it as part of an assignment.
+         */
+        get: operations["read_api_v1_users_me_wishlist_get"];
+        /** Save */
+        put: operations["save_api_v1_users_me_wishlist_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/me/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Blocked */
+        get: operations["list_blocked_api_v1_users_me_blocks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{username}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Block
+         * @description Never match these two people. The answer is the same whether or not they were already matched.
+         */
+        post: operations["block_api_v1_users__username__block_post"];
+        /** Unblock */
+        delete: operations["unblock_api_v1_users__username__block_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/me": {
         parameters: {
             query?: never;
@@ -239,6 +298,40 @@ export interface paths {
         get: operations["read_profile_api_v1_users__username__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent */
+        get: operations["recent_api_v1_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Read */
+        post: operations["mark_read_api_v1_notifications_read_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -398,7 +491,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Leave */
+        /**
+         * Leave
+         * @description Free before matching. Afterwards it needs a reason, and someone else takes over the gift.
+         */
         post: operations["leave_api_v1_exchanges__slug__leave_post"];
         delete?: never;
         options?: never;
@@ -451,6 +547,77 @@ export interface paths {
         get: operations["results_api_v1_exchanges__slug__results_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/my-assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Assignment
+         * @description The person this member gives to. There is no way to ask who gives to you.
+         */
+        get: operations["read_assignment_api_v1_exchanges__slug__my_assignment_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/my-assignment/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Parcel */
+        post: operations["open_parcel_api_v1_exchanges__slug__my_assignment_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Match Now */
+        post: operations["match_now_api_v1_exchanges__slug__match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/rematch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rematch */
+        post: operations["rematch_api_v1_exchanges__slug__rematch_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -549,6 +716,17 @@ export interface components {
              */
             id: string;
         };
+        /**
+         * AssignmentOut
+         * @description Only ever returned to the Santa. Nothing here or anywhere else tells a recipient who that is.
+         */
+        AssignmentOut: {
+            /** Opened */
+            opened: boolean;
+            recipient: components["schemas"]["Recipient"];
+            destination: components["schemas"]["Destination"];
+            wishlist: components["schemas"]["WishlistOut"];
+        };
         /** BudgetOut */
         BudgetOut: {
             /**
@@ -605,6 +783,16 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** Destination */
+        Destination: {
+            /** City */
+            city: string;
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+        };
         /** EmailIn */
         EmailIn: {
             /**
@@ -644,7 +832,7 @@ export interface components {
              */
             status: "open" | "voting" | "review" | "matched" | "completed" | "cancelled";
             /** Cancel Reason */
-            cancel_reason: ("too_few_people" | "creator") | null;
+            cancel_reason: ("too_few_people" | "creator" | "no_match") | null;
             /** Member Count */
             member_count: number;
             /** Min Participants */
@@ -723,7 +911,7 @@ export interface components {
              */
             status: "open" | "voting" | "review" | "matched" | "completed" | "cancelled";
             /** Cancel Reason */
-            cancel_reason: ("too_few_people" | "creator") | null;
+            cancel_reason: ("too_few_people" | "creator" | "no_match") | null;
             /** Member Count */
             member_count: number;
             /** Min Participants */
@@ -768,10 +956,39 @@ export interface components {
             budgets_paise?: number[] | null;
             dates?: components["schemas"]["Dates"] | null;
         };
+        /** GiftIdeaIn */
+        GiftIdeaIn: {
+            /** Title */
+            title: string;
+            /** Url */
+            url?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** GiftIdeaOut */
+        GiftIdeaOut: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string | null;
+            /** Note */
+            note: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * LeaveIn
+         * @description Needed only after matching. Administrators can see it; other members can't.
+         */
+        LeaveIn: {
+            /** Reason */
+            reason?: ("budget" | "postage" | "time" | "other") | null;
         };
         /** LoginIn */
         LoginIn: {
@@ -782,6 +999,19 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /**
+         * MatchStatus
+         * @description Deliberately says nothing about who has whom.
+         */
+        MatchStatus: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "voting" | "review" | "matched" | "completed" | "cancelled";
+            /** Participant Count */
+            participant_count: number;
         };
         /** Me */
         Me: {
@@ -841,6 +1071,41 @@ export interface components {
         MessageOut: {
             /** Message */
             message: string;
+        };
+        /** NotificationOut */
+        NotificationOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+            /** Link Text */
+            link_text: string;
+            /** Path */
+            path: string;
+            /** Is Read */
+            is_read: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** OwnDestination */
+        OwnDestination: {
+            /** City */
+            city: string;
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+            /** Pin Code */
+            pin_code: string;
         };
         /** Person */
         Person: {
@@ -936,6 +1201,31 @@ export interface components {
             /** Interests */
             interests: ("reading" | "cooking" | "travel" | "cricket" | "football" | "fitness" | "music" | "films" | "gaming" | "gardening" | "photography" | "art" | "writing" | "history" | "science" | "pets" | "yoga" | "dance" | "craft" | "board_games")[];
         };
+        /**
+         * Recipient
+         * @description What a Santa learns about their recipient before sending.
+         */
+        Recipient: {
+            /** Username */
+            username: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Avatar Key
+             * @enum {string}
+             */
+            avatar_key: "parcel" | "kite" | "chai" | "marigold" | "book" | "lamp" | "mango" | "peacock";
+            /** City */
+            city: string | null;
+            /** State Code */
+            state_code: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB") | null;
+            /** Interests */
+            interests: ("reading" | "cooking" | "travel" | "cricket" | "football" | "fitness" | "music" | "films" | "gaming" | "gardening" | "photography" | "art" | "writing" | "history" | "science" | "pets" | "yoga" | "dance" | "craft" | "board_games")[];
+            /** Liked Categories */
+            liked_categories: ("books" | "stationery" | "coffee_tea" | "snacks" | "plants" | "handmade" | "home_decor" | "games_puzzles" | "art_craft" | "accessories" | "self_care" | "music" | "kitchen" | "tech_accessories")[];
+            /** Disliked Categories */
+            disliked_categories: ("books" | "stationery" | "coffee_tea" | "snacks" | "plants" | "handmade" | "home_decor" | "games_puzzles" | "art_craft" | "accessories" | "self_care" | "music" | "kitchen" | "tech_accessories")[];
+        };
         /** RegisterIn */
         RegisterIn: {
             /**
@@ -955,6 +1245,11 @@ export interface components {
              */
             terms_version: "2026-12-draft";
         };
+        /** RematchIn */
+        RematchIn: {
+            /** Reason */
+            reason: string;
+        };
         /** ResetPasswordIn */
         ResetPasswordIn: {
             /** Token */
@@ -970,6 +1265,14 @@ export interface components {
             tied: boolean;
             /** Options */
             options: components["schemas"]["BudgetOut"][];
+        };
+        /** SeenIn */
+        SeenIn: {
+            /**
+             * Until
+             * Format: date-time
+             */
+            until: string;
         };
         /** SessionOut */
         SessionOut: {
@@ -1013,6 +1316,14 @@ export interface components {
             is_creator: boolean;
             /** Max Total Paise */
             max_total_paise: number | null;
+            /** Needs */
+            needs: ("wishlist" | "address")[];
+            destination: components["schemas"]["OwnDestination"] | null;
+            /**
+             * Parcel
+             * @enum {string}
+             */
+            parcel: "none" | "unopened" | "opened";
             /** Join Block */
             join_block: ("closed" | "full" | "outside_region" | "state_needed" | "email_not_verified") | null;
         };
@@ -1023,6 +1334,30 @@ export interface components {
              * Format: uuid
              */
             option_id: string;
+        };
+        /** WishlistIn */
+        WishlistIn: {
+            /** Items */
+            items: components["schemas"]["GiftIdeaIn"][];
+            /**
+             * Avoid
+             * @default
+             */
+            avoid: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** WishlistOut */
+        WishlistOut: {
+            /** Items */
+            items: components["schemas"]["GiftIdeaOut"][];
+            /** Avoid */
+            avoid: string;
+            /** Note */
+            note: string;
         };
     };
     responses: never;
@@ -1307,6 +1642,137 @@ export interface operations {
             };
         };
     };
+    read_api_v1_users_me_wishlist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishlistOut"];
+                };
+            };
+        };
+    };
+    save_api_v1_users_me_wishlist_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WishlistIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishlistOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_blocked_api_v1_users_me_blocks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"][];
+                };
+            };
+        };
+    };
+    block_api_v1_users__username__block_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unblock_api_v1_users__username__block_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_me_api_v1_users_me_get: {
         parameters: {
             query?: never;
@@ -1527,6 +1993,57 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PublicProfile"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recent_api_v1_notifications_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationOut"][];
+                };
+            };
+        };
+    };
+    mark_read_api_v1_notifications_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1873,7 +2390,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LeaveIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             204: {
@@ -1981,6 +2502,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Result"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_assignment_api_v1_exchanges__slug__my_assignment_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_parcel_api_v1_exchanges__slug__my_assignment_open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_now_api_v1_exchanges__slug__match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rematch_api_v1_exchanges__slug__rematch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RematchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchStatus"];
                 };
             };
             /** @description Validation Error */

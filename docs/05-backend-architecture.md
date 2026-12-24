@@ -37,10 +37,10 @@ Routers translate HTTP. Services own rules and transactions. Repositories own qu
 1. Lock the exchange row; stop if it is not in `review`. Two simultaneous triggers cannot both proceed.
 2. Drop incomplete members; cancel if below the minimum.
 3. Shuffle securely and link everyone in **one ring**: each person gives to the next. With three or more people this rules out self-gifts, duplicates and reciprocal pairs, for odd and even counts alike.
-4. Blocked pairs may not be neighbours. Try up to 200 shuffles, then a bounded search. If still impossible, record a failed run, change nothing, alert an admin.
+4. Blocked pairs may not be neighbours. Shuffle, then untangle blocked neighbours; if that fails, a bounded search. If still impossible, record one failed run, change nothing else, log an error, and retry on each tick for 24 hours before cancelling.
 5. Insert assignments, freeze addresses, set `matched`, queue notifications, commit together.
 
-A ring also makes withdrawal simple: in A→B→C, if B leaves, A gives to C. The repair is a new audited `match_run`; old assignments are superseded, never edited. In a three-person ring the repair leaves a reciprocal pair, which is accepted.
+A ring also makes withdrawal simple: in A→B→C, if B leaves, A gives to C. The repair is a new audited `match_run`; old assignments are superseded, never edited. If a block rules that out, the shortest chain of changes that works is used; if none exists, the gap stays, a failed run is recorded and an error is logged. In a three-person ring the repair leaves a reciprocal pair, which is accepted.
 
 ## Booking without double charges
 
@@ -93,7 +93,7 @@ Argon2id passwords; identical responses whether or not an email exists; rate lim
 | Service | Limit | Consequence |
 |---|---|---|
 | Render free | Sleeps after 15 minutes, about a minute to wake; SMTP ports blocked | Landing page is served by Vercel and cached; Resend is used over HTTPS |
-| Resend free | 100 emails a day, 3,000 a month | A 100-person match uses the whole day. Prioritised outbox: reveals first, progress in-app only. Account email is sent straight away instead, so its one-time tokens are never stored |
+| Resend free | 100 emails a day, 3,000 a month | A 100-person match uses the whole day. The outbox sends parcel emails first and retries for about a day. Account email is sent straight away instead, so its one-time tokens are never stored |
 | Vercel Hobby | Personal or non-commercial use only | Fine for development; a paid plan is likely needed once payments go live |
 | Neon free | Scales to zero after 5 minutes idle; published compute allowances vary by page | Each tick keeps the database awake about 5 minutes. Every 10 minutes is roughly 90 compute-hours a month at the smallest size, against a published 100 (some pages say 50); hourly is about 15. Hence hourly until launch |
 | Razorpay | 2% + GST per payment, UPI included | About ₹2.17 on a ₹92 label. With a ₹0 platform fee, the platform pays it |

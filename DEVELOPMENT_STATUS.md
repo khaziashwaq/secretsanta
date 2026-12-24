@@ -2,15 +2,24 @@
 
 _Updated 24 December 2026_
 
-**Now:** milestones 1 and 2 are built and tested locally. Nothing is deployed.
-**Next:** milestone 3, wishlists and matching.
+**Now:** milestones 1 to 3 are built and tested locally. Nothing is deployed.
+**Next:** milestone 4, simulated courier prices and transparent costs.
 
 | Milestone | State |
 |---|---|
 | Planning | Done |
 | 1. Landing page, accounts, profiles, addresses | Built, tested locally |
 | 2. Creating, finding, joining and voting on exchanges | Built, tested locally |
-| 3 to 7 | Not started |
+| 3. Wishlists, matching, opening the parcel, withdrawal, blocking | Built, tested locally |
+| 4 to 7 | Not started |
+
+## Verified in milestone 3
+- 333 API tests, 50 web unit tests (in two time zones) and 21 browser tests on both desktop and phone, all passing against the production build.
+- Matching works for groups of 3 to 500, with and without blocks. For five people, every possible set of blocks was compared with trying all orders by hand.
+- Twelve simultaneous triggers make one match. A crash halfway saves nothing, and other exchanges still go ahead.
+- Everything each member can read, every email and every log line was searched for their Santa's identity. A new endpoint fails this test until it is added to the search.
+- Withdrawals, blocks and account deletions repair matches, including several at once and one during matching.
+- Breaking eleven rules on purpose, one at a time, each makes a test fail.
 
 ## Verified in milestone 2
 - 140 API tests, 48 web unit tests (run in two time zones) and 19 browser tests on both desktop and phone, all passing against the production build.
@@ -36,11 +45,13 @@ _Updated 24 December 2026_
 - Sign-up doesn't ask for a username. "Username taken" would complicate a form that must not reveal who has an account; one is generated and can be changed.
 - Profile pictures are eight illustrations, not uploads. This avoids moderation and file storage.
 - Changing a password goes through an emailed link. There is no separate form.
-- Milestone 3 must freeze a copy of each address at matching, because addresses are now edited in place.
 - Exchanges have no drafts. The create form checks everything before publishing, and the terms stay editable until someone relies on them.
 - Everyone, including visitors, sees running vote totals. Only you see your own vote and spending limit.
-- An exchange with enough people waits in "review" after its matching time, because matching arrives in milestone 3.
-- Results and cancellations appear on the member's home page. Emails for them arrive in milestone 3.
+- Reporting someone arrives with the admin queue in milestone 4, because nobody could read a report before then. Blocking works now.
+- Preferred gift categories moved from the profile page to the wishlist page.
+- A match that blocks make impossible is retried for 24 hours, then the exchange is cancelled. Nobody is told that blocks were the cause.
+- Blocking someone you're matched with changes the match when it can. Limited to 20 a day, so it can't be used to choose a recipient.
+- An exchange matched late moves its sending dates, so everyone has at least three days.
 - Volunteering as a backup Santa moves to milestone 5, where it is first used.
 
 ## Needed from the owner
@@ -49,6 +60,9 @@ _Updated 24 December 2026_
 - Legal review of the terms and privacy drafts before real users.
 
 ## Open risks
+- When a match or repair is impossible, administrators only get an error in the log. Someone has to watch it until the admin screens exist.
+- In a group of three, or one reduced to two, people can work out who their Santa is. The create form says so.
+- The free email plan allows 100 a day, so a bigger match delays some emails, and after about a day of failures an email is given up. The news still shows on the home page.
 - No courier has confirmed that one account may collect from many private homes.
 - Printed labels may reveal the Santa.
 - Post-booking weight surcharges and payment fees fall on the platform while the fee is ₹0.
