@@ -10,11 +10,11 @@ from sqlalchemy import Select, and_, exists, func, or_, select, tuple_
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.modules.auth.models import User
 from app.modules.exchanges.models import BudgetOption, BudgetVote, Exchange, Member
-from app.modules.exchanges.schemas import BudgetOut, Dates, ExchangeCard, ExchangePage, MemberOut, Person
+from app.modules.exchanges.schemas import BudgetOut, Dates, ExchangeCard, ExchangePage, MemberOut
 from app.modules.shipping.tariff import estimate_postage
 from app.modules.users.models import UserProfile
+from app.modules.users.schemas import Person
 
 Sort = Literal["closing", "newest"]
 
@@ -192,14 +192,3 @@ def mine(session: Session, user_id: UUID) -> list[ExchangeCard]:
         .limit(100)
     )
     return [card for _, card in _cards(session, query)]
-
-
-def is_active(session: Session, user_id: UUID) -> bool:
-    """Checks the account and holds off its deletion until this request is done."""
-    return bool(
-        session.scalar(
-            select(User.id)
-            .where(User.id == user_id, User.status == "active")
-            .with_for_update(read=True, key_share=True)
-        )
-    )

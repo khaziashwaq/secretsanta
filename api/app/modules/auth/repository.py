@@ -12,9 +12,15 @@ def user_by_email(session: Session, email: str) -> User | None:
 
 
 def lock_user(session: Session, user_id: UUID) -> User | None:
-    """Everything that changes a person's sessions takes this lock first, so the changes happen in turn."""
+    """Everything that changes a person's sessions takes this lock first, so the changes happen in turn.
+
+    The key_share strength still lets other transactions refer to the person, as matching does.
+    """
     return session.scalar(
-        select(User).where(User.id == user_id).with_for_update().execution_options(populate_existing=True)
+        select(User)
+        .where(User.id == user_id)
+        .with_for_update(key_share=True)
+        .execution_options(populate_existing=True)
     )
 
 

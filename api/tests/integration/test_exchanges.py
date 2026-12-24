@@ -89,6 +89,7 @@ class TestCreating:
         assert made["budgets_paise"] == [30000, 50000, 75000]
         assert made["viewer"] == {
             "is_member": True, "is_creator": True, "max_total_paise": None, "join_block": None,
+            "needs": ["wishlist", "address"], "destination": None, "parcel": "none",
         }  # fmt: skip
         assert made["postage"]["price_kind"] == "published_tariff"
         assert made["postage"]["tax_paise"] is None
@@ -422,9 +423,9 @@ class TestScheduler:
         made = create(creator)
         join(friend, made)
         pass_time(made, "join_deadline")
-        assert tick(client).json() == {"exchanges_advanced": 1}
+        assert tick(client).json() == {"exchanges_advanced": 1, "emails_sent": 2}
         assert (stored(made), stored(made, "cancel_reason")) == ("cancelled", "too_few_people")
-        assert tick(client).json() == {"exchanges_advanced": 0}
+        assert tick(client).json() == {"exchanges_advanced": 0, "emails_sent": 0}
 
     def test_running_late_gives_the_punctual_answer(self, client, people):
         """Three people were in at the deadline. One left afterwards, before the scheduler woke up."""

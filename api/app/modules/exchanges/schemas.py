@@ -4,8 +4,10 @@ from uuid import UUID
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, model_validator
 
-from app.core.catalog import AvatarKey, CoverKey, Description, ExchangeName, StateCode, Theme
+from app.core.catalog import CoverKey, Description, ExchangeName, StateCode, Theme, clean_text
+from app.modules.matching.schemas import Need, OwnDestination
 from app.modules.shipping.tariff import PostageEstimate
+from app.modules.users.schemas import Person
 
 Status = Literal["open", "voting", "review", "matched", "completed", "cancelled"]
 JoinBlock = Literal["closed", "full", "outside_region", "state_needed", "email_not_verified"]
@@ -85,14 +87,25 @@ class MembershipIn(BaseModel):
     max_total_paise: Ceiling | None = None
 
 
+class LeaveIn(BaseModel):
+    """Needed only after matching. Administrators can see it; other members can't."""
+
+    reason: Literal["budget", "postage", "time", "other"] | None = None
+
+
+class RematchIn(BaseModel):
+    reason: Annotated[str, AfterValidator(clean_text), Field(min_length=5, max_length=300)]
+
+
+class MatchStatus(BaseModel):
+    """Deliberately says nothing about who has whom."""
+
+    status: Status
+    participant_count: int
+
+
 class VoteIn(BaseModel):
     option_id: UUID
-
-
-class Person(BaseModel):
-    username: str
-    display_name: str
-    avatar_key: AvatarKey
 
 
 class MemberOut(Person):
@@ -127,7 +140,7 @@ class ExchangeCard(BaseModel):
     visibility: Literal["public", "private"]
     allowed_states: list[StateCode] | None
     status: Status
-    cancel_reason: Literal["too_few_people", "creator"] | None
+    cancel_reason: Literal["too_few_people", "creator", "no_match"] | None
     member_count: int
     min_participants: int
     max_participants: int
@@ -143,6 +156,9 @@ class Viewer(BaseModel):
     is_member: bool = False
     is_creator: bool = False
     max_total_paise: int | None
+    needs: list[Need]  # what is still missing before this member can be matched
+    destination: OwnDestination | None  # where a gift to this member goes
+    parcel: Literal["none", "unopened", "opened"]  # the one that shows who they give to
     join_block: JoinBlock | None
 
 

@@ -8,6 +8,7 @@ Locks are always taken in the order person, exchange.
 import base64
 import hashlib
 import hmac
+import logging
 import re
 import secrets
 from datetime import datetime, timedelta
@@ -31,12 +32,20 @@ from app.modules.exchanges.schemas import (
     ExchangeDetail,
     ExchangeUpdate,
     JoinBlock,
+    MatchStatus,
     MemberOut,
     Result,
     Viewer,
 )
+from app.modules.matching import service as matching
+from app.modules.matching.schemas import AssignmentOut
+from app.modules.notifications import service as notifications
+from app.modules.notifications.messages import Kind
 from app.modules.shipping.tariff import estimate_postage
+from app.modules.users import service as users
 from app.modules.users.models import UserProfile
+
+log = logging.getLogger("app.exchanges")
 
 BEFORE_MATCHING = ("open", "voting", "review")
 MAX_RUNNING = 10
@@ -104,26 +113,35 @@ def advance(session: Session, exchange: Exchange, now: datetime) -> bool:
     before = exchange.status
     if exchange.status == "open" and now >= exchange.join_deadline:
         if queries.member_count_at(session, exchange.id, exchange.join_deadline) < exchange.min_participants:
-            _cancel(exchange, "too_few_people")
+            _cancel(session, exchange, "too_few_people")
         else:
             exchange.status = "voting"
     if exchange.status == "voting" and now >= exchange.voting_deadline:
         options = queries.budgets(session, exchange.id)
         exchange.winning_amount_paise = winning_amount({o.amount_paise: o.votes for o in options})
         exchange.status = "review"
-    # Milestone 3 matches people at this point. Until then an exchange with enough of them waits here.
-    if (
-        exchange.status == "review"
-        and now >= exchange.matching_at
-        and queries.member_count(session, exchange.id) < exchange.min_participants
-    ):
-        _cancel(exchange, "too_few_people")
+        if now < exchange.matching_at:
+            _tell_members(session, exchange, "budget_decided")
+    if exchange.status == "review" and now >= exchange.matching_at:
+        session.flush()
+        outcome = matching.match(session, exchange, now)
+        if outcome == "too_few":
+            _cancel(session, exchange, "too_few_people")
+        elif outcome == "impossible" and matching.should_give_up(session, exchange, now):
+            _cancel(session, exchange, "no_match")
     session.flush()
     return exchange.status != before
 
 
-def _cancel(exchange: Exchange, reason: str) -> None:
+def _tell_members(session: Session, exchange: Exchange, kind: Kind, but: UUID | None = None) -> None:
+    active = select(Member.user_id).where(Member.exchange_id == exchange.id, Member.status == "active")
+    notifications.notify(session, [u for u in session.scalars(active) if u != but], kind, exchange.id)
+
+
+def _cancel(session: Session, exchange: Exchange, reason: str, by: UUID | None = None) -> None:
     exchange.status, exchange.cancel_reason = "cancelled", reason
+    _tell_members(session, exchange, "cancelled", but=by)
+    matching.erase_addresses(session, exchange_id=exchange.id)
 
 
 def _find(session: Session, slug: str, user_id: UUID | None, invite: str | None = None) -> Exchange:
@@ -152,15 +170,19 @@ def advance_due(session: Session) -> int:
     session.commit()
     changed = 0
     for exchange_id in due:
-        exchange = session.scalar(
-            select(Exchange)
-            .where(Exchange.id == exchange_id)
-            .with_for_update(skip_locked=True)
-            .execution_options(populate_existing=True)
-        )
-        if exchange and advance(session, exchange, _clock(session)):
-            changed += 1
-        session.commit()
+        try:
+            exchange = session.scalar(
+                select(Exchange)
+                .where(Exchange.id == exchange_id)
+                .with_for_update(skip_locked=True)
+                .execution_options(populate_existing=True)
+            )
+            if exchange and advance(session, exchange, _clock(session)):
+                changed += 1
+            session.commit()
+        except Exception as exc:  # one broken exchange must not hold up the rest
+            session.rollback()
+            log.error("advance failed", extra={"error": type(exc).__name__, "exchange_id": str(exchange_id)})
     return changed
 
 
@@ -192,6 +214,7 @@ def _detail(session: Session, exchange: Exchange, user: User | None) -> Exchange
     member = queries.membership(session, exchange.id, user.id) if user else None
     active = member if member and member.status == "active" else None
     is_creator = user is not None and exchange.creator_id == user.id
+    destination, needs = matching.own_destination(session, exchange, active) if active else (None, [])
     return ExchangeDetail.model_validate(
         {
             **queries.card_fields(exchange, count, [o.amount_paise for o in options]),
@@ -201,6 +224,9 @@ def _detail(session: Session, exchange: Exchange, user: User | None) -> Exchange
                 is_member=active is not None,
                 is_creator=is_creator,
                 max_total_paise=active.max_total_paise if active else None,
+                needs=needs,
+                destination=destination,
+                parcel=matching.parcel_state(session, active) if active else "none",
                 join_block=None if active else _join_block(session, exchange, count, user),
             ),
             "invite_token": invite_token(exchange)
@@ -274,15 +300,9 @@ def _check_dates(dates: Dates, now: datetime) -> None:
         raise AppError(422, "invalid_input", problem, {"dates": problem})
 
 
-def _hold_account(session: Session, user_id: UUID) -> None:
-    if not queries.is_active(session, user_id):
-        raise AppError(401, "not_signed_in", "Please log in.")
-
-
 def create(session: Session, user: User, data: ExchangeCreate, creation_key: UUID) -> ExchangeDetail:
     # Locking the person makes their simultaneous requests take turns, so a retry finds the first one.
-    session.execute(select(User.id).where(User.id == user.id).with_for_update())
-    _hold_account(session, user.id)
+    users.hold_account(session, user.id, alone=True)
     earlier = session.scalar(
         select(Exchange).where(Exchange.creator_id == user.id, Exchange.creation_key == creation_key)
     )
@@ -367,7 +387,7 @@ def cancel(session: Session, slug: str, user: User) -> ExchangeDetail:
     if exchange.cancel_reason != "creator":
         if exchange.status not in BEFORE_MATCHING:
             raise AppError(409, "too_late", "This exchange can't be cancelled any more.")
-        _cancel(exchange, "creator")
+        _cancel(session, exchange, "creator", by=user.id)
     session.commit()
     return _detail(session, exchange, user)
 
@@ -396,7 +416,7 @@ _REFUSALS: dict[JoinBlock, tuple[int, str, str]] = {
 
 
 def join(session: Session, slug: str, user: User, invite: str | None, ceiling: int | None) -> ExchangeDetail:
-    _hold_account(session, user.id)
+    users.hold_account(session, user.id)
     exchange, now = _locked(session, slug, user.id, invite)
     member = queries.membership(session, exchange.id, user.id)
     if member is None or member.status != "active":
@@ -419,18 +439,26 @@ def _require_member(session: Session, exchange: Exchange, user_id: UUID) -> Memb
     return member
 
 
-def _end_membership(session: Session, exchange: Exchange, member: Member, now: datetime) -> None:
+def _end_membership(session: Session, exchange: Exchange, member: Member, now: datetime, reason: str) -> None:
     member.status, member.ended_at, member.max_total_paise = "left", now, None
-    if now < exchange.voting_deadline:  # afterwards the result is fixed, and so are the votes behind it
+    if exchange.status == "matched":
+        member.status, member.withdrawal_reason = "withdrawn", reason
+        if not matching.withdraw(session, exchange, member, now):
+            _cancel(session, exchange, "too_few_people")
+    elif now < exchange.voting_deadline:  # afterwards the result is fixed, and so are the votes behind it
         session.execute(delete(BudgetVote).where(BudgetVote.member_id == member.id))
 
 
-def leave(session: Session, slug: str, user: User) -> None:
+def leave(session: Session, slug: str, user: User, reason: str | None) -> None:
     exchange, now = _locked(session, slug, user.id)
     member = _require_member(session, exchange, user.id)
-    if exchange.status not in BEFORE_MATCHING:
-        raise AppError(409, "too_late", "You can't leave this exchange any more.")
-    _end_membership(session, exchange, member, now)
+    if exchange.status not in (*BEFORE_MATCHING, "matched"):
+        raise AppError(409, "too_late", "This exchange is already over.")
+    if exchange.status == "matched" and reason is None:
+        # Also protects someone whose page still says leaving is free.
+        message = "People have been matched, so choose a reason for withdrawing."
+        raise AppError(422, "reason_needed", message, {"reason": message})
+    _end_membership(session, exchange, member, now, reason or "")
     session.commit()
 
 
@@ -439,7 +467,8 @@ def leave_all(session: Session, user_id: UUID) -> None:
     slugs = session.scalars(
         select(Exchange.slug)
         .join(Member, Member.exchange_id == Exchange.id)
-        .where(Member.user_id == user_id, Member.status == "active", Exchange.status.in_(BEFORE_MATCHING))
+        .where(Member.user_id == user_id, Member.status == "active")
+        .where(Exchange.status.in_([*BEFORE_MATCHING, "matched"]))
         .order_by(Exchange.id)
     )
     for slug in list(slugs):
@@ -450,8 +479,8 @@ def leave_all(session: Session, user_id: UUID) -> None:
             .execution_options(populate_existing=True)
         )
         member = queries.membership(session, exchange.id, user_id) if exchange else None
-        if exchange and member and member.status == "active":
-            _end_membership(session, exchange, member, _clock(session))
+        if exchange and member and member.status == "active" and exchange.status != "cancelled":
+            _end_membership(session, exchange, member, _clock(session), "account deleted")
 
 
 def set_ceiling(session: Session, slug: str, user: User, ceiling: int | None) -> ExchangeDetail:
@@ -480,3 +509,47 @@ def vote(session: Session, slug: str, user: User, option_id: UUID) -> Budgeting:
     )
     session.commit()
     return _budgeting(session, exchange, member)
+
+
+# ── After matching ──
+
+
+def read_assignment(session: Session, slug: str, user: User) -> AssignmentOut:
+    exchange = _find(session, slug, user.id)
+    return matching.read_assignment(session, _require_member(session, exchange, user.id))
+
+
+def open_parcel(session: Session, slug: str, user: User) -> AssignmentOut:
+    exchange = _find(session, slug, user.id)
+    return matching.open_parcel(session, _require_member(session, exchange, user.id))
+
+
+def _locked_for_admin(session: Session, slug: str) -> tuple[Exchange, datetime]:
+    exchange = session.scalar(select(Exchange).where(Exchange.slug == slug).with_for_update())
+    if exchange is None:
+        raise _missing()
+    now = _clock(session)
+    advance(session, exchange, now)
+    return exchange, now
+
+
+def _match_status(session: Session, exchange: Exchange) -> MatchStatus:
+    return MatchStatus.model_validate(
+        {"status": exchange.status, "participant_count": queries.member_count(session, exchange.id)}
+    )
+
+
+def match_now(session: Session, slug: str) -> MatchStatus:
+    """Apply whatever is due without waiting for the scheduler. Never matches early or twice."""
+    exchange, _ = _locked_for_admin(session, slug)
+    session.commit()
+    return _match_status(session, exchange)
+
+
+def rematch(session: Session, slug: str, admin: User, reason: str) -> MatchStatus:
+    exchange, now = _locked_for_admin(session, slug)
+    if exchange.status != "matched":
+        raise AppError(409, "not_matched", "Only a matched exchange can be rematched.")
+    matching.rematch(session, exchange, admin.id, reason, now)
+    session.commit()
+    return _match_status(session, exchange)

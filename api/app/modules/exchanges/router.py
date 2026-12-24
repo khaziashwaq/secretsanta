@@ -9,7 +9,7 @@ from app.core.catalog import StateCode, Theme
 from app.core.db import SessionDep, get_session_factory
 from app.core.ratelimit import enforce
 from app.core.request import client_ip
-from app.modules.auth.dependencies import CurrentUser, OptionalUser, VerifiedUser
+from app.modules.auth.dependencies import AdminUser, CurrentUser, OptionalUser, VerifiedUser
 from app.modules.exchanges import queries, service
 from app.modules.exchanges.schemas import (
     Budgeting,
@@ -18,11 +18,15 @@ from app.modules.exchanges.schemas import (
     ExchangeDetail,
     ExchangePage,
     ExchangeUpdate,
+    LeaveIn,
+    MatchStatus,
     MemberOut,
     MembershipIn,
+    RematchIn,
     Result,
     VoteIn,
 )
+from app.modules.matching.schemas import AssignmentOut
 
 router = APIRouter(prefix="/exchanges", tags=["Exchanges"])
 # Sent as a header, so an invitation never appears in an address or a log.
@@ -121,8 +125,9 @@ def set_ceiling(slug: str, data: MembershipIn, user: CurrentUser, session: Sessi
 
 
 @router.post("/{slug}/leave", status_code=204)
-def leave(slug: str, user: CurrentUser, session: SessionDep) -> Response:
-    service.leave(session, slug, user)
+def leave(slug: str, user: CurrentUser, session: SessionDep, data: LeaveIn | None = None) -> Response:
+    """Free before matching. Afterwards it needs a reason, and someone else takes over the gift."""
+    service.leave(session, slug, user, data.reason if data else None)
     return Response(status_code=204)
 
 
@@ -140,3 +145,24 @@ def vote(slug: str, data: VoteIn, user: CurrentUser, session: SessionDep) -> Bud
 @router.get("/{slug}/results")
 def results(slug: str, user: OptionalUser, session: SessionDep, invite: Invite = None) -> Result:
     return service.read_result(session, slug, user, invite)
+
+
+@router.get("/{slug}/my-assignment")
+def read_assignment(slug: str, user: CurrentUser, session: SessionDep) -> AssignmentOut:
+    """The person this member gives to. There is no way to ask who gives to you."""
+    return service.read_assignment(session, slug, user)
+
+
+@router.post("/{slug}/my-assignment/open")
+def open_parcel(slug: str, user: CurrentUser, session: SessionDep) -> AssignmentOut:
+    return service.open_parcel(session, slug, user)
+
+
+@router.post("/{slug}/match")
+def match_now(slug: str, _: AdminUser, session: SessionDep) -> MatchStatus:
+    return service.match_now(session, slug)
+
+
+@router.post("/{slug}/rematch")
+def rematch(slug: str, data: RematchIn, admin: AdminUser, session: SessionDep) -> MatchStatus:
+    return service.rematch(session, slug, admin, data.reason)

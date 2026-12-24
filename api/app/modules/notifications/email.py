@@ -14,7 +14,8 @@ log = logging.getLogger("app.email")
 
 
 class EmailSender(Protocol):
-    def send(self, to: str, subject: str, text: str, html_body: str) -> None: ...
+    def send(self, to: str, subject: str, text: str, html_body: str, key: str | None = None) -> None:
+        """Raises if it fails. A repeated `key` must not send a second copy."""
 
 
 class ResendSender:
@@ -23,10 +24,13 @@ class ResendSender:
     def __init__(self, api_key: str, sender: str) -> None:
         self._key, self._from = api_key, sender
 
-    def send(self, to: str, subject: str, text: str, html_body: str) -> None:
+    def send(self, to: str, subject: str, text: str, html_body: str, key: str | None = None) -> None:
+        headers = {"Authorization": f"Bearer {self._key}"}
+        if key:
+            headers["Idempotency-Key"] = key
         response = httpx.post(
             "https://api.resend.com/emails",
-            headers={"Authorization": f"Bearer {self._key}"},
+            headers=headers,
             json={"from": self._from, "to": [to], "subject": subject, "text": text, "html": html_body},
             timeout=15,
         )
@@ -39,7 +43,7 @@ class MailboxSender:
     def __init__(self, folder: str) -> None:
         self._folder = Path(folder)
 
-    def send(self, to: str, subject: str, text: str, html_body: str) -> None:
+    def send(self, to: str, subject: str, text: str, html_body: str, key: str | None = None) -> None:
         self._folder.mkdir(parents=True, exist_ok=True)
         path = self._folder / f"{time.time_ns()}-{uuid.uuid4().hex[:6]}.json"
         path.write_text(json.dumps({"to": to, "subject": subject, "text": text, "html": html_body}))
@@ -52,9 +56,8 @@ def get_email_sender() -> EmailSender:
     return MailboxSender(settings.dev_mailbox_dir)
 
 
-def _deliver(
-    sender: EmailSender, kind: str, to: str, subject: str, lines: list[str], button: str, url: str
-) -> None:
+def compose(lines: list[str], button: str, url: str) -> tuple[str, str]:
+    """Plain text and HTML versions of one short message with one button."""
     brand = get_settings().brand_name
     text = "\n\n".join([*lines, f"{button}:\n{url}", brand])
     paragraphs = "".join(f"<p>{html.escape(line)}</p>" for line in lines)
@@ -67,6 +70,13 @@ def _deliver(
         f'<p style="font-size:14px;color:#5C6A60">Button not working? Copy this into your browser:<br>'
         f"{html.escape(url)}</p></div></div>"
     )
+    return text, body
+
+
+def _deliver(
+    sender: EmailSender, kind: str, to: str, subject: str, lines: list[str], button: str, url: str
+) -> None:
+    text, body = compose(lines, button, url)
     try:
         sender.send(to, subject, text, body)
         log.info("email sent", extra={"kind": kind})

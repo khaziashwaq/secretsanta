@@ -49,7 +49,7 @@ def db(database: None) -> Iterator[None]:
 class Outbox:
     messages: list[dict[str, str]] = field(default_factory=list)
 
-    def send(self, to: str, subject: str, text: str, html_body: str) -> None:
+    def send(self, to: str, subject: str, text: str, html_body: str, key: str | None = None) -> None:
         self.messages.append({"to": to, "subject": subject, "text": text, "html": html_body})
 
     def token(self) -> str:

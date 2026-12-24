@@ -9,7 +9,10 @@ from app.core.logging import RequestLogMiddleware, configure_logging
 from app.jobs.tick import router as tick_router
 from app.modules.auth.router import router as auth_router
 from app.modules.exchanges.router import router as exchanges_router
+from app.modules.notifications.router import router as notifications_router
+from app.modules.trust.router import router as trust_router
 from app.modules.users.router import router as users_router
+from app.modules.wishlists.router import router as wishlists_router
 
 
 def create_app() -> FastAPI:
@@ -27,7 +30,10 @@ def create_app() -> FastAPI:
 
     v1 = APIRouter(prefix="/api/v1")
     v1.include_router(auth_router)
+    v1.include_router(wishlists_router)  # before users, whose /{username} would catch /me/...
+    v1.include_router(trust_router)
     v1.include_router(users_router)
+    v1.include_router(notifications_router)
     v1.include_router(exchanges_router)
     v1.include_router(tick_router)
 

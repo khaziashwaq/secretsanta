@@ -4,7 +4,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.core.db import SessionDep
-from app.core.errors import AppError
+from app.core.errors import AppError, not_found
 from app.core.security import read_access_token
 from app.modules.auth.models import User
 
@@ -37,5 +37,12 @@ def verified_user(user: CurrentUser) -> User:
     return user
 
 
+def admin_user(user: CurrentUser) -> User:
+    if user.role != "admin":
+        raise not_found()
+    return user
+
+
+AdminUser = Annotated[User, Depends(admin_user)]
 OptionalUser = Annotated[User | None, Depends(optional_user)]
 VerifiedUser = Annotated[User, Depends(verified_user)]

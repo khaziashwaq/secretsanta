@@ -18,7 +18,7 @@ class Exchange(Base):
         CheckConstraint(
             "status IN ('open','voting','review','matched','completed','cancelled')", name="status"
         ),
-        CheckConstraint("cancel_reason IN ('too_few_people','creator')", name="cancel_reason"),
+        CheckConstraint("cancel_reason IN ('too_few_people','creator','no_match')", name="cancel_reason"),
         CheckConstraint("(status = 'cancelled') = (cancel_reason IS NOT NULL)", name="cancelled_has_reason"),
         CheckConstraint(
             "status IN ('open','voting','cancelled') OR winning_amount_paise IS NOT NULL", name="decided"
@@ -76,6 +76,7 @@ class Member(Base):
         CheckConstraint("status IN ('active','left','withdrawn','removed')", name="status"),
         CheckConstraint("(status = 'active') = (ended_at IS NULL)", name="ended"),
         CheckConstraint("max_total_paise > 0", name="max_total"),
+        CheckConstraint("(status = 'withdrawn') = (withdrawal_reason IS NOT NULL)", name="withdrawal"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -85,6 +86,7 @@ class Member(Base):
     max_total_paise: Mapped[int | None] = mapped_column(BigInteger)  # private to this member
     joined_at: Mapped[datetime]
     ended_at: Mapped[datetime | None]
+    withdrawal_reason: Mapped[str | None]  # only after matching; never shown to other members
 
 
 class BudgetOption(Base):

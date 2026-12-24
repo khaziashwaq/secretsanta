@@ -36,12 +36,15 @@ def _username(value: str) -> str:
 Username = Annotated[str, AfterValidator(_username)]
 
 
-class PublicProfile(BaseModel):
-    """What anyone may see. Adding a field here publishes it."""
-
+class Person(BaseModel):
     username: str
     display_name: str
     avatar_key: AvatarKey
+
+
+class PublicProfile(Person):
+    """What anyone may see. Adding a field here publishes it."""
+
     city: str | None
     state_code: StateCode | None
     interests: list[Interest]

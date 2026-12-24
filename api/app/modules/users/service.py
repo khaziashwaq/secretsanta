@@ -80,6 +80,17 @@ def get_public_profile(session: Session, username: str) -> PublicProfile:
     return PublicProfile.model_validate(profile, from_attributes=True)
 
 
+def hold_account(session: Session, user_id: UUID, *, alone: bool = False) -> None:
+    """Holds off the account's deletion until this request is done, and refuses if it came first.
+
+    `alone` also makes this person's requests take turns.
+    """
+    query = select(User.id).where(User.id == user_id, User.status == "active")
+    lock = query.with_for_update(key_share=True) if alone else query.with_for_update(read=True)
+    if session.scalar(lock) is None:
+        raise AppError(401, "not_signed_in", "Please log in.")
+
+
 def erase_personal_data(session: Session, user_id: UUID) -> None:
     session.execute(delete(Address).where(Address.user_id == user_id))
     session.execute(delete(UserProfile).where(UserProfile.user_id == user_id))
@@ -115,7 +126,7 @@ def _fill(address: Address, data: AddressIn) -> None:
 
 def _lock_owner(session: Session, user_id: UUID) -> None:
     """Address changes for one person happen in turn, which keeps the limit and the default honest."""
-    session.execute(select(User.id).where(User.id == user_id).with_for_update())
+    hold_account(session, user_id, alone=True)
 
 
 def _own_address(session: Session, user_id: UUID, address_id: UUID) -> Address:
