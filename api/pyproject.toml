@@ -1,0 +1,51 @@
+[project]
+name = "secretly-api"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.168,<1",
+  "uvicorn[standard]>=0.58,<1",
+  "sqlalchemy>=2.1,<3",
+  "psycopg[binary]>=3.3,<4",
+  "alembic>=1.20,<2",
+  "pydantic[email]>=2.14,<3",
+  "pydantic-settings>=2.16,<3",
+  "argon2-cffi>=25.1",
+  "pyjwt>=2.15,<3",
+  "cryptography>=51",
+  "httpx>=0.29,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+    "mypy>=2.5",
+    "pytest-xdist>=3.9.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q -n auto"
+
+[tool.ruff]
+line-length = 110
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF"]
+ignore = ["B008", "RUF012"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "RUF001", "RUF003"]
+"app/core/config.py" = ["S105"]
+"app/core/catalog.py" = ["E501"]
+"app/modules/notifications/email.py" = ["E501"]
+"app/modules/users/schemas.py" = ["E501"]
+"migrations/*" = ["E501", "I001"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app"]

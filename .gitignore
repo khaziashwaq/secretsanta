@@ -8,3 +8,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+.dev-mailbox/
+.mypy_cache/
+.ruff_cache/
+playwright-report/
+test-results/
