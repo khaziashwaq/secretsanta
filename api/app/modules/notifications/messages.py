@@ -8,6 +8,7 @@ from app.modules.exchanges.models import Exchange
 
 Kind = Literal[
     "budget_decided", "cancelled", "reminder", "removed", "matched", "new_recipient",
+    "send_reminder", "missed", "gift_sent", "gift_received", "gift_delayed", "backup", "nobody_left",
 ]  # fmt: skip
 
 INDIA = timezone(timedelta(hours=5, minutes=30))
@@ -38,6 +39,7 @@ def _rupees(paise: int | None) -> str:
 _CANCELLED = {
     "too_few_people": "There weren't enough people left to exchange gifts.",
     "creator": "The person who created it has cancelled it.",
+    "admin": "We've cancelled it because it broke our rules or put people at risk.",
     "no_match": "We couldn't find a way to match everyone.",
 }
 
@@ -106,4 +108,69 @@ def render(kind: Kind, exchange: Exchange) -> Message:
                 ],
                 "Open your parcel",
                 f"{page}/assignment",
+            )
+        case "send_reminder":
+            return Message(
+                "Time to send your gift",
+                [
+                    f"Someone in {name} is looking forward to your parcel. Please post it soon, then tell"
+                    " us.",
+                    "If it isn't sent in time, a volunteer will send one instead.",
+                ],
+                "Open your parcel",
+                page,
+            )
+        case "missed":
+            return Message(
+                "We've passed your gift to someone else",
+                [
+                    f"We didn't hear that you'd sent your gift in {name}, so a volunteer will step in.",
+                    "If you've already posted it, please write to us.",
+                ],
+                "See the exchange",
+                page,
+            )
+        case "gift_sent":
+            return Message(
+                "A gift is on its way to you",
+                [f"Your Santa in {name} has posted your gift.", "When it arrives, let them know."],
+                "See the exchange",
+                page,
+            )
+        case "gift_received":
+            return Message(
+                "Your gift arrived",
+                [f"The person you sent to in {name} has their gift. Thank you for making someone's day."],
+                "See if they left a note",
+                page,
+            )
+        case "gift_delayed":
+            return Message(
+                "Your gift will take a little longer",
+                [
+                    f"Your first Santa in {name} couldn't send a gift. We're arranging another one for you.",
+                    "You don't need to do anything.",
+                ],
+                "See the exchange",
+                page,
+            )
+        case "backup":
+            return Message(
+                "Could you be someone's backup Santa?",
+                [
+                    f"You offered to help in {name}, and someone needs you: their Santa didn't come through.",
+                    "There's a second parcel waiting. Please send it within 7 days.",
+                ],
+                "Open the second parcel",
+                f"{page}/assignment?kind=backup",
+            )
+        case "nobody_left":
+            return Message(
+                "You don't need to send a gift",
+                [
+                    f"The person you were matched with in {name} has left, and everyone else has a Santa.",
+                    "Thank you for being ready to give.",
+                ],
+                "See the exchange",
+                page,
             )

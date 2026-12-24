@@ -12,6 +12,10 @@ export type Member = Schemas["MemberOut"];
 export type PostageEstimate = Schemas["PostageEstimate"];
 export type Wishlist = Schemas["WishlistOut"];
 export type Assignment = Schemas["AssignmentOut"];
+export type AssignmentKind = "primary" | "backup";
+export type Carrier = NonNullable<Assignment["shipment"]>["carrier"];
+export type FullAddress = Schemas["FullAddress"];
+export type AdminOverview = Schemas["Overview"];
 export type News = Schemas["NotificationOut"];
 export type Person = Schemas["Person"];
 export type Theme = ExchangeCardData["theme"];
@@ -60,3 +64,12 @@ export const states: Record<StateCode, string> = {
 };
 
 export const keysOf = <K extends string>(record: Record<K, unknown>) => Object.keys(record) as K[];
+
+/** Where each courier shows a parcel's progress. India Post and the rest ask for the number on their own page. */
+export const carriers: Record<Carrier, { name: string; track?: string }> = {
+  india_post: { name: "India Post", track: "https://www.indiapost.gov.in" },
+  dtdc: { name: "DTDC", track: "https://www.dtdc.in" },
+  delhivery: { name: "Delhivery", track: "https://www.delhivery.com" },
+  blue_dart: { name: "Blue Dart", track: "https://www.bluedart.com" },
+  other: { name: "Another courier" },
+};

@@ -20,7 +20,7 @@ class MatchRun(Base):
 
     __tablename__ = "match_runs"
     __table_args__ = (
-        CheckConstraint("kind IN ('initial','repair','admin_rematch')", name="kind"),
+        CheckConstraint("kind IN ('initial','repair','admin_rematch','backup')", name="kind"),
         CheckConstraint("status IN ('succeeded','failed')", name="status"),
         CheckConstraint(
             "kind <> 'admin_rematch' OR (triggered_by IS NOT NULL AND reason IS NOT NULL)", name="accountable"
@@ -43,7 +43,10 @@ class MatchRun(Base):
 
 
 class Assignment(Base):
-    """Who gives to whom. A changed match is a new row; the old one is marked superseded, never edited."""
+    """Who gives to whom. A changed match is a new row; the old one is ended, never edited.
+
+    A volunteer's extra gift is a "backup". "defaulted" means it was never sent, "lost" that it never arrived.
+    """
 
     __tablename__ = "assignments"
     __table_args__ = (
@@ -54,10 +57,15 @@ class Assignment(Base):
             ["recipient_id", "exchange_id"], ["exchange_members.id", "exchange_members.exchange_id"]
         ),
         CheckConstraint("santa_id <> recipient_id", name="not_self"),
-        CheckConstraint("status IN ('active','superseded')", name="status"),
+        CheckConstraint("kind IN ('primary','backup')", name="kind"),
+        CheckConstraint("status IN ('active','superseded','defaulted','lost')", name="status"),
         CheckConstraint("(status = 'active') = (ended_at IS NULL)", name="ended"),
         Index(
-            "uq_assignments_gives_once", "santa_id", unique=True, postgresql_where=text("status = 'active'")
+            "uq_assignments_gives_once",
+            "santa_id",
+            "kind",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
         ),
         Index(
             "uq_assignments_receives_once",
@@ -75,6 +83,7 @@ class Assignment(Base):
     match_run_id: Mapped[UUID] = mapped_column(ForeignKey("match_runs.id"), index=True)
     santa_id: Mapped[UUID]
     recipient_id: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(server_default="primary", default="primary")
     status: Mapped[str] = mapped_column(server_default="active", default="active")
     created_at: Mapped[datetime]
     opened_at: Mapped[datetime | None]  # when the Santa opened the parcel to see who it is for

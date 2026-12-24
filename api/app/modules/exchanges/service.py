@@ -38,9 +38,11 @@ from app.modules.exchanges.schemas import (
     Viewer,
 )
 from app.modules.matching import service as matching
-from app.modules.matching.schemas import AssignmentOut
+from app.modules.matching.schemas import AssignmentKind, AssignmentOut
 from app.modules.notifications import service as notifications
 from app.modules.notifications.messages import Kind
+from app.modules.sending import service as sending
+from app.modules.sending.schemas import FullAddress, ProblemIn, SentIn
 from app.modules.shipping.tariff import estimate_postage
 from app.modules.users import service as users
 from app.modules.users.models import UserProfile
@@ -164,6 +166,7 @@ def advance_due(session: Session) -> int:
                 ((Exchange.status == "open") & (Exchange.join_deadline <= now))
                 | ((Exchange.status == "voting") & (Exchange.voting_deadline <= now))
                 | ((Exchange.status == "review") & (Exchange.matching_at <= now))
+                | (Exchange.status == "matched")
             )
         )
     )
@@ -177,8 +180,12 @@ def advance_due(session: Session) -> int:
                 .with_for_update(skip_locked=True)
                 .execution_options(populate_existing=True)
             )
-            if exchange and advance(session, exchange, _clock(session)):
-                changed += 1
+            if exchange:
+                now = _clock(session)
+                moved = advance(session, exchange, now)
+                if exchange.status == "matched":
+                    moved = sending.follow_up(session, exchange, now) or moved
+                changed += moved
             session.commit()
         except Exception as exc:  # one broken exchange must not hold up the rest
             session.rollback()
@@ -226,7 +233,10 @@ def _detail(session: Session, exchange: Exchange, user: User | None) -> Exchange
                 max_total_paise=active.max_total_paise if active else None,
                 needs=needs,
                 destination=destination,
-                parcel=matching.parcel_state(session, active) if active else "none",
+                parcel=matching.parcel_state(session, active, "primary") if active else "none",
+                backup_parcel=matching.parcel_state(session, active, "backup") if active else "none",
+                backup_volunteer=active.backup_volunteer if active else False,
+                incoming=sending.incoming(session, exchange, active, _clock(session)) if active else None,
                 join_block=None if active else _join_block(session, exchange, count, user),
             ),
             "invite_token": invite_token(exchange)
@@ -443,7 +453,9 @@ def _end_membership(session: Session, exchange: Exchange, member: Member, now: d
     member.status, member.ended_at, member.max_total_paise = "left", now, None
     if exchange.status == "matched":
         member.status, member.withdrawal_reason = "withdrawn", reason
-        if not matching.withdraw(session, exchange, member, now):
+        if matching.withdraw(session, exchange, member, now):
+            sending.find_backups(session, exchange, now)
+        else:
             _cancel(session, exchange, "too_few_people")
     elif now < exchange.voting_deadline:  # afterwards the result is fixed, and so are the votes behind it
         session.execute(delete(BudgetVote).where(BudgetVote.member_id == member.id))
@@ -458,12 +470,16 @@ def leave(session: Session, slug: str, user: User, reason: str | None) -> None:
         # Also protects someone whose page still says leaving is free.
         message = "People have been matched, so choose a reason for withdrawing."
         raise AppError(422, "reason_needed", message, {"reason": message})
+    if exchange.status == "matched" and matching.parcel_state(session, member, "primary") == "sent":
+        raise AppError(
+            409, "already_sent", "You've sent your gift, so there's nothing left to withdraw from."
+        )
     _end_membership(session, exchange, member, now, reason or "")
     session.commit()
 
 
-def leave_all(session: Session, user_id: UUID) -> None:
-    """For account deletion. The caller holds the person's lock and commits."""
+def leave_all(session: Session, user_id: UUID, reason: str = "account deleted") -> None:
+    """For account deletion and suspension. The caller holds the person's lock and commits."""
     slugs = session.scalars(
         select(Exchange.slug)
         .join(Member, Member.exchange_id == Exchange.id)
@@ -480,7 +496,7 @@ def leave_all(session: Session, user_id: UUID) -> None:
         )
         member = queries.membership(session, exchange.id, user_id) if exchange else None
         if exchange and member and member.status == "active" and exchange.status != "cancelled":
-            _end_membership(session, exchange, member, _clock(session), "account deleted")
+            _end_membership(session, exchange, member, _clock(session), reason)
 
 
 def set_ceiling(session: Session, slug: str, user: User, ceiling: int | None) -> ExchangeDetail:
@@ -514,14 +530,65 @@ def vote(session: Session, slug: str, user: User, option_id: UUID) -> Budgeting:
 # ── After matching ──
 
 
-def read_assignment(session: Session, slug: str, user: User) -> AssignmentOut:
+def read_assignment(session: Session, slug: str, user: User, kind: AssignmentKind) -> AssignmentOut:
     exchange = _find(session, slug, user.id)
-    return matching.read_assignment(session, _require_member(session, exchange, user.id))
+    return matching.read_assignment(session, exchange, _require_member(session, exchange, user.id), kind)
 
 
-def open_parcel(session: Session, slug: str, user: User) -> AssignmentOut:
+def open_parcel(session: Session, slug: str, user: User, kind: AssignmentKind) -> AssignmentOut:
     exchange = _find(session, slug, user.id)
-    return matching.open_parcel(session, _require_member(session, exchange, user.id))
+    matching.open_parcel(session, _require_member(session, exchange, user.id), kind)
+    session.commit()
+    session.expire_all()
+    return read_assignment(session, slug, user, kind)
+
+
+def open_address(session: Session, slug: str, user: User, kind: AssignmentKind) -> FullAddress:
+    exchange, _ = _locked(session, slug, user.id)
+    address = sending.open_address(session, exchange, _require_member(session, exchange, user.id), kind)
+    session.commit()
+    return address
+
+
+def mark_sent(session: Session, slug: str, user: User, kind: AssignmentKind, data: SentIn) -> AssignmentOut:
+    exchange, now = _locked(session, slug, user.id)
+    sending.mark_sent(session, exchange, _require_member(session, exchange, user.id), kind, data, now)
+    session.commit()
+    return read_assignment(session, slug, user, kind)
+
+
+def mark_received(session: Session, slug: str, user: User, thank_you: str) -> ExchangeDetail:
+    exchange, now = _locked(session, slug, user.id)
+    sending.mark_received(session, exchange, _require_member(session, exchange, user.id), thank_you, now)
+    session.commit()
+    return _detail(session, exchange, user)
+
+
+def report_problem(session: Session, slug: str, user: User, data: ProblemIn) -> ExchangeDetail:
+    exchange, now = _locked(session, slug, user.id)
+    sending.report_problem(session, exchange, _require_member(session, exchange, user.id), data, now)
+    session.commit()
+    return _detail(session, exchange, user)
+
+
+def volunteer(session: Session, slug: str, user: User, willing: bool) -> ExchangeDetail:
+    exchange, now = _locked(session, slug, user.id)
+    _require_member(session, exchange, user.id).backup_volunteer = willing
+    if exchange.status == "matched":
+        sending.find_backups(session, exchange, now)
+    session.commit()
+    return _detail(session, exchange, user)
+
+
+def cancel_by_admin(session: Session, exchange_id: UUID) -> None:
+    exchange = session.scalar(
+        select(Exchange)
+        .where(Exchange.id == exchange_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if exchange and exchange.status not in ("completed", "cancelled"):
+        _cancel(session, exchange, "admin")
 
 
 def _locked_for_admin(session: Session, slug: str) -> tuple[Exchange, datetime]:

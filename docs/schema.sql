@@ -114,7 +114,7 @@ CREATE TABLE exchanges (
   max_participants     integer NOT NULL,
   status               text NOT NULL DEFAULT 'open' CHECK (status IN
                          ('open','voting','review','matched','completed','cancelled')),
-  cancel_reason        text CHECK (cancel_reason IN ('too_few_people','creator','no_match')),
+  cancel_reason        text CHECK (cancel_reason IN ('too_few_people','creator','no_match','admin')),
   winning_amount_paise bigint,
   join_deadline        timestamptz NOT NULL,
   voting_deadline      timestamptz NOT NULL,
@@ -135,7 +135,7 @@ CREATE TABLE exchanges (
 CREATE INDEX exchanges_discovery ON exchanges (join_deadline, id) WHERE visibility = 'public' AND status = 'open';
 CREATE INDEX ON exchanges (status);
 
-CREATE TABLE exchange_members (                   -- a later milestone adds backup_volunteer
+CREATE TABLE exchange_members (                   -- one row per person per exchange
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   exchange_id        uuid NOT NULL REFERENCES exchanges,
   user_id            uuid NOT NULL REFERENCES users,
@@ -146,6 +146,7 @@ CREATE TABLE exchange_members (                   -- a later milestone adds back
   UNIQUE (exchange_id, user_id),                  -- rejoining reactivates this row
   UNIQUE (id, exchange_id),
   CHECK ((status = 'active') = (ended_at IS NULL)),
+  backup_volunteer  boolean NOT NULL DEFAULT false,
   withdrawal_reason text,                         -- after matching only; administrators see it
   CHECK ((status = 'withdrawn') = (withdrawal_reason IS NOT NULL))
 );
@@ -189,7 +190,7 @@ CREATE TABLE wishlist_items (
 CREATE TABLE match_runs (                         -- every attempt, successful or not
   id           uuid PRIMARY KEY,
   exchange_id  uuid NOT NULL REFERENCES exchanges,
-  kind         text NOT NULL CHECK (kind IN ('initial','repair','admin_rematch')),
+  kind         text NOT NULL CHECK (kind IN ('initial','repair','admin_rematch','backup')),
   status       text NOT NULL CHECK (status IN ('succeeded','failed')),
   triggered_by uuid REFERENCES users,
   reason       text,
@@ -200,13 +201,14 @@ CREATE UNIQUE INDEX one_initial_match ON match_runs (exchange_id) WHERE kind = '
 CREATE INDEX ON match_runs (exchange_id);
 CREATE INDEX ON match_runs (triggered_by);
 
-CREATE TABLE assignments (                        -- later milestones add backups and more statuses
+CREATE TABLE assignments (                        -- a changed match is a new row
   id           uuid PRIMARY KEY,
   exchange_id  uuid NOT NULL,
   match_run_id uuid NOT NULL REFERENCES match_runs,
   santa_id     uuid NOT NULL,
   recipient_id uuid NOT NULL,
-  status       text NOT NULL DEFAULT 'active' CHECK (status IN ('active','superseded')),
+  status       text NOT NULL DEFAULT 'active' CHECK (status IN ('active','superseded','defaulted','lost')),
+  kind         text NOT NULL DEFAULT 'primary' CHECK (kind IN ('primary','backup')),
   created_at   timestamptz NOT NULL,
   opened_at    timestamptz,                       -- when the Santa opened the parcel
   ended_at     timestamptz,
@@ -215,7 +217,7 @@ CREATE TABLE assignments (                        -- later milestones add backup
   CHECK (santa_id <> recipient_id),
   CHECK ((status = 'active') = (ended_at IS NULL))
 );
-CREATE UNIQUE INDEX one_gift_given    ON assignments (santa_id)     WHERE status = 'active';
+CREATE UNIQUE INDEX one_gift_given    ON assignments (santa_id, kind) WHERE status = 'active';
 CREATE UNIQUE INDEX one_gift_received ON assignments (recipient_id) WHERE status = 'active';
 CREATE INDEX ON assignments (exchange_id);
 CREATE INDEX ON assignments (match_run_id);
@@ -233,126 +235,58 @@ CREATE TABLE delivery_addresses (                 -- sealed copy made at matchin
   created_at  timestamptz NOT NULL
 );
 
--- ───────────── Shipping ─────────────
-CREATE TABLE shipping_quotes (                    -- append-only: a new price is a new row
-  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  assignment_id       uuid NOT NULL REFERENCES assignments,
-  request_id          uuid NOT NULL,              -- groups the options shown together
-  provider            text NOT NULL,              -- mock | self_ship | shiprocket | delhivery
-  provider_ref        text,
-  courier_name        text NOT NULL,
-  service_level       text NOT NULL,
-  price_kind          text NOT NULL CHECK (price_kind IN ('simulated','published_tariff','live_quote')),
-  origin_pin          text NOT NULL,
-  dest_pin            text NOT NULL,
-  weight_grams        integer NOT NULL CHECK (weight_grams BETWEEN 1 AND 35000),
-  length_mm           integer NOT NULL CHECK (length_mm > 0),
-  width_mm            integer NOT NULL CHECK (width_mm > 0),
-  height_mm           integer NOT NULL CHECK (height_mm > 0),
-  shipping_paise      bigint NOT NULL CHECK (shipping_paise >= 0),
-  tax_paise           bigint CHECK (tax_paise >= 0),   -- NULL = provider did not state it; UI must say so
-  platform_fee_paise  bigint NOT NULL DEFAULT 0 CHECK (platform_fee_paise >= 0),
-  total_paise         bigint GENERATED ALWAYS AS (shipping_paise + coalesce(tax_paise,0) + platform_fee_paise) STORED,
-  quoted_at           timestamptz NOT NULL DEFAULT now(),
-  expires_at          timestamptz NOT NULL,
-  confirmed_at        timestamptz,                -- the sender agreed to exactly this row
-  UNIQUE (id, assignment_id)
-);
-CREATE INDEX ON shipping_quotes (assignment_id, quoted_at DESC);
-
-CREATE TABLE shipments (
-  id                   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  assignment_id        uuid NOT NULL,
-  quote_id             uuid NOT NULL,
-  provider             text NOT NULL,
-  provider_ref         text,
-  awb                  text,
-  label_key            text,
-  status               text NOT NULL DEFAULT 'awaiting_shipment' CHECK (status IN
-    ('awaiting_shipment','booking','booking_unknown','booking_failed','label_generated','pickup_scheduled',
-     'picked_up','in_transit','out_for_delivery','delivered','delayed','failed_delivery',
-     'returned_to_origin','cancelled')),
-  charged_paise          bigint,                  -- what the sender paid; never changes after booking
-  courier_billed_paise   bigint,                  -- what the courier billed us; difference is ours
-  receipt_confirmed_at   timestamptz,
-  last_synced_at         timestamptz,
-  created_at             timestamptz NOT NULL DEFAULT now(),
-  updated_at             timestamptz NOT NULL DEFAULT now(),
-  FOREIGN KEY (quote_id, assignment_id) REFERENCES shipping_quotes (id, assignment_id)
-);
-CREATE UNIQUE INDEX one_live_shipment ON shipments (assignment_id)
-  WHERE status NOT IN ('cancelled','booking_failed','returned_to_origin');  -- a double click cannot book twice
-CREATE UNIQUE INDEX ON shipments (provider, awb) WHERE awb IS NOT NULL;
-CREATE INDEX ON shipments (quote_id, assignment_id);
-CREATE INDEX shipments_to_sync ON shipments (last_synced_at NULLS FIRST)
-  WHERE status IN ('booking_unknown','label_generated','pickup_scheduled','picked_up','in_transit',
-                   'out_for_delivery','delayed','failed_delivery');
-
-CREATE TABLE tracking_events (
-  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  shipment_id   uuid NOT NULL REFERENCES shipments ON DELETE CASCADE,
-  dedupe_key    text NOT NULL,                    -- provider event id, or hash of (status, time, location)
-  status        text NOT NULL,
-  raw_status    text NOT NULL,
-  location      text,                             -- shown to the sender and admins only
-  occurred_at   timestamptz NOT NULL,
-  source        text NOT NULL CHECK (source IN ('webhook','poll','simulator','manual')),
-  created_at    timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (shipment_id, dedupe_key)
+-- ───────────── Sending ─────────────
+-- Tables for booking couriers and taking postage payments were designed but not built; see git history.
+CREATE TABLE shipments (                          -- the recipient never sees the courier or number
+  assignment_id   uuid PRIMARY KEY REFERENCES assignments,
+  carrier         text NOT NULL CHECK (carrier IN ('india_post','dtdc','delhivery','blue_dart','other')),
+  tracking_number text,
+  sent_at         timestamptz NOT NULL,
+  received_at     timestamptz,
+  thank_you       text NOT NULL DEFAULT ''
 );
 
--- ───────────── Payments (shipping only) ─────────────
-CREATE TABLE payments (
-  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id             uuid NOT NULL REFERENCES users,
-  quote_id            uuid NOT NULL REFERENCES shipping_quotes,
-  provider            text NOT NULL,
-  provider_order_id   text,
-  provider_payment_id text,
-  amount_paise        bigint NOT NULL CHECK (amount_paise > 0),
-  refunded_paise      bigint NOT NULL DEFAULT 0,
-  status              text NOT NULL DEFAULT 'created' CHECK (status IN
-                        ('created','authorized','captured','failed','refund_pending','refunded')),
-  failure_code        text,
-  created_at          timestamptz NOT NULL DEFAULT now(),
-  updated_at          timestamptz NOT NULL DEFAULT now(),
-  CHECK (refunded_paise BETWEEN 0 AND amount_paise)
+CREATE TABLE problems (                           -- something wrong with a gift someone should receive
+  id          uuid PRIMARY KEY,
+  member_id   uuid NOT NULL REFERENCES exchange_members,
+  kind        text NOT NULL CHECK (kind IN ('missing','damaged','unsafe','no_santa')),
+  details     text NOT NULL DEFAULT '',
+  resolution  text,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  resolved_at timestamptz,
+  CHECK ((resolved_at IS NULL) = (resolution IS NULL))
 );
-CREATE UNIQUE INDEX ON payments (provider, provider_order_id);
-CREATE UNIQUE INDEX one_live_payment ON payments (quote_id) WHERE status <> 'failed';
-CREATE INDEX ON payments (user_id);
+CREATE UNIQUE INDEX one_open_problem ON problems (member_id) WHERE resolved_at IS NULL;
+CREATE INDEX ON problems (member_id);
 
--- ───────────── Trust, admin ─────────────
-CREATE TABLE disputes (
-  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  assignment_id  uuid NOT NULL REFERENCES assignments,
-  opened_by      uuid NOT NULL REFERENCES users,
-  kind           text NOT NULL CHECK (kind IN ('missing_gift','damaged','inappropriate','not_sent','other')),
-  description    text NOT NULL,
-  status         text NOT NULL DEFAULT 'open' CHECK (status IN ('open','investigating','resolved','rejected')),
-  resolution     text,
-  resolved_by    uuid REFERENCES users,
-  created_at     timestamptz NOT NULL DEFAULT now(),
-  resolved_at    timestamptz
-);
-CREATE UNIQUE INDEX ON disputes (assignment_id, opened_by, kind) WHERE status IN ('open','investigating');
-CREATE INDEX ON disputes (opened_by);
-CREATE INDEX ON disputes (resolved_by);
-
+-- ───────────── Trust, admin, news ─────────────
 CREATE TABLE reports (
-  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  reporter_id  uuid NOT NULL REFERENCES users,
-  subject_user_id     uuid REFERENCES users,
-  subject_exchange_id uuid REFERENCES exchanges,
-  reason       text NOT NULL,
-  details      text NOT NULL DEFAULT '',
-  status       text NOT NULL DEFAULT 'open' CHECK (status IN ('open','actioned','dismissed')),
-  created_at   timestamptz NOT NULL DEFAULT now(),
-  CHECK (num_nonnulls(subject_user_id, subject_exchange_id) = 1)
+  id              uuid PRIMARY KEY,
+  reporter_id     uuid NOT NULL REFERENCES users,
+  subject_user_id uuid REFERENCES users,
+  exchange_id     uuid REFERENCES exchanges,
+  details         text NOT NULL,
+  resolution      text,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  resolved_at     timestamptz,
+  CHECK (num_nonnulls(subject_user_id, exchange_id) = 1),
+  CHECK ((resolved_at IS NULL) = (resolution IS NULL))
 );
+CREATE INDEX ON reports (created_at) WHERE resolved_at IS NULL;
 CREATE INDEX ON reports (reporter_id);
 CREATE INDEX ON reports (subject_user_id);
-CREATE INDEX ON reports (subject_exchange_id);
+CREATE INDEX ON reports (exchange_id);
+
+CREATE TABLE audit_logs (                         -- admin actions and address openings; only ever added to
+  id         uuid PRIMARY KEY,
+  actor_id   uuid NOT NULL REFERENCES users,
+  action     text NOT NULL,
+  subject_id uuid NOT NULL,
+  reason     text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX ON audit_logs (actor_id);
+CREATE INDEX ON audit_logs (created_at);
 
 CREATE TABLE notifications (                      -- in-app news and email outbox in one table; never names a pair
   id              uuid PRIMARY KEY,
@@ -370,44 +304,7 @@ CREATE INDEX ON notifications (user_id, created_at);
 CREATE INDEX ON notifications (exchange_id);
 CREATE INDEX email_outbox ON notifications (next_attempt_at) WHERE email_status = 'pending';
 
-CREATE TABLE audit_logs (                         -- append-only; app role gets INSERT and SELECT only
-  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  actor_id     uuid REFERENCES users,             -- NULL = system
-  action       text NOT NULL,                     -- e.g. address.revealed, exchange.rematched
-  entity_type  text NOT NULL,
-  entity_id    uuid NOT NULL,
-  reason       text,
-  metadata     jsonb NOT NULL DEFAULT '{}',
-  created_at   timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX ON audit_logs (entity_type, entity_id, created_at DESC);
-CREATE INDEX ON audit_logs (actor_id);
-
 -- ───────────── Plumbing ─────────────
-CREATE TABLE webhook_events (                     -- stored before processing, so failures can be replayed
-  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  provider      text NOT NULL,
-  event_key     text NOT NULL,
-  payload       jsonb NOT NULL,
-  processed_at  timestamptz,
-  attempts      smallint NOT NULL DEFAULT 0,
-  last_error    text,
-  received_at   timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (provider, event_key)
-);
-CREATE INDEX ON webhook_events (received_at) WHERE processed_at IS NULL;
-
-CREATE TABLE idempotency_keys (
-  user_id       uuid NOT NULL REFERENCES users ON DELETE CASCADE,
-  key           text NOT NULL,
-  route         text NOT NULL,
-  request_hash  bytea NOT NULL,                   -- same key + different body = 422
-  status_code   smallint,
-  response      jsonb,
-  created_at    timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, route, key)
-);
-
 CREATE TABLE rate_limits (                        -- fixed window; replaces Redis
   bucket        text NOT NULL,                    -- e.g. login:ip:<hash>
   window_start  timestamptz NOT NULL,

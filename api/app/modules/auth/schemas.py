@@ -22,7 +22,7 @@ class RegisterIn(BaseModel):
     password: NewPassword
     display_name: DisplayName
     is_adult: Annotated[bool, AfterValidator(_is_adult)]
-    terms_version: Literal["2026-12-draft"]
+    terms_version: Literal["2026-12"]
 
 
 class LoginIn(BaseModel):

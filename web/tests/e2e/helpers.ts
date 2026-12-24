@@ -93,7 +93,7 @@ export async function apiMember(playwright: PlaywrightWorkerArgs["playwright"], 
     expect(response.ok(), `${url}: ${await response.text()}`).toBe(true);
     return response;
   };
-  await send("/auth/register", { email, password: PASSWORD, display_name: displayName, is_adult: true, terms_version: "2026-12-draft" });
+  await send("/auth/register", { email, password: PASSWORD, display_name: displayName, is_adult: true, terms_version: "2026-12" });
   const token = new URLSearchParams(new URL(await linkFromEmail(email, "Confirm your email")).hash.slice(1)).get("token");
   await send("/auth/verify-email", { token });
   const { access_token } = await (await send("/auth/login", { email, password: PASSWORD })).json();
@@ -132,4 +132,12 @@ export async function publish(page: Page, name: string, { isPrivate = false } = 
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   return slugOf(page);
+}
+
+/** Make someone an administrator, with the command used in production. */
+export function grantAdmin(email: string) {
+  execFileSync("uv", ["run", "python", "-m", "app.admin", "grant", email], {
+    cwd: path.join(__dirname, "../../../api"),
+    env: { ...process.env, DATABASE_URL: E2E_DATABASE },
+  });
 }

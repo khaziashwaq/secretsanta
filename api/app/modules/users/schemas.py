@@ -54,6 +54,7 @@ class Me(PublicProfile):
     id: UUID
     email: str
     email_verified: bool
+    is_admin: bool
     pin_code: str | None
     liked_categories: list[GiftCategory]
     disliked_categories: list[GiftCategory]

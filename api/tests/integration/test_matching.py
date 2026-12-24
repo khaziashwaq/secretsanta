@@ -217,6 +217,10 @@ class TestSecrecy:
             admin = make_admin(members[0])
             admin.post(f"exchanges/{made['slug']}/match")
         pairs, by = active_pairs(made), names(members)
+        for santa in pairs:
+            sent = by[santa].post(f"exchanges/{made['slug']}/my-assignment/sent", json={"carrier": "dtdc"})
+            assert sent.status_code == 200
+        tick(client)
         reads = [
             "users/me", "users/me/wishlist", "users/me/addresses", "users/me/blocks", "notifications",
             "exchanges", "exchanges/mine", f"exchanges/{made['slug']}", f"exchanges/{made['slug']}/budgets",
@@ -232,6 +236,7 @@ class TestSecrecy:
             "users/{username}",
             "health",
             "auth/google/start",
+            "admin/overview",  # administrators only, and it names no pairs either
         }  # list new endpoints above
         ids = dict(
             rows("SELECT p.username, m.id::text FROM exchange_members m JOIN user_profiles p USING (user_id)")

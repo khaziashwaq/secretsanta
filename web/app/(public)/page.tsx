@@ -12,7 +12,7 @@ const steps = [
   ["Join an exchange", "Pick a theme you like. See the likely cost before you commit."],
   ["Vote on the budget", "Everyone gets one vote. If the result is too much for you, leave before matching."],
   ["Meet your recipient", "You see their wishlist. They don't see you."],
-  ["Send your gift", "Compare postage, approve the exact price, and follow the parcel."],
+  ["Send your gift", "Post it at any post office, tell us it's on its way, and wait for the thank-you."],
 ];
 
 const budgets = [
@@ -23,23 +23,18 @@ const budgets = [
 ] as const;
 
 const safety = [
-  [Lock, "Your address stays private", "It's encrypted. Your own Santa can open it when they're ready to send, and an administrator can if there's a problem. We record each time."],
+  [Lock, "Your address stays private", "It's encrypted. Only your own Santa can open it, to post your gift. We record each time, and erase their copy when the exchange ends."],
   [EyeOff, "Display names only", "Nobody sees your legal name, email or phone number on your profile. Your Santa gets a name and number for the parcel, never your email."],
   [UserCheck, "Adults with confirmed email", "Everyone is 18 or over and confirms their email before joining an exchange."],
-  [Flag, "Help if something goes wrong", "Before the first gifts are sent we'll have reporting, blocking and missing-gift help in place, plus volunteers who step in as backup Santas."],
+  [Flag, "Help if something goes wrong", "Block or report anyone. If your gift never gets sent, we ask a volunteer to step in as your backup Santa."],
 ] as const;
 
-const testimonials = [
-  ["I opened a book I'd wanted for years, from someone who had only read my wishlist.", "Sample participant, Pune"],
-  ["The best part was choosing something for a person I'll never meet.", "Sample participant, Guwahati"],
-];
-
 const questions = [
-  { question: "How do I know I'll get a gift?", answer: "We can't promise it, because gifts come from real people. We set a sending deadline, follow parcels, and ask volunteer backup Santas to step in when someone doesn't send theirs." },
-  { question: "Who pays for what?", answer: "You buy the gift you send, and you pay the postage for it. You never pay us for the gift itself, and there's no deposit." },
+  { question: "How do I know I'll get a gift?", answer: "We can't promise it, because gifts come from real people. We set a sending deadline and send reminders. If someone still doesn't send theirs, we ask a volunteer from the same exchange to step in." },
+  { question: "Who pays for what?", answer: "You buy the gift you send and pay its postage at the counter. You never pay us anything, and there's no deposit." },
   { question: "What if the budget is more than I wanted?", answer: "After voting closes you have at least 24 hours to leave, with no penalty. You can also set a private limit, and we'll warn you before anything goes over it." },
   { question: "What happens if there's a tie?", answer: "The lower budget wins, so fewer people are priced out." },
-  { question: "Will my recipient find out who I am?", answer: "We never tell them. A printed courier label can carry a sender's name, so we'll show you what's on yours before you send. You can choose to reveal yourself once the gift arrives." },
+  { question: "Will my recipient find out who I am?", answer: "We never tell them. A courier may want a sender's name on the parcel, so use your initials if you'd like to stay a mystery. You can always sign the note." },
   { question: "Can I run one just for people I know?", answer: "Yes. Make the exchange private when you create it, then share its invitation link." },
 ];
 
@@ -101,14 +96,14 @@ export default function LandingPage() {
       <section id="postage" className="bg-forest-soft py-16 sm:py-20">
         <div className="shell grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="max-w-[58ch]">
-            <h2>You approve the postage before you pay it</h2>
+            <h2>Know the postage before you join</h2>
             <p className="mt-4">
-              Before joining, you see an estimate and where it came from. After matching, you see the options for your
-              parcel and route. Nothing is booked until you say yes to an exact amount.
+              Postage can cost as much as a small gift, so we show it from the start. These are India Post&apos;s own
+              published prices, not our guess.
             </p>
             <p className="mt-4">
-              If a price changes, we ask you again. If it goes over your limit, you can pick a cheaper option or step
-              out. The gift is yours to buy, and we never collect gift money.
+              Once you know where your parcel is going, you&apos;ll see the price for that route. You pay at the post
+              office. We never touch the money, and we don&apos;t add a fee.
             </p>
           </div>
           <PriceBreakdown
@@ -142,19 +137,6 @@ export default function LandingPage() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="shell">
-        <h2>What it could feel like</h2>
-        <p className="mt-2 text-mute">Sample content. We&apos;ll replace these with real words from real people.</p>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          {testimonials.map(([quote, who]) => (
-            <figure key={who} className="border-l-4 border-gold pl-5">
-              <blockquote className="text-2xl leading-snug font-medium">{quote}</blockquote>
-              <figcaption className="mt-3 text-mute">{who}</figcaption>
-            </figure>
-          ))}
-        </div>
       </section>
 
       <section id="questions" className="shell grid gap-6 lg:grid-cols-[1fr_2fr]">

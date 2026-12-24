@@ -33,3 +33,22 @@ def estimate_postage(allowed_states: list[str] | None) -> PostageEstimate:
     return PostageEstimate(
         from_paise=WITHIN_STATE, to_paise=WITHIN_STATE if one_state else OTHER_STATES, tax_paise=None
     )
+
+
+class PostageBand(BaseModel):
+    """What the counter charges for one parcel, before GST."""
+
+    max_weight_grams: int
+    from_paise: int
+    to_paise: int
+
+
+# Heavier parcels cost more than we have a published figure for, so we say so instead of guessing.
+_BANDS = ((500, WITHIN_STATE, OTHER_STATES), (1000, 10100, 14300))
+
+
+def postage_between(origin: str | None, destination: str | None) -> list[PostageBand]:
+    if origin is None or destination is None:
+        return [PostageBand(max_weight_grams=g, from_paise=a, to_paise=b) for g, a, b in _BANDS]
+    prices = [(g, a if origin == destination else b) for g, a, b in _BANDS]
+    return [PostageBand(max_weight_grams=g, from_paise=p, to_paise=p) for g, p in prices]

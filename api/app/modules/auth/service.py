@@ -18,6 +18,7 @@ from app.modules.matching import service as matching
 from app.modules.notifications import email as mail
 from app.modules.notifications import service as notifications
 from app.modules.notifications.email import EmailSender
+from app.modules.sending import service as sending
 from app.modules.trust import service as trust
 from app.modules.users import service as users
 from app.modules.wishlists import service as wishlists
@@ -202,6 +203,7 @@ def delete_account(session: Session, user_id: UUID, password: str) -> None:
     assert user is not None  # noqa: S101 - rows are never removed
     exchanges.leave_all(session, user_id)
     matching.erase_addresses(session, user_id=user_id)
+    sending.erase(session, user_id)
     trust.erase(session, user_id)
     wishlists.erase(session, user_id)
     notifications.erase(session, user_id)

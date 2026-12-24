@@ -26,7 +26,8 @@ from app.modules.exchanges.schemas import (
     Result,
     VoteIn,
 )
-from app.modules.matching.schemas import AssignmentOut
+from app.modules.matching.schemas import AssignmentKind, AssignmentOut
+from app.modules.sending.schemas import FullAddress, ProblemIn, ReceivedIn, SentIn, VolunteerIn
 
 router = APIRouter(prefix="/exchanges", tags=["Exchanges"])
 # Sent as a header, so an invitation never appears in an address or a log.
@@ -148,14 +149,50 @@ def results(slug: str, user: OptionalUser, session: SessionDep, invite: Invite =
 
 
 @router.get("/{slug}/my-assignment")
-def read_assignment(slug: str, user: CurrentUser, session: SessionDep) -> AssignmentOut:
+def read_assignment(
+    slug: str, user: CurrentUser, session: SessionDep, kind: AssignmentKind = "primary"
+) -> AssignmentOut:
     """The person this member gives to. There is no way to ask who gives to you."""
-    return service.read_assignment(session, slug, user)
+    return service.read_assignment(session, slug, user, kind)
 
 
 @router.post("/{slug}/my-assignment/open")
-def open_parcel(slug: str, user: CurrentUser, session: SessionDep) -> AssignmentOut:
-    return service.open_parcel(session, slug, user)
+def open_parcel(
+    slug: str, user: CurrentUser, session: SessionDep, kind: AssignmentKind = "primary"
+) -> AssignmentOut:
+    return service.open_parcel(session, slug, user, kind)
+
+
+@router.post("/{slug}/my-assignment/address")
+def open_address(
+    slug: str, user: CurrentUser, session: SessionDep, kind: AssignmentKind = "primary"
+) -> FullAddress:
+    """A POST because each opening is recorded."""
+    _limit(session, f"address:{user.id}", 30, timedelta(hours=1))
+    return service.open_address(session, slug, user, kind)
+
+
+@router.post("/{slug}/my-assignment/sent")
+def mark_sent(
+    slug: str, data: SentIn, user: CurrentUser, session: SessionDep, kind: AssignmentKind = "primary"
+) -> AssignmentOut:
+    return service.mark_sent(session, slug, user, kind, data)
+
+
+@router.post("/{slug}/received")
+def mark_received(slug: str, data: ReceivedIn, user: CurrentUser, session: SessionDep) -> ExchangeDetail:
+    return service.mark_received(session, slug, user, data.thank_you)
+
+
+@router.post("/{slug}/problem")
+def report_problem(slug: str, data: ProblemIn, user: CurrentUser, session: SessionDep) -> ExchangeDetail:
+    return service.report_problem(session, slug, user, data)
+
+
+@router.put("/{slug}/volunteer")
+def volunteer(slug: str, data: VolunteerIn, user: CurrentUser, session: SessionDep) -> ExchangeDetail:
+    """Offer to send a second gift if someone else's Santa lets them down."""
+    return service.volunteer(session, slug, user, data.volunteer)
 
 
 @router.post("/{slug}/match")

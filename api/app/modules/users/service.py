@@ -43,6 +43,7 @@ def get_me(session: Session, user: User) -> Me:
             "id": user.id,
             "email": user.email,
             "email_verified": user.email_verified_at is not None,
+            "is_admin": user.role == "admin",
         }
     )
 

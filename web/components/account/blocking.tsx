@@ -9,6 +9,7 @@ import { api, messageOf } from "@/lib/api";
 import type { Person } from "@/lib/catalog";
 import { blocksQuery, meQuery } from "@/lib/queries";
 import { useSession } from "@/lib/use-session";
+import { ReportButton } from "./report";
 
 function useBlocking(username: string) {
   const queries = useQueryClient();
@@ -45,6 +46,7 @@ export function BlockPerson({ person }: { person: Person }) {
           You won&apos;t be matched with each other. If you already are, we&apos;ll change it if we can. They won&apos;t be told.
         </Confirm>
       )}
+      <ReportButton about={{ username: person.username }}>Report this person</ReportButton>
     </section>
   );
 }

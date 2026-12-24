@@ -6,10 +6,12 @@ from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, model_vali
 
 from app.core.catalog import CoverKey, Description, ExchangeName, StateCode, Theme, clean_text
 from app.modules.matching.schemas import Need, OwnDestination
+from app.modules.sending.schemas import Incoming
 from app.modules.shipping.tariff import PostageEstimate
 from app.modules.users.schemas import Person
 
 Status = Literal["open", "voting", "review", "matched", "completed", "cancelled"]
+Parcel = Literal["none", "unopened", "opened", "sent"]
 JoinBlock = Literal["closed", "full", "outside_region", "state_needed", "email_not_verified"]
 
 
@@ -140,7 +142,7 @@ class ExchangeCard(BaseModel):
     visibility: Literal["public", "private"]
     allowed_states: list[StateCode] | None
     status: Status
-    cancel_reason: Literal["too_few_people", "creator", "no_match"] | None
+    cancel_reason: Literal["too_few_people", "creator", "no_match", "admin"] | None
     member_count: int
     min_participants: int
     max_participants: int
@@ -158,7 +160,10 @@ class Viewer(BaseModel):
     max_total_paise: int | None
     needs: list[Need]  # what is still missing before this member can be matched
     destination: OwnDestination | None  # where a gift to this member goes
-    parcel: Literal["none", "unopened", "opened"]  # the one that shows who they give to
+    parcel: Parcel  # the one that shows who they give to
+    backup_parcel: Parcel  # a second one, for volunteers
+    backup_volunteer: bool
+    incoming: Incoming | None  # their own gift, once people are matched
     join_block: JoinBlock | None
 
 

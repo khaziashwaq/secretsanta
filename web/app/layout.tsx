@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: { default: `${brand.name}: ${brand.tagline}`, template: `%s | ${brand.name}` },
   description: brand.description,
   openGraph: { siteName: brand.name, locale: "en_IN", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#fbf5e9" };

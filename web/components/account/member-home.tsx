@@ -54,6 +54,7 @@ export function MemberHome() {
       <p className="mt-4 text-lg">
         {next === -1 ? "You're all set." : "A few things to do before your first exchange."}
       </p>
+      {me.data.is_admin && <p className="mt-3"><Link href="/admin" className="font-semibold underline underline-offset-4">Go to the admin page</Link></p>}
       <News />
       {next !== -1 && <ol className="mt-8 border-t border-line">
         {steps.map((step, i) => (

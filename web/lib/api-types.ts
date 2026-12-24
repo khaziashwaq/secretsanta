@@ -338,6 +338,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report */
+        post: operations["report_api_v1_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_admin_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/{report_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Report */
+        post: operations["resolve_report_api_v1_admin_reports__report_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/problems/{problem_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve Problem */
+        post: operations["resolve_problem_api_v1_admin_problems__problem_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/exchanges": {
         parameters: {
             query?: never;
@@ -590,6 +658,97 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exchanges/{slug}/my-assignment/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Address
+         * @description A POST because each opening is recorded.
+         */
+        post: operations["open_address_api_v1_exchanges__slug__my_assignment_address_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/my-assignment/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Sent */
+        post: operations["mark_sent_api_v1_exchanges__slug__my_assignment_sent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Received */
+        post: operations["mark_received_api_v1_exchanges__slug__received_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/problem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report Problem */
+        post: operations["report_problem_api_v1_exchanges__slug__problem_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/volunteer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Volunteer
+         * @description Offer to send a second gift if someone else's Santa lets them down.
+         */
+        put: operations["volunteer_api_v1_exchanges__slug__volunteer_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/exchanges/{slug}/match": {
         parameters: {
             query?: never;
@@ -724,8 +883,30 @@ export interface components {
             /** Opened */
             opened: boolean;
             recipient: components["schemas"]["Recipient"];
-            destination: components["schemas"]["Destination"];
+            destination: components["schemas"]["Destination"] | null;
+            /**
+             * Send By
+             * Format: date-time
+             */
+            send_by: string;
+            shipment: components["schemas"]["ShipmentOut"] | null;
+            /** Postage */
+            postage: components["schemas"]["PostageBand"][];
             wishlist: components["schemas"]["WishlistOut"];
+        };
+        /** AuditRow */
+        AuditRow: {
+            /** Who */
+            who: string;
+            /** Action */
+            action: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** BudgetOut */
         BudgetOut: {
@@ -832,7 +1013,7 @@ export interface components {
              */
             status: "open" | "voting" | "review" | "matched" | "completed" | "cancelled";
             /** Cancel Reason */
-            cancel_reason: ("too_few_people" | "creator" | "no_match") | null;
+            cancel_reason: ("too_few_people" | "creator" | "no_match" | "admin") | null;
             /** Member Count */
             member_count: number;
             /** Min Participants */
@@ -911,7 +1092,7 @@ export interface components {
              */
             status: "open" | "voting" | "review" | "matched" | "completed" | "cancelled";
             /** Cancel Reason */
-            cancel_reason: ("too_few_people" | "creator" | "no_match") | null;
+            cancel_reason: ("too_few_people" | "creator" | "no_match" | "admin") | null;
             /** Member Count */
             member_count: number;
             /** Min Participants */
@@ -937,6 +1118,28 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** ExchangeRow */
+        ExchangeRow: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "voting" | "review" | "matched" | "completed" | "cancelled";
+            /** Is Private */
+            is_private: boolean;
+            /** People */
+            people: number;
+            /** Gifts Sent */
+            gifts_sent: number;
+            /** Gifts Received */
+            gifts_received: number;
+            /** Failed Matches */
+            failed_matches: number;
+        };
         /**
          * ExchangeUpdate
          * @description Only the fields that are sent are changed.
@@ -955,6 +1158,28 @@ export interface components {
             /** Budgets Paise */
             budgets_paise?: number[] | null;
             dates?: components["schemas"]["Dates"] | null;
+        };
+        /** FullAddress */
+        FullAddress: {
+            /** Recipient Name */
+            recipient_name: string;
+            /** Phone */
+            phone: string;
+            /** Line1 */
+            line1: string;
+            /** Line2 */
+            line2?: string | null;
+            /** Landmark */
+            landmark?: string | null;
+            /** City */
+            city: string;
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+            /** Pin Code */
+            pin_code: string;
         };
         /** GiftIdeaIn */
         GiftIdeaIn: {
@@ -981,6 +1206,23 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * Incoming
+         * @description For the recipient: no courier, tracking number or place, because any of them could name the Santa.
+         */
+        Incoming: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "waiting" | "sent" | "received";
+            /** Sent At */
+            sent_at: string | null;
+            /** May Report Missing */
+            may_report_missing: boolean;
+            /** Problem Open */
+            problem_open: boolean;
         };
         /**
          * LeaveIn
@@ -1039,6 +1281,8 @@ export interface components {
             email: string;
             /** Email Verified */
             email_verified: boolean;
+            /** Is Admin */
+            is_admin: boolean;
             /** Pin Code */
             pin_code: string | null;
             /** Liked Categories */
@@ -1095,6 +1339,29 @@ export interface components {
              */
             created_at: string;
         };
+        /** Overview */
+        Overview: {
+            /** Members */
+            members: number;
+            /** New Members This Week */
+            new_members_this_week: number;
+            /** Gifts Sent */
+            gifts_sent: number;
+            /** Gifts Received */
+            gifts_received: number;
+            /** Emails Waiting */
+            emails_waiting: number;
+            /** Emails Failed */
+            emails_failed: number;
+            /** Reports */
+            reports: components["schemas"]["ReportOut"][];
+            /** Problems */
+            problems: components["schemas"]["ProblemOut"][];
+            /** Exchanges */
+            exchanges: components["schemas"]["ExchangeRow"][];
+            /** Audit */
+            audit: components["schemas"]["AuditRow"][];
+        };
         /** OwnDestination */
         OwnDestination: {
             /** City */
@@ -1118,6 +1385,18 @@ export interface components {
              * @enum {string}
              */
             avatar_key: "parcel" | "kite" | "chai" | "marigold" | "book" | "lamp" | "mango" | "peacock";
+        };
+        /**
+         * PostageBand
+         * @description What the counter charges for one parcel, before GST.
+         */
+        PostageBand: {
+            /** Max Weight Grams */
+            max_weight_grams: number;
+            /** From Paise */
+            from_paise: number;
+            /** To Paise */
+            to_paise: number;
         };
         /** PostageEstimate */
         PostageEstimate: {
@@ -1155,6 +1434,44 @@ export interface components {
              * @default 2026-08-01
              */
             effective_from: string;
+        };
+        /** ProblemIn */
+        ProblemIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "missing" | "damaged" | "unsafe";
+            /**
+             * Details
+             * @default
+             */
+            details: string;
+        };
+        /** ProblemOut */
+        ProblemOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "missing" | "damaged" | "unsafe" | "no_santa";
+            person: components["schemas"]["Person"] | null;
+            /** Exchange Name */
+            exchange_name: string;
+            /** Exchange Slug */
+            exchange_slug: string;
+            /** Details */
+            details: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * ProfileUpdate
@@ -1201,6 +1518,14 @@ export interface components {
             /** Interests */
             interests: ("reading" | "cooking" | "travel" | "cricket" | "football" | "fitness" | "music" | "films" | "gaming" | "gardening" | "photography" | "art" | "writing" | "history" | "science" | "pets" | "yoga" | "dance" | "craft" | "board_games")[];
         };
+        /** ReceivedIn */
+        ReceivedIn: {
+            /**
+             * Thank You
+             * @default
+             */
+            thank_you: string;
+        };
         /**
          * Recipient
          * @description What a Santa learns about their recipient before sending.
@@ -1243,12 +1568,45 @@ export interface components {
              * Terms Version
              * @constant
              */
-            terms_version: "2026-12-draft";
+            terms_version: "2026-12";
         };
         /** RematchIn */
         RematchIn: {
             /** Reason */
             reason: string;
+        };
+        /**
+         * ReportIn
+         * @description About a person or an exchange, never both.
+         */
+        ReportIn: {
+            /** Username */
+            username?: string | null;
+            /** Exchange Slug */
+            exchange_slug?: string | null;
+            /** Details */
+            details: string;
+        };
+        /** ReportOut */
+        ReportOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            reporter: components["schemas"]["Person"] | null;
+            person: components["schemas"]["Person"] | null;
+            /** Exchange Name */
+            exchange_name: string | null;
+            /** Exchange Slug */
+            exchange_slug: string | null;
+            /** Details */
+            details: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** ResetPasswordIn */
         ResetPasswordIn: {
@@ -1256,6 +1614,26 @@ export interface components {
             token: string;
             /** Password */
             password: string;
+        };
+        /** ResolveProblem */
+        ResolveProblem: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "close" | "find_backup";
+            /** Reason */
+            reason: string;
+        };
+        /** ResolveReport */
+        ResolveReport: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "close" | "suspend_person" | "cancel_exchange";
+            /** Reason */
+            reason: string;
         };
         /** Result */
         Result: {
@@ -1274,12 +1652,44 @@ export interface components {
              */
             until: string;
         };
+        /** SentIn */
+        SentIn: {
+            /**
+             * Carrier
+             * @enum {string}
+             */
+            carrier: "india_post" | "dtdc" | "delhivery" | "blue_dart" | "other";
+            /** Tracking Number */
+            tracking_number?: string | null;
+        };
         /** SessionOut */
         SessionOut: {
             /** Access Token */
             access_token: string;
             /** Expires In */
             expires_in: number;
+        };
+        /**
+         * ShipmentOut
+         * @description For the Santa only.
+         */
+        ShipmentOut: {
+            /**
+             * Carrier
+             * @enum {string}
+             */
+            carrier: "india_post" | "dtdc" | "delhivery" | "blue_dart" | "other";
+            /** Tracking Number */
+            tracking_number: string | null;
+            /**
+             * Sent At
+             * Format: date-time
+             */
+            sent_at: string;
+            /** Received At */
+            received_at: string | null;
+            /** Thank You */
+            thank_you: string;
         };
         /** TokenIn */
         TokenIn: {
@@ -1323,9 +1733,22 @@ export interface components {
              * Parcel
              * @enum {string}
              */
-            parcel: "none" | "unopened" | "opened";
+            parcel: "none" | "unopened" | "opened" | "sent";
+            /**
+             * Backup Parcel
+             * @enum {string}
+             */
+            backup_parcel: "none" | "unopened" | "opened" | "sent";
+            /** Backup Volunteer */
+            backup_volunteer: boolean;
+            incoming: components["schemas"]["Incoming"] | null;
             /** Join Block */
             join_block: ("closed" | "full" | "outside_region" | "state_needed" | "email_not_verified") | null;
+        };
+        /** VolunteerIn */
+        VolunteerIn: {
+            /** Volunteer */
+            volunteer: boolean;
         };
         /** VoteIn */
         VoteIn: {
@@ -2056,6 +2479,123 @@ export interface operations {
             };
         };
     };
+    report_api_v1_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_admin_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+        };
+    };
+    resolve_report_api_v1_admin_reports__report_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveReport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_problem_api_v1_admin_problems__problem_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                problem_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveProblem"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     discover_api_v1_exchanges_get: {
         parameters: {
             query?: {
@@ -2517,7 +3057,9 @@ export interface operations {
     };
     read_assignment_api_v1_exchanges__slug__my_assignment_get: {
         parameters: {
-            query?: never;
+            query?: {
+                kind?: "primary" | "backup";
+            };
             header?: never;
             path: {
                 slug: string;
@@ -2548,7 +3090,9 @@ export interface operations {
     };
     open_parcel_api_v1_exchanges__slug__my_assignment_open_post: {
         parameters: {
-            query?: never;
+            query?: {
+                kind?: "primary" | "backup";
+            };
             header?: never;
             path: {
                 slug: string;
@@ -2564,6 +3108,181 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_address_api_v1_exchanges__slug__my_assignment_address_post: {
+        parameters: {
+            query?: {
+                kind?: "primary" | "backup";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FullAddress"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_sent_api_v1_exchanges__slug__my_assignment_sent_post: {
+        parameters: {
+            query?: {
+                kind?: "primary" | "backup";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_received_api_v1_exchanges__slug__received_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceivedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_problem_api_v1_exchanges__slug__problem_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProblemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    volunteer_api_v1_exchanges__slug__volunteer_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VolunteerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
                 };
             };
             /** @description Validation Error */

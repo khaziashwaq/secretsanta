@@ -2,8 +2,8 @@
 
 _Updated 24 December 2026_
 
-**Now:** milestones 1 to 3 are built and tested locally. Nothing is deployed.
-**Next:** milestone 4, simulated courier prices and transparent costs.
+**Now:** the whole journey works, from signing up to thanking your Santa. It is tested locally and not deployed.
+**Next:** put it online with [the deployment steps](docs/10-deployment.md).
 
 | Milestone | State |
 |---|---|
@@ -11,7 +11,16 @@ _Updated 24 December 2026_
 | 1. Landing page, accounts, profiles, addresses | Built, tested locally |
 | 2. Creating, finding, joining and voting on exchanges | Built, tested locally |
 | 3. Wishlists, matching, opening the parcel, withdrawal, blocking | Built, tested locally |
-| 4 to 7 | Not started |
+| 4. Postage prices, addresses, sending | Built for posting at the counter. Quotes and simulated couriers left out |
+| 5. Receiving, problems, reports, backup Santas | Built. No automatic tracking |
+| 6. Booking a real courier | Not started: needs a courier's agreement and test credentials |
+| 7. Admin page, audit log, all emails | Built. Online payment not started: only needed with 6 |
+
+## Verified in milestones 4 to 7
+- 354 API tests, 50 web unit tests and 22 browser tests on both desktop and phone. One browser test goes from matching through sending, receiving, a damaged gift and a report to an administrator suspending someone.
+- Recipients never see the courier, tracking number or origin. The full address appears only after its Santa asks for it, and each opening is recorded.
+- A gift that has been sent is never rematched. A missed deadline passes the gift to a volunteer once, and to an administrator if nobody is free.
+- Found and fixed along the way: a volunteer who had already helped could be picked again, which would have stopped that exchange from moving on.
 
 ## Verified in milestone 3
 - 333 API tests, 50 web unit tests (in two time zones) and 21 browser tests on both desktop and phone, all passing against the production build.
@@ -48,25 +57,28 @@ _Updated 24 December 2026_
 - Changing a password goes through an emailed link. There is no separate form.
 - Exchanges have no drafts. The create form checks everything before publishing, and the terms stay editable until someone relies on them.
 - Everyone, including visitors, sees running vote totals. Only you see your own vote and spending limit.
-- Reporting someone arrives with the admin queue in milestone 4, because nobody could read a report before then. Blocking works now.
 - Preferred gift categories moved from the profile page to the wishlist page.
 - A match that blocks make impossible is retried for 24 hours, then the exchange is cancelled. Nobody is told that blocks were the cause.
 - Blocking someone you're matched with changes the match when it can. Limited to 20 a day, so it can't be used to choose a recipient.
 - An exchange matched late moves its sending dates, so everyone has at least three days.
-- Volunteering as a backup Santa moves to milestone 5, where it is first used.
+
+- Santas post gifts themselves at published India Post prices. Simulated couriers were left out: a live site must not show invented prices, and real booking needs a contract.
+- Three days after the send-by date, an unsent gift passes to a volunteer. Someone who sent nothing isn't given a volunteer's gift.
+- Each person can be a backup Santa once per exchange.
+- An exchange finishes when every gift has arrived, or 14 days after the arrival date. Addresses are then erased.
+- Administrators never see who is matched with whom, and can't open addresses.
 
 ## Needed from the owner
 - Accounts and a domain to deploy; see [deployment](docs/10-deployment.md).
-- A real support address in `web/config/brand.ts` (now `support@example.com`).
-- Legal review of the terms and privacy drafts before real users.
+- A real support address, in the `NEXT_PUBLIC_SUPPORT_EMAIL` setting.
+- Legal review of the terms and privacy pages. They describe what the product does, but no lawyer has read them.
 
 ## Open risks
-- When a match or repair is impossible, administrators only get an error in the log. Someone has to watch it until the admin screens exist.
+- Administrators are not emailed. Someone has to look at the admin page every day while exchanges are running.
 - In a group of three, or one reduced to two, people can work out who their Santa is. The create form says so.
 - The free email plan allows 100 a day, so a bigger match delays some emails, and after about a day of failures an email is given up. The news still shows on the home page.
-- No courier has confirmed that one account may collect from many private homes.
-- Printed labels may reveal the Santa.
-- Post-booking weight surcharges and payment fees fall on the platform while the fee is ₹0.
+- A courier may insist on the sender's name on the parcel, which can reveal the Santa. The page warns about it.
+- "Sent" and "received" are what people tell us. Nothing checks tracking numbers.
 - Data retention rules need legal confirmation.
 - The India Post tariff on the landing page is typed in by hand (`web/lib/tariff.ts` and the API's `tariff.py`; a test keeps them equal). Recheck it before launch.
 

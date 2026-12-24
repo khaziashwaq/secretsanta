@@ -18,9 +18,18 @@ Deploy in this order, because each step needs a value from the one before.
    | `RESEND_API_KEY`, `EMAIL_FROM` | From Resend |
 
    **Keep a copy of `ADDRESS_KEYS` in a password manager.** If it is lost, every stored address is unreadable.
-4. **Vercel.** Import the repository with root directory `web`. Set `API_ORIGIN` (the Render address), `PROXY_SECRET` (the same value) and `SITE_URL`.
+4. **Vercel.** Import the repository with root directory `web`. Set `API_ORIGIN` (the Render address), `PROXY_SECRET` (the same value), `SITE_URL` (the public web address, used for shared links) and `NEXT_PUBLIC_SUPPORT_EMAIL` (an inbox you read).
 5. **Scheduler.** In the GitHub repository, under Settings, Secrets and variables, Actions, add a *variable* `API_URL` (the Render address, no trailing slash) and a *secret* `TICK_SECRET` (the same value as on Render). `.github/workflows/tick.yml` then runs hourly. GitHub runs schedules only from the default branch, and pauses them after 60 days without repository activity. Deadlines still hold if it stops, but nothing happens until someone opens the exchange.
 6. **Check.** Sign up with a real address, confirm it, log in, save an address, reload, log out. Then create an exchange and run the Scheduler workflow by hand; it should succeed.
+
+7. **Become the administrator.** Sign up on the live site first. Then, on your own computer, in `api/`:
+
+   ```bash
+   DATABASE_URL='<from Neon>' uv run python -m app.admin grant YOUR_EMAIL
+   ```
+
+   An admin link appears on your home page. Look there daily while exchanges are running.
+8. **Open the first exchange** before sharing the link, so visitors have something to join.
 
 The API refuses to start in production with a missing or development secret, and names the ones to fix.
 

@@ -46,6 +46,7 @@ export function standing(exchange: ExchangeCardData, now = new Date()): string {
     case "cancelled":
       return {
         too_few_people: "Cancelled, because there weren't enough people.",
+        admin: "Cancelled by us, because it broke our rules or put people at risk.",
         no_match: "Cancelled, because we couldn't match everyone.",
         creator: "Cancelled by the person who created it.",
       }[exchange.cancel_reason ?? "creator"];

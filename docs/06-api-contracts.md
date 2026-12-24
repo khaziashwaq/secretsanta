@@ -24,7 +24,7 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `GET`, `POST /users/me/addresses`, `PUT`, `DELETE …/{id}` | U | At most 5 |
 | `GET /users/me/blocks` | U | |
 | `POST`, `DELETE /users/{username}/block` | V, U | 204, whether or not it changed a match. 20 blocks a day |
-| `POST /reports` | V | Milestone 4 |
+| `POST /reports` | V | `{username or exchange_slug, details}`. 10 a day |
 | `GET`, `PUT /users/me/wishlist` | U | `{items: [{title, url, note}], avoid, note}`, replaced as a whole. 409 `wishlist_in_use` below three ideas once matched |
 | **Exchanges** | | |
 | `GET /exchanges` | P | Public and still open. `q, theme, state, budget_max_paise, sort=closing\|newest` |
@@ -46,32 +46,21 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `POST /exchanges/{slug}/rematch` | A | `{reason}`. From milestone 5, refused once any shipment is live |
 | `GET /exchanges/{slug}/my-assignment` | M | Recipient's public profile, city, state, preferences and wishlist, or 404 `not_matched` |
 | `POST /exchanges/{slug}/my-assignment/open` | M | The same, and remembers the parcel was opened |
-| `POST /assignments/{id}/address` | S | Reveals the address; audited. POST because it has a recorded effect |
-| **Shipping** | | |
-| `POST /shipments/quote` | S | `{assignment_id, weight_grams, length_mm, width_mm, height_mm, origin_address_id}` |
-| `POST /shipments/quotes/{id}/confirm` | S | `{total_paise}` must equal the quote. 409 `quote_expired`, `price_changed`, `over_limit` |
-| `POST /shipments` | S K | `{quote_id}` or, for drop-off, `{quote_id, awb}` |
-| `GET /shipments/{id}`, `…/tracking` | S, recipient, A | **Recipient's version omits AWB, courier reference, locations and price** |
-| `GET /shipments/{id}/label`, `POST …/cancel` | S | |
-| `POST /assignments/{id}/received`, `POST …/disputes` | recipient | |
-| `POST /shipments/webhook/{provider}` | signature | |
-| **Payments** | | |
-| `POST /payments/create` | S K | `{quote_id}`; the amount comes from the quote, never the client |
-| `POST /payments/verify` | S | |
-| `POST /payments/webhook` | signature | Raw-body HMAC, deduplicated by event id |
+| `POST /exchanges/{slug}/my-assignment/address` | S | The full address; recorded. A POST because of that |
+| `POST /exchanges/{slug}/my-assignment/sent` | S | `{carrier, tracking_number?}`. Again to correct it |
+| `POST /exchanges/{slug}/received` | M | `{thank_you}` |
+| `POST /exchanges/{slug}/problem` | M | `{kind: missing, damaged or unsafe, details}` |
+| `PUT /exchanges/{slug}/volunteer` | M | `{volunteer}` |
+
+`my-assignment` addresses take `?kind=backup` for a volunteer's second gift. A recipient's own gift is `viewer.incoming`, which **never contains the courier, number or origin**. Courier quotes, booking, webhooks and payments were planned but not built.
+
+| Endpoint | Who | Notes |
+|---|---|---|
 | **Other** | | |
 | `GET /notifications` | U | The newest 20 |
 | `POST /notifications/read` | U | `{until}`: everything up to that moment is read |
-| `GET /admin/overview`, `/admin/{exchanges,shipments,payments,reports,disputes,audit-logs}` | A | |
-| `POST /admin/…/{action}` | A K | Every action requires `reason` |
+| `GET /admin/overview` | A | Reports, problems, running exchanges, counts and the record |
+| `POST /admin/reports/{id}/resolve` | A | `{action: close, suspend_person or cancel_exchange, reason}` |
+| `POST /admin/problems/{id}/resolve` | A | `{action: close or find_backup, reason}` |
 | `GET /health`, `POST /internal/tick` | P, X | The tick needs an `X-Tick-Secret` header; otherwise 404 |
 
-**Quote example.** `tax_paise: null` means the provider did not state tax; the interface must say so.
-
-```json
-{"request_id": "…", "gift_budget_paise": 50000, "options": [{
-  "id": "…", "courier_name": "Simulated Express", "service_level": "standard", "price_kind": "simulated",
-  "shipping_paise": 9200, "tax_paise": null, "platform_fee_paise": 0,
-  "total_paise": 9200, "estimated_expenditure_paise": 59200, "within_limit": true,
-  "eta_days": [4, 6], "expires_at": "2027-01-22T13:10:00Z"}]}
-```

@@ -29,22 +29,15 @@ function Card({ sample, className }: { sample: Sample; className?: string }) {
   );
 }
 
-export function OpenSamples() {
+export function SampleExchanges() {
   return (
-    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
-      {openSamples.map((sample, i) => (
-        <Card key={sample.name} sample={sample} className={i === 0 ? "md:max-lg:col-span-2" : undefined} />
-      ))}
-    </ul>
-  );
-}
-
-export function LaterSamples() {
-  return (
-    <ul className="grid gap-4 md:grid-cols-2">
-      {laterSamples.map((sample) => (
-        <Card key={sample.name} sample={sample} />
-      ))}
-    </ul>
+    <div className="grid gap-4">
+      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
+        {openSamples.map((sample, i) => <Card key={sample.name} sample={sample} className={i === 0 ? "md:max-lg:col-span-2" : undefined} />)}
+      </ul>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {laterSamples.map((sample) => <Card key={sample.name} sample={sample} />)}
+      </ul>
+    </div>
   );
 }

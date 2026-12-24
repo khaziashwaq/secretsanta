@@ -84,7 +84,7 @@ def _outdated(kind: str, exchange: Exchange) -> bool:
             return exchange.status not in ("voting", "review")
         case "budget_decided":
             return exchange.status != "review"
-        case "matched" | "new_recipient":
+        case "matched" | "new_recipient" | "send_reminder" | "backup" | "nobody_left":
             return exchange.status != "matched"
     return False
 
@@ -107,7 +107,7 @@ def send_pending(session: Session, sender: EmailSender, *, limit: int = 40, seco
                 Notification.email_status == "pending", Notification.next_attempt_at <= func.clock_timestamp()
             )
             .order_by(
-                Notification.kind.in_(["matched", "new_recipient"]).desc(),
+                Notification.kind.in_(["matched", "new_recipient", "backup"]).desc(),
                 Notification.next_attempt_at,
                 Notification.created_at,
             )

@@ -4,6 +4,12 @@ import { AssignmentView } from "@/components/exchange/assignment-view";
 
 export const metadata: Metadata = { title: "Your parcel" };
 
-export default function Page({ params }: PageProps<"/exchanges/[slug]/assignment">) {
-  return <Suspense>{params.then(({ slug }) => <AssignmentView key={slug} slug={slug} />)}</Suspense>;
+export default function Page({ params, searchParams }: PageProps<"/exchanges/[slug]/assignment">) {
+  return (
+    <Suspense>
+      {Promise.all([params, searchParams]).then(([{ slug }, { kind }]) => (
+        <AssignmentView key={`${slug} ${String(kind)}`} slug={slug} kind={kind === "backup" ? "backup" : "primary"} />
+      ))}
+    </Suspense>
+  );
 }

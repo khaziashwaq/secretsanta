@@ -11,6 +11,7 @@ import { states, type ExchangeDetail } from "@/lib/catalog";
 import { formatDay, formatMoment } from "@/lib/dates";
 import { limitCheck } from "@/lib/exchange";
 import { formatPaise } from "@/lib/money";
+import { BackupOffer, IncomingGift } from "./incoming-gift";
 import { Panel } from "./join-panel";
 import { LimitField, readLimit } from "./limit-field";
 import type { PanelProps } from "./types";
@@ -30,7 +31,8 @@ export function MembershipPanel({ exchange, send, show }: PanelProps) {
   const free = ["open", "voting", "review"].includes(status);
   const verdict = winner === null ? null : limitCheck(winner, exchange.postage, viewer.max_total_paise);
   return (
-    <Panel title="You're in">
+    <>
+    <Panel title={free ? "You're in" : "Your parcel to send"}>
       {verdict && winner !== null && viewer.max_total_paise !== null && (
         <Notice tone="problem">
           The {formatPaise(winner)} budget {verdict === "over" ? "goes" : "could go"} above your {formatPaise(viewer.max_total_paise)} limit
@@ -39,9 +41,10 @@ export function MembershipPanel({ exchange, send, show }: PanelProps) {
       )}
       {status === "open" && !exchange.budgeting.my_option_id && <p>Vote on the budget, then invite someone else along.</p>}
       {free ? <GetReady exchange={exchange} /> : <YourParcel exchange={exchange} />}
-      <LimitEditor exchange={exchange} send={send} show={show} />
+      {status !== "completed" && <LimitEditor exchange={exchange} send={send} show={show} />}
+      {status !== "completed" && <BackupOffer exchange={exchange} send={send} show={show} />}
       {free && leave.isError && <Notice tone="problem" live>{messageOf(leave.error)}</Notice>}
-      {status === "matched" && (
+      {status === "matched" && viewer.parcel !== "sent" && (
         <Withdraw busy={leave.isPending} problem={leave.error && messageOf(leave.error)} onWithdraw={(reason) => leave.mutate(reason)} />
       )}
       {free && (
@@ -60,6 +63,8 @@ export function MembershipPanel({ exchange, send, show }: PanelProps) {
         </Confirm>
       )}
     </Panel>
+    <IncomingGift exchange={exchange} send={send} show={show} />
+    </>
   );
 }
 
@@ -106,17 +111,31 @@ function Destination({ exchange }: { exchange: ExchangeDetail }) {
   );
 }
 
+const parcelText = {
+  none: "You don't have anyone to send to right now. If that changes, we'll email you.",
+  unopened: "Everyone has been matched, and your parcel is waiting.",
+  opened: "You know who your gift is for.",
+  sent: "You've sent your gift. Thank you!",
+} as const;
+
 function YourParcel({ exchange }: { exchange: ExchangeDetail }) {
-  const { parcel } = exchange.viewer;
+  const { parcel, backup_parcel: backup } = exchange.viewer;
+  const over = exchange.status === "completed";
+  const page = `/exchanges/${exchange.slug}/assignment` as const;
   return (
     <>
-      {parcel === "none" ? (
-        <p>We&apos;re still finding you someone to send to. We&apos;ll email you when we have.</p>
-      ) : (
-        <>
-          <p>{parcel === "opened" ? "You know who your gift is for." : "Everyone has been matched, and your parcel is waiting."} Send it by {formatDay(exchange.dates.dispatch_deadline)}.</p>
-          <Button asChild><Link href={`/exchanges/${exchange.slug}/assignment`}>{parcel === "opened" ? "See their wishlist" : "Go to your parcel"}</Link></Button>
-        </>
+      {backup !== "none" && (
+        <Notice>
+          <p>{backup === "sent" ? "You sent a second gift as a backup Santa. That was kind." : "Someone's Santa didn't come through, and you offered to help."}</p>
+          <p className="mt-1"><Link href={{ pathname: page, query: { kind: "backup" } }} className="font-semibold underline underline-offset-4">{backup === "unopened" ? "Open the second parcel" : "See the second parcel"}</Link></p>
+        </Notice>
+      )}
+      <p>
+        {over && parcel !== "sent" ? "This exchange has finished." : parcelText[parcel]}
+        {!over && (parcel === "unopened" || parcel === "opened") && ` Send it by ${formatDay(exchange.dates.dispatch_deadline)}.`}
+      </p>
+      {parcel !== "none" && (
+        <Button asChild><Link href={page}>{{ unopened: "Go to your parcel", opened: "See their wishlist", sent: "See your parcel" }[parcel]}</Link></Button>
       )}
       <Destination exchange={exchange} />
     </>

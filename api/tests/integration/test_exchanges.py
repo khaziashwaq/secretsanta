@@ -90,6 +90,7 @@ class TestCreating:
         assert made["viewer"] == {
             "is_member": True, "is_creator": True, "max_total_paise": None, "join_block": None,
             "needs": ["wishlist", "address"], "destination": None, "parcel": "none",
+            "backup_parcel": "none", "backup_volunteer": False, "incoming": None,
         }  # fmt: skip
         assert made["postage"]["price_kind"] == "published_tariff"
         assert made["postage"]["tax_paise"] is None

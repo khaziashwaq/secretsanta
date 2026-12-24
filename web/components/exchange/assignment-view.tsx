@@ -9,23 +9,22 @@ import { LoadProblem, Loading } from "@/components/site/states";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { ApiError, api, messageOf } from "@/lib/api";
-import { giftCategories, interests, states, type Assignment, type ExchangeDetail } from "@/lib/catalog";
-import { formatDay } from "@/lib/dates";
+import { giftCategories, interests, states, type Assignment, type AssignmentKind, type ExchangeDetail } from "@/lib/catalog";
 import { hostOf } from "@/lib/exchange";
-import { formatPaise } from "@/lib/money";
 import { exchangeKey, useExchange } from "@/lib/use-exchange";
+import { SendGift } from "./send-gift";
 
-export function AssignmentView({ slug }: { slug: string }) {
+export function AssignmentView({ slug, kind }: { slug: string; kind: AssignmentKind }) {
   const url = `/exchanges/${encodeURIComponent(slug)}/my-assignment`;
   const queries = useQueryClient();
-  const key = ["assignment", slug];
+  const key = ["assignment", slug, kind];
   const { query: exchange } = useExchange(slug);
   // Always asked afresh: a repair can change who this is for.
-  const assignment = useQuery({ queryKey: key, queryFn: () => api<Assignment>(url), staleTime: 0 });
+  const assignment = useQuery({ queryKey: key, queryFn: () => api<Assignment>(`${url}?kind=${kind}`), staleTime: 0 });
   // While the paper is swinging back, nothing else on the page may give the name away.
   const [unwrapping, setUnwrapping] = useState(false);
   const open = useMutation({
-    mutationFn: () => api<Assignment>(`${url}/open`, { method: "POST" }),
+    mutationFn: () => api<Assignment>(`${url}/open?kind=${kind}`, { method: "POST" }),
     onSuccess: (next) => {
       setUnwrapping(true);
       queries.setQueryData(key, next);
@@ -55,14 +54,14 @@ export function AssignmentView({ slug }: { slug: string }) {
     <>
       <p><Link href={`/exchanges/${slug}`} className="break-words underline underline-offset-4">{exchange.data.name}</Link></p>
       <h1 ref={heading} tabIndex={-1} className="mt-2 break-words outline-none">
-        {shown ? `You're ${recipient.display_name}'s Santa` : "Your parcel is ready"}
+        {shown ? `You're ${recipient.display_name}'s Santa` : kind === "backup" ? "Someone needs a backup Santa" : "Your parcel is ready"}
       </h1>
       <div className="relative mt-8 max-w-xl overflow-hidden pb-6 [perspective:1100px]">
         <Parcel>
           <dl className="grid min-h-40 content-center gap-5">
             <LabelLine name="To">
               {opened ? (
-                <span className="break-words">{recipient.display_name}<br /><span className="font-normal">{destination.city}, {states[destination.state_code]}</span></span>
+                <span className="break-words">{recipient.display_name}{destination && <><br /><span className="font-normal">{destination.city}, {states[destination.state_code]}</span></>}</span>
               ) : (
                 "Open it to find out"
               )}
@@ -73,10 +72,17 @@ export function AssignmentView({ slug }: { slug: string }) {
         <AnimatePresence initial={false} onExitComplete={() => setUnwrapping(false)}>{!opened && <Wrapping key="wrapping" />}</AnimatePresence>
       </div>
       {shown ? (
-        <Details key={recipient.username} exchange={exchange.data} assignment={assignment.data} />
+        <Details key={recipient.username} exchange={exchange.data}
+          assignment={assignment.data}
+          kind={kind}
+          onSent={(next) => {
+            queries.setQueryData(key, next);
+            void queries.invalidateQueries({ queryKey: exchangeKey(slug) });
+          }}
+        />
       ) : (
         <div className="mt-4 grid max-w-xl justify-items-start gap-4">
-          <p className="text-lg">Inside is the name of the person you&apos;re choosing a gift for, and their wishlist. They won&apos;t know it&apos;s you.</p>
+          <p className="text-lg">{kind === "backup" && "Their first Santa didn't come through. "}Inside is the name of the person you&apos;re choosing a gift for, and their wishlist. They won&apos;t know it&apos;s you.</p>
           {open.isError && <Notice tone="problem" live>{messageOf(open.error)}</Notice>}
           <Button busy={open.isPending || unwrapping} onClick={() => open.mutate()}>{open.isPending || unwrapping ? "Opening" : "Open the parcel"}</Button>
         </div>
@@ -102,10 +108,13 @@ function Wrapping() {
   );
 }
 
-function Details({ exchange, assignment }: { exchange: ExchangeDetail; assignment: Assignment }) {
+type DetailsProps = { exchange: ExchangeDetail; assignment: Assignment; kind: AssignmentKind; onSent: (next: Assignment) => void };
+
+function Details({ exchange, assignment, kind, onSent }: DetailsProps) {
   const { recipient, wishlist } = assignment;
   return (
-    <div className="mt-6 grid gap-10">
+    <div className="mt-6 grid gap-12">
+      {assignment.shipment && <SendGift exchange={exchange} assignment={assignment} kind={kind} onSent={onSent} />}
       <section>
         <h2>What {recipient.display_name} would love</h2>
         <ul className="mt-4 grid gap-3">
@@ -133,16 +142,7 @@ function Details({ exchange, assignment }: { exchange: ExchangeDetail; assignmen
           <Fact name="Interests" values={recipient.interests.map((c) => interests[c])} />
         </dl>
       </section>
-      <section>
-        <h2>Your gift</h2>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Fact name="Gift budget" values={[formatPaise(exchange.winning_amount_paise ?? 0)]} />
-          <Fact name="Send it by" values={[formatDay(exchange.dates.dispatch_deadline)]} />
-        </dl>
-        <p className="mt-5 max-w-[62ch]">
-          Choose your gift now. Comparing postage and seeing the full address will happen here, and we&apos;ll keep a record each time the address is opened.
-        </p>
-      </section>
+      {!assignment.shipment && <SendGift exchange={exchange} assignment={assignment} kind={kind} onSent={onSent} />}
     </div>
   );
 }

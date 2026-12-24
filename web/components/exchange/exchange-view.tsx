@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect } from "react";
+import { ReportButton } from "@/components/account/report";
 import { Avatar } from "@/components/brand/avatar";
 import { Cover } from "@/components/brand/covers";
 import { PriceBreakdown } from "@/components/money/price-breakdown";
@@ -81,6 +82,7 @@ export function ExchangeView({ slug }: { slug: string }) {
             </>
           )}
           {viewer.is_member && <Members slug={slug} count={exchange.member_count} />}
+          {!viewer.is_creator && <div><ReportButton about={{ exchange_slug: slug }}>Report this exchange</ReportButton></div>}
         </div>
       </div>
     </article>
@@ -113,7 +115,7 @@ function Cost({ exchange }: { exchange: ExchangeDetail }) {
             <>
               Postage is for a parcel up to {postage.max_weight_grams} g, from the{" "}
               <a href={postage.source_url} className="underline underline-offset-3">{postage.source_name} tariff</a> of{" "}
-              {formatDay(postage.effective_from)} {postage.effective_from.slice(0, 4)}. GST is extra, and a heavier parcel costs more. You&apos;ll approve the exact price before you pay.
+              {formatDay(postage.effective_from)} {postage.effective_from.slice(0, 4)}. GST is extra, and a heavier parcel costs more. You pay at the counter, not to us.
             </>
           }
         />

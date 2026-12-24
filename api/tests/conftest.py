@@ -77,7 +77,7 @@ def signup_body(email: str = "asha@example.com", **changes: object) -> dict[str,
         "password": PASSWORD,
         "display_name": "Asha",
         "is_adult": True,
-        "terms_version": "2026-12-draft",
+        "terms_version": "2026-12",
         **changes,
     }
 

@@ -1,28 +1,21 @@
 import Link from "next/link";
-import { LaterSamples, OpenSamples } from "@/components/site/sample-exchanges";
+import { SampleExchanges } from "@/components/site/sample-exchanges";
 import { openExchanges } from "@/lib/open-exchanges";
 import { ExchangeCard } from "./exchange-card";
 
-/** Real exchanges when there are some. Otherwise samples, clearly labelled, never a mix of both. */
+/** Real exchanges when there are some. Otherwise ideas, clearly labelled, never a mix of both. */
 export async function LandingExchanges() {
   const exchanges = await openExchanges();
   if (!exchanges?.length)
     return (
-      <>
-        <div>
-          <h2>Exchanges you could join</h2>
-          <p className="mt-2 mb-6 max-w-[62ch] text-mute">
-            These are samples, to show the kind of thing we have in mind.
-            {exchanges && <> <Link href="/exchanges/new" className="underline">Create the first real one</Link>.</>}
-          </p>
-          <OpenSamples />
-        </div>
-        <div>
-          <h2>More ideas</h2>
-          <p className="mt-2 mb-6 text-mute">Also samples.</p>
-          <LaterSamples />
-        </div>
-      </>
+      <div>
+        <h2>Start one of these</h2>
+        <p className="mt-2 mb-6 max-w-[62ch] text-mute">
+          {exchanges ? "Nothing is open to join just yet, so you could be first. Here are some ideas." : "A few ideas for an exchange."}{" "}
+          <Link href="/exchanges/new" className="underline">Create an exchange</Link>
+        </p>
+        <SampleExchanges />
+      </div>
     );
   const [soon, later] = [exchanges.slice(0, 3), exchanges.slice(3)];
   return (

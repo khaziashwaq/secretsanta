@@ -7,6 +7,7 @@ from app.core.db import SessionDep
 from app.core.errors import install_error_handlers
 from app.core.logging import RequestLogMiddleware, configure_logging
 from app.jobs.tick import router as tick_router
+from app.modules.admin.router import router as admin_router
 from app.modules.auth.router import router as auth_router
 from app.modules.exchanges.router import router as exchanges_router
 from app.modules.notifications.router import router as notifications_router
@@ -34,6 +35,7 @@ def create_app() -> FastAPI:
     v1.include_router(trust_router)
     v1.include_router(users_router)
     v1.include_router(notifications_router)
+    v1.include_router(admin_router)
     v1.include_router(exchanges_router)
     v1.include_router(tick_router)
 

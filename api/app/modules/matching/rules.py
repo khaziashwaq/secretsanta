@@ -102,50 +102,57 @@ def _search[P: Hashable](people: list[P], blocked: Blocks, rng: random.Random) -
 
 
 def mend[P: Hashable](
-    pairs: Mapping[P, P], people: Collection[P], blocked: Blocks = frozenset(), rng: random.Random = _secure
+    pairs: Mapping[P, P],
+    people: Collection[P],
+    blocked: Blocks = frozenset(),
+    rng: random.Random = _secure,
+    receivers: Collection[P] | None = None,
 ) -> dict[P, P] | None:
     """Repair matches after someone left or was blocked, changing as few as possible.
 
-    `people` are those still taking part. None if they cannot all be matched. Among equally small
-    repairs, one without two people swapping gifts is preferred.
+    `people` are those who can still give, and `receivers` those who still need a gift: the same people
+    unless some gifts are already in the post. None if some gift that
+    could be given can't be. Among equally small repairs, one without two people swapping gifts is preferred.
     """
+    receivers = people if receivers is None else receivers
+    size = min(len(people), len(receivers))
     kept = {
         santa: recipient
         for santa, recipient in pairs.items()
-        if santa in people and recipient in people and frozenset((santa, recipient)) not in blocked
+        if santa in people and recipient in receivers and frozenset((santa, recipient)) not in blocked
     }
     best: dict[P, P] | None = None
     best_score = (0, 0)
     for _ in range(MEND_ATTEMPTS):
-        found = _fill(kept, list(people), blocked, rng)
-        if found is None:
+        found = _fill(kept, list(people), list(receivers), blocked, rng)
+        if len(found) < size:
             return None  # whether everyone can be matched does not depend on the order tried
         swaps = sum(found.get(recipient) == santa for santa, recipient in found.items())
         changed = sum(pairs.get(santa) != recipient for santa, recipient in found.items())
         score = (swaps, changed)
         if best is None or score < best_score:
             best, best_score = found, score
-        if best_score == (0, len(people) - len(kept)):
+        if best_score == (0, size - len(kept)):
             break
     return best
 
 
 def _fill[P: Hashable](
-    kept: Mapping[P, P], people: list[P], blocked: Blocks, rng: random.Random
-) -> dict[P, P] | None:
-    """Give each person without a recipient one, by the shortest chain of reassignments."""
+    kept: Mapping[P, P], people: list[P], receivers: list[P], blocked: Blocks, rng: random.Random
+) -> dict[P, P]:
+    """Give each person without a recipient one if possible, by the shortest chain of reassignments."""
     gives = dict(kept)
     santa_of = {recipient: santa for santa, recipient in gives.items()}
-    order = list(people)
-    rng.shuffle(order)
-    for person in order:
+    rng.shuffle(people)
+    rng.shuffle(receivers)
+    for person in people:
         if person in gives:
             continue
         reached_from: dict[P, P] = {}
         queue, end = deque([person]), None
         while queue and end is None:
             santa = queue.popleft()
-            for recipient in order:
+            for recipient in receivers:
                 if (
                     recipient == santa
                     or recipient in reached_from
@@ -159,7 +166,7 @@ def _fill[P: Hashable](
                     break
                 queue.append(santa_of[recipient])
         if end is None:
-            return None
+            continue
         while True:  # walk back along the chain, handing each recipient to the Santa who reached them
             santa = reached_from[end]
             previous = gives.get(santa)

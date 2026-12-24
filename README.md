@@ -2,7 +2,7 @@
 
 Secret Santa for complete strangers across India: join a public exchange, vote on the budget, send one gift, and always know the postage before you pay it.
 
-**Working now:** the landing page, accounts, profiles, an encrypted address book, and exchanges you can create, find, join, vote in and be matched in. Postage comes next; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+**Working now:** the whole journey. Create or join an exchange, vote, get matched, open your parcel, post the gift at the counter, and thank your Santa. Volunteers step in for missing gifts, and administrators handle problems. Booking couriers online is not built; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 **Stack:** Next.js and Tailwind (`web/`) on Vercel, FastAPI (`api/`) on Render, PostgreSQL on Neon.
 

@@ -1,5 +1,7 @@
 # 9. Development milestones
 
+**What was built:** milestones 1 to 5 and the admin part of 7, with counter posting in place of courier quotes. See [the status page](../DEVELOPMENT_STATUS.md). The rest is the original plan.
+
 Each milestone is a working slice through database, API and interface. It is done when the app runs, tests pass, the journey has been walked in a real browser at phone and desktop width, and the documents and `DEVELOPMENT_STATUS.md` are current. A detailed task plan is written at the start of each one.
 
 | # | Delivers | Must be proven |
