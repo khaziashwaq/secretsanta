@@ -4,7 +4,17 @@
 
 Deploy in this order, because each step needs a value from the one before.
 
-1. **Neon.** Create a project in Singapore. Copy the *direct* connection string, including `?sslmode=require`.
+1. **Neon.** Create a project in Singapore. Copy the *direct* connection string, including `?sslmode=require`. To prove it works, put `DATABASE_URL="<the string>"` in `.env.local` at the top of the project (Git ignores it), then in `api/`:
+
+   ```bash
+   uv run --env-file ../.env.local alembic upgrade head
+   ```
+
+   ```bash
+   uv run --env-file ../.env.local python -m app.check_database
+   ```
+
+   The first creates the tables. The second writes a test account, reads it back and undoes it.
 2. **Resend.** Verify a domain you own. Without one, Resend delivers only to your own address.
 3. **Render.** New, Blueprint, choose this repository. Fill in:
 
