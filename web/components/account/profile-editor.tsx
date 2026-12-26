@@ -105,7 +105,7 @@ function Editor({ me }: { me: Me }) {
       <section className="mt-12 grid gap-6 border-t border-line pt-8">
         <div>
           <h2>Only for you</h2>
-          <p className="mt-1 text-mute">Your PIN code is never shown. It helps us estimate postage. What you&apos;d like to receive goes on <Link href="/wishlist" className="underline">your wishlist</Link>.</p>
+          <p className="mt-1 text-mute">Your PIN code is never shown. It helps us estimate postage. What you like and want to avoid goes on <Link href="/wishlist" className="underline">its own page</Link>.</p>
         </div>
         <TextField label="PIN code" optional inputMode="numeric" className="max-w-48" error={errors.pin_code?.message} {...form.register("pin_code")} />
       </section>

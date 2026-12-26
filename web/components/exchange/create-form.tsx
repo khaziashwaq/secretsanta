@@ -125,7 +125,7 @@ function Review({ form, edit }: { form: ReturnType<typeof useForm<ExchangeForm>>
       "Dates",
       <>
         Joining closes {formatDay(deadlineOn(values.join_deadline))}. Voting closes {formatDay(deadlineOn(values.voting_deadline))}. Matching is
-        on {formatDay(deadlineOn(values.matching_at))}. Gifts are sent by {formatDay(deadlineOn(values.dispatch_deadline))} and arrive
+        on {formatDay(deadlineOn(values.matching_at))}. Boxes are posted by {formatDay(deadlineOn(values.dispatch_deadline))} and arrive
         by {formatDay(deadlineOn(values.delivery_deadline))}. Everything closes at 8:00 pm, India time.
       </>,
     ],

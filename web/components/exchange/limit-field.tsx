@@ -14,7 +14,7 @@ export function LimitField({ value, onChange, invalid }: { value: string; onChan
     <TextField
       label="Your spending limit"
       optional
-      hint="For the gift and postage together, in rupees. Only you see it. We'll warn you before anything goes over."
+      hint="For the box and postage together, in rupees. Only you see it. We'll warn you before anything goes over."
       inputMode="numeric"
       placeholder="700"
       value={value}

@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     environment: Literal["development", "test", "production"] = "development"
-    brand_name: str = "Secretly"
+    brand_name: str = "City in a Box"
     web_origin: str = "http://localhost:3000"
     database_url: str = "postgresql+psycopg://postgres@localhost:5432/secretly"
 

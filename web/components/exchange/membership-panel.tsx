@@ -11,6 +11,7 @@ import { states, type ExchangeDetail } from "@/lib/catalog";
 import { formatDay, formatMoment } from "@/lib/dates";
 import { limitCheck } from "@/lib/exchange";
 import { formatPaise } from "@/lib/money";
+import { PackBox } from "@/components/box/pack-box";
 import { BackupOffer, IncomingGift } from "./incoming-gift";
 import { Panel } from "./join-panel";
 import { LimitField, readLimit } from "./limit-field";
@@ -32,7 +33,7 @@ export function MembershipPanel({ exchange, send, show }: PanelProps) {
   const verdict = winner === null ? null : limitCheck(winner, exchange.postage, viewer.max_total_paise);
   return (
     <>
-    <Panel title={free ? "You're in" : "Your parcel to send"}>
+    <Panel title={free ? "You're in" : "Your box to send"}>
       {verdict && winner !== null && viewer.max_total_paise !== null && (
         <Notice tone="problem">
           The {formatPaise(winner)} budget {verdict === "over" ? "goes" : "could go"} above your {formatPaise(viewer.max_total_paise)} limit
@@ -63,13 +64,14 @@ export function MembershipPanel({ exchange, send, show }: PanelProps) {
         </Confirm>
       )}
     </Panel>
+    <PackBox exchange={exchange} send={send} show={show} />
     <IncomingGift exchange={exchange} send={send} show={show} />
     </>
   );
 }
 
 const tasks = {
-  wishlist: { text: "Add three ideas to your wishlist", href: "/wishlist" },
+  box: { text: "Pack your box and add a photo", href: "#your-box" },
   address: { text: "Add a delivery address", href: "/addresses" },
 } as const;
 
@@ -105,7 +107,7 @@ function Destination({ exchange }: { exchange: ExchangeDetail }) {
   const matched = exchange.status === "matched";
   return (
     <p className="break-words">
-      Your own gift {matched ? "is going" : "will go"} to {place.city}, {states[place.state_code]} {place.pin_code}.{" "}
+      The box coming to you {matched ? "is going" : "will go"} to {place.city}, {states[place.state_code]} {place.pin_code}.{" "}
       {!matched && <Link href="/addresses" className="underline underline-offset-4">Change</Link>}
     </p>
   );
@@ -113,9 +115,9 @@ function Destination({ exchange }: { exchange: ExchangeDetail }) {
 
 const parcelText = {
   none: "You don't have anyone to send to right now. If that changes, we'll email you.",
-  unopened: "Everyone has been matched, and your parcel is waiting.",
-  opened: "You know who your gift is for.",
-  sent: "You've sent your gift. Thank you!",
+  unopened: "Everyone has been matched, and your box has somewhere to go.",
+  opened: "You know who your box is for.",
+  sent: "You've sent your box. Thank you!",
 } as const;
 
 function YourParcel({ exchange }: { exchange: ExchangeDetail }) {
@@ -126,16 +128,16 @@ function YourParcel({ exchange }: { exchange: ExchangeDetail }) {
     <>
       {backup !== "none" && (
         <Notice>
-          <p>{backup === "sent" ? "You sent a second gift as a backup Santa. That was kind." : "Someone's Santa didn't come through, and you offered to help."}</p>
-          <p className="mt-1"><Link href={{ pathname: page, query: { kind: "backup" } }} className="font-semibold underline underline-offset-4">{backup === "unopened" ? "Open the second parcel" : "See the second parcel"}</Link></p>
+          <p>{backup === "sent" ? "You sent a second box as a backup sender. That was kind." : "Someone's box was never sent, and you offered to help."}</p>
+          <p className="mt-1"><Link href={{ pathname: page, query: { kind: "backup" } }} className="font-semibold underline underline-offset-4">{backup === "unopened" ? "Open the second label" : "See the second label"}</Link></p>
         </Notice>
       )}
       <p>
         {over && parcel !== "sent" ? "This exchange has finished." : parcelText[parcel]}
-        {!over && (parcel === "unopened" || parcel === "opened") && ` Send it by ${formatDay(exchange.dates.dispatch_deadline)}.`}
+        {!over && (parcel === "unopened" || parcel === "opened") && ` Post it by ${formatDay(exchange.dates.dispatch_deadline)}.`}
       </p>
       {parcel !== "none" && (
-        <Button asChild><Link href={page}>{{ unopened: "Go to your parcel", opened: "See their wishlist", sent: "See your parcel" }[parcel]}</Link></Button>
+        <Button asChild><Link href={page}>{{ unopened: "See who it's for", opened: "Post your box", sent: "See your box" }[parcel]}</Link></Button>
       )}
       <Destination exchange={exchange} />
     </>

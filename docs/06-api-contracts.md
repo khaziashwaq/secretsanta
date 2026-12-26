@@ -25,7 +25,7 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `GET /users/me/blocks` | U | |
 | `POST`, `DELETE /users/{username}/block` | V, U | 204, whether or not it changed a match. 20 blocks a day |
 | `POST /reports` | V | `{username or exchange_slug, details}`. 10 a day |
-| `GET`, `PUT /users/me/wishlist` | U | `{items: [{title, url, note}], avoid, note}`, replaced as a whole. 409 `wishlist_in_use` below three ideas once matched |
+| `GET`, `PUT /users/me/wishlist` | U | `{items: [{title, url, note}], avoid, note}`, replaced as a whole. Optional |
 | **Exchanges** | | |
 | `GET /exchanges` | P | Public and still open. `q, theme, state, budget_max_paise, sort=closing\|newest` |
 | `POST /exchanges` | V K | 2 to 5 `budgets_paise` and five `dates`. The creator joins at once |
@@ -33,7 +33,7 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | `GET /exchanges/{slug}` | P or invite | Includes `budgeting`, `postage` and `viewer`. Private exchanges take the invitation in an `X-Invite` header; without it, 404 as if missing |
 | `PATCH /exchanges/{slug}`, `POST …/cancel` | creator | 409 `too_late`: dates are fixed once someone else joins, budgets once someone votes |
 | `POST /exchanges/{slug}/invite` | creator | Replaces a private invitation; the old link stops working |
-| `POST /exchanges/{slug}/join` | V | `{max_total_paise?}`. Joining twice is harmless. 409 `exchange_full`, `joining_closed`; 422 `outside_region`, `state_needed` |
+| `POST /exchanges/{slug}/join` | V | `{max_total_paise?}`. Joining twice is harmless. 409 `exchange_full`, `joining_closed`, `owes_a_box`; 422 `outside_region`, `state_needed` |
 | `POST /exchanges/{slug}/leave` | M | 204. After matching it needs `{reason}`: `budget`, `postage`, `time` or `other`; otherwise 422 `reason_needed` |
 | `PATCH /exchanges/{slug}/membership` | M | `{max_total_paise}`, private to the member |
 | `GET /exchanges/{slug}/members` | M | Public profile fields only |
@@ -44,10 +44,16 @@ Access: **P** public, **U** signed in, **V** verified email, **M** member, **S**
 | **Matching** | | |
 | `POST /exchanges/{slug}/match` | A | Applies what is due; never early, never twice. Returns `{status, participant_count}`, **never pairs** |
 | `POST /exchanges/{slug}/rematch` | A | `{reason}`. From milestone 5, refused once any shipment is live |
+| `PUT /exchanges/{slug}/box` | M | `{photo?, city, state_code, clue, is_public}`; the photo is base64, needed the first time. Until matching. 422 `invalid_photo` |
+| `GET /boxes`, `GET /boxes/{id}` | P | Arrived, approved boxes: clue, four states, number of guesses. **Never the origin or the packer** |
+| `GET /boxes/{id}/photo` | P | Before the box is on the wall, only its packer and administrators; others get 404 |
+| `POST /boxes/{id}/guess` | P | `{state_code}`; answers with the city, state and how many were right |
+| `GET /boxes/map` | P | How many boxes have arrived from each state |
+| `POST /admin/boxes/{id}/review` | A | `{action: approve, send_back or keep_private}` |
 | `GET /exchanges/{slug}/my-assignment` | M | Recipient's public profile, city, state, preferences and wishlist, or 404 `not_matched` |
 | `POST /exchanges/{slug}/my-assignment/open` | M | The same, and remembers the parcel was opened |
 | `POST /exchanges/{slug}/my-assignment/address` | S | The full address; recorded. A POST because of that |
-| `POST /exchanges/{slug}/my-assignment/sent` | S | `{carrier, tracking_number?}`. Again to correct it |
+| `POST /exchanges/{slug}/my-assignment/sent` | S | `{carrier, tracking_number}`. Again to correct it |
 | `POST /exchanges/{slug}/received` | M | `{thank_you}` |
 | `POST /exchanges/{slug}/problem` | M | `{kind: missing, damaged or unsafe, details}` |
 | `PUT /exchanges/{slug}/volunteer` | M | `{volunteer}` |

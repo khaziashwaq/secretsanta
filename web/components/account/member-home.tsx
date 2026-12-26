@@ -5,20 +5,17 @@ import { Check, Circle } from "lucide-react";
 import Link from "next/link";
 import { LoadProblem, Loading } from "@/components/site/states";
 import { Button } from "@/components/ui/button";
-import { addressesQuery, meQuery, wishlistQuery } from "@/lib/queries";
+import { addressesQuery, meQuery } from "@/lib/queries";
 import { MyExchanges } from "@/components/exchange/my-exchanges";
-import { IDEAS_NEEDED } from "@/components/wishlist/wishlist-editor";
 import { News } from "./news";
 import { ResendVerification } from "./resend-verification";
 
 export function MemberHome() {
   const me = useQuery(meQuery);
   const addresses = useQuery(addressesQuery);
-  const wishlist = useQuery(wishlistQuery);
-  if (me.isPending || addresses.isPending || wishlist.isPending) return <Loading what="your home page" />;
+  if (me.isPending || addresses.isPending) return <Loading what="your home page" />;
   if (me.isError) return <LoadProblem error={me.error} retry={() => void me.refetch()} />;
   if (addresses.isError) return <LoadProblem error={addresses.error} retry={() => void addresses.refetch()} />;
-  if (wishlist.isError) return <LoadProblem error={wishlist.error} retry={() => void wishlist.refetch()} />;
 
   const steps = [
     {
@@ -30,14 +27,8 @@ export function MemberHome() {
     {
       done: me.data.interests.length > 0 && me.data.state_code !== null,
       title: "Tell people a little about you",
-      detail: "Your state and a few interests give a stranger something to go on.",
+      detail: "Your state fills in where your box is from, and your interests give a stranger something to go on.",
       action: <Button asChild><Link href="/profile">Edit your profile</Link></Button>,
-    },
-    {
-      done: wishlist.data.items.length >= IDEAS_NEEDED,
-      title: "Make a wishlist",
-      detail: "Three ideas or more. Only the person choosing your gift will see them.",
-      action: <Button asChild><Link href="/wishlist">Make a wishlist</Link></Button>,
     },
     {
       done: addresses.data.length > 0,
@@ -71,6 +62,7 @@ export function MemberHome() {
           </li>
         ))}
       </ol>}
+      <p className="mt-6">Allergic to something, or fond of something? <Link href="/wishlist" className="underline underline-offset-4">Tell whoever sends to you</Link>.</p>
       <MyExchanges />
     </>
   );

@@ -2,7 +2,7 @@ import type { components } from "./api-types";
 
 type Schemas = components["schemas"];
 export type Me = Schemas["Me"];
-export type PublicProfile = Schemas["PublicProfile"];
+export type PublicProfile = Schemas["Profile"];
 export type Address = Schemas["AddressOut"];
 export type ExchangeCardData = Schemas["ExchangeCard"];
 export type ExchangeDetail = Schemas["ExchangeDetail"];
@@ -18,6 +18,10 @@ export type FullAddress = Schemas["FullAddress"];
 export type AdminOverview = Schemas["Overview"];
 export type News = Schemas["NotificationOut"];
 export type Person = Schemas["Person"];
+export type WallBox = Schemas["WallBox"];
+export type WallPage = Schemas["WallPage"];
+export type BoxAnswer = Schemas["Answer"];
+export type BoxMap = Schemas["BoxMap"];
 export type Theme = ExchangeCardData["theme"];
 export type CoverKey = ExchangeCardData["cover_key"];
 export type AvatarKey = Me["avatar_key"];
@@ -32,8 +36,8 @@ export const avatars: Record<AvatarKey, string> = {
 };
 
 export const themes: Record<Theme, string> = {
-  anything: "Anything goes", books: "Books", coffee_tea: "Coffee and tea", stationery: "Stationery",
-  snacks: "Snacks and sweets", plants: "Plants", handmade: "Handmade", festive: "Festive",
+  anything: "Anything from your city", under_50: "Nothing over ₹50", childhood: "Your childhood", smells_good: "Things that smell good",
+  one_street: "All from one street", snacks: "Sealed snacks", handmade: "Handmade nearby", festive: "Festive",
 };
 
 export const coverNames: Record<CoverKey, string> = {

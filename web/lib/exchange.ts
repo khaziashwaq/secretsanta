@@ -37,10 +37,10 @@ export function standing(exchange: ExchangeCardData, now = new Date()): string {
       return `Joining has closed. Voting closes ${formatMoment(dates.voting_deadline)}.`;
     case "review":
       return new Date(dates.matching_at) > now
-        ? `${budget} Matching is on ${formatDay(dates.matching_at)}.`
+        ? `${budget} Boxes are packed and matched on ${formatDay(dates.matching_at)}.`
         : `${budget} Waiting to be matched.`;
     case "matched":
-      return `${budget} Send gifts by ${formatDay(dates.dispatch_deadline)}.`;
+      return `${budget} Post boxes by ${formatDay(dates.dispatch_deadline)}.`;
     case "completed":
       return "Finished.";
     case "cancelled":

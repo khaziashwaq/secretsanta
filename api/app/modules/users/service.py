@@ -10,7 +10,7 @@ from app.core.crypto import Sealed, get_address_cipher
 from app.core.errors import AppError, not_found
 from app.modules.auth.models import User
 from app.modules.users.models import Address, UserProfile
-from app.modules.users.schemas import RESERVED, AddressIn, AddressOut, Me, ProfileUpdate, PublicProfile
+from app.modules.users.schemas import RESERVED, AddressIn, AddressOut, Me, ProfileUpdate
 
 MAX_ADDRESSES = 5
 SEALED_FIELDS = {"recipient_name", "phone", "line1", "line2", "landmark"}
@@ -66,7 +66,8 @@ def update_me(session: Session, user: User, data: ProfileUpdate) -> Me:
     return get_me(session, user)
 
 
-def get_public_profile(session: Session, username: str) -> PublicProfile:
+def find_profile(session: Session, username: str) -> UserProfile:
+    """Someone anyone may look up."""
     profile = session.scalar(
         select(UserProfile)
         .join(User, User.id == UserProfile.user_id)
@@ -78,7 +79,7 @@ def get_public_profile(session: Session, username: str) -> PublicProfile:
     )
     if profile is None:
         raise not_found("We couldn't find that person.")
-    return PublicProfile.model_validate(profile, from_attributes=True)
+    return profile
 
 
 def hold_account(session: Session, user_id: UUID, *, alone: bool = False) -> None:

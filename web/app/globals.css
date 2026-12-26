@@ -110,3 +110,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.25rem 0.75rem;
+  background: var(--color-forest);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

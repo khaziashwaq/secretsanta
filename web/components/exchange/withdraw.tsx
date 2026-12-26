@@ -7,7 +7,7 @@ import { Notice } from "@/components/ui/notice";
 
 const reasons = {
   postage: "Postage would go above my limit",
-  budget: "The gift costs more than I can spend",
+  budget: "The box costs more than I can spend",
   time: "I can't send it in time",
   other: "Something else",
 };
@@ -20,7 +20,7 @@ export function Withdraw({ busy, problem, onWithdraw }: Props) {
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
   if (!open)
-    return <Button variant="quiet" className="-ml-2 justify-self-start" onClick={() => setOpen(true)}>I can&apos;t send a gift after all</Button>;
+    return <Button variant="quiet" className="-ml-2 justify-self-start" onClick={() => setOpen(true)}>I can&apos;t send my box after all</Button>;
   return (
     <form
       method="post"
@@ -33,7 +33,7 @@ export function Withdraw({ busy, problem, onWithdraw }: Props) {
       }}
     >
       <h3>Withdraw from this exchange</h3>
-      <p>We&apos;ll find your recipient another Santa. You won&apos;t receive a gift, and you can&apos;t come back.</p>
+      <p>We&apos;ll find someone else to send to them. You won&apos;t receive a box, and you can&apos;t come back.</p>
       <SelectField label="Why?" hint="Only our administrators can see this." value={reason} onChange={(e) => setReason(e.target.value)} error={tried && !reason ? "Choose a reason." : undefined}>
         <option value="">Choose a reason</option>
         {Object.entries(reasons).map(([key, text]) => <option key={key} value={key}>{text}</option>)}

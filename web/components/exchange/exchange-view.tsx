@@ -60,7 +60,7 @@ export function ExchangeView({ slug }: { slug: string }) {
               {exchange.creator ? (
                 <Link href={`/people/${exchange.creator.username}`} className="underline underline-offset-4">{exchange.creator.display_name}</Link>
               ) : (
-                "Someone who has left Secretly"
+                "Someone who has left"
               )}
             </Fact>
           </dl>
@@ -128,10 +128,10 @@ function Timeline({ exchange }: { exchange: ExchangeDetail }) {
   const { dates, status } = exchange;
   const steps = [
     ["Joining closes", formatMoment(dates.join_deadline)],
-    ["Voting closes", formatMoment(dates.voting_deadline)],
-    ["Everyone is matched", formatMoment(dates.matching_at), "You can leave freely until then."],
-    ["Send your gift by", formatDay(dates.dispatch_deadline)],
-    ["Gifts should arrive by", formatDay(dates.delivery_deadline)],
+    ["Voting closes", formatMoment(dates.voting_deadline), "Then pack your box and add its photo."],
+    ["Everyone is matched", formatMoment(dates.matching_at), "Only packed boxes are matched. You can leave freely until then."],
+    ["Post your box by", formatDay(dates.dispatch_deadline)],
+    ["Boxes should arrive by", formatDay(dates.delivery_deadline)],
   ];
   const reached = { open: 0, voting: 1, review: 2, matched: 3, completed: 5, cancelled: 0 }[status];
   return (

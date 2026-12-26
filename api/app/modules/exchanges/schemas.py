@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, model_validator
 
 from app.core.catalog import CoverKey, Description, ExchangeName, StateCode, Theme, clean_text
+from app.modules.boxes.schemas import BoxOut
 from app.modules.matching.schemas import Need, OwnDestination
 from app.modules.sending.schemas import Incoming
 from app.modules.shipping.tariff import PostageEstimate
@@ -12,7 +13,7 @@ from app.modules.users.schemas import Person
 
 Status = Literal["open", "voting", "review", "matched", "completed", "cancelled"]
 Parcel = Literal["none", "unopened", "opened", "sent"]
-JoinBlock = Literal["closed", "full", "outside_region", "state_needed", "email_not_verified"]
+JoinBlock = Literal["closed", "full", "outside_region", "state_needed", "email_not_verified", "owes_a_box"]
 
 
 def _budgets(amounts: list[int]) -> list[int]:
@@ -25,6 +26,7 @@ def _budgets(amounts: list[int]) -> list[int]:
     return sorted(amounts)
 
 
+PACKING_TIME = timedelta(days=3)
 Budgets = Annotated[list[int], AfterValidator(_budgets)]
 States = Annotated[
     list[StateCode], Field(min_length=1, max_length=36), AfterValidator(lambda v: sorted(set(v)))
@@ -33,7 +35,7 @@ Ceiling = Annotated[int, Field(ge=10_000, le=10_000_000)]
 
 
 class Dates(BaseModel):
-    """Matching waits a day after voting so people can leave. Later gaps allow for shopping and the post."""
+    """The budget is settled first, then people pack, then they are matched. Later gaps are for the post."""
 
     join_deadline: AwareDatetime
     voting_deadline: AwareDatetime
@@ -45,10 +47,10 @@ class Dates(BaseModel):
     def in_order(self) -> Self:
         if self.voting_deadline < self.join_deadline:
             raise ValueError("Voting can't close before joining does.")
-        if self.matching_at < self.voting_deadline + timedelta(hours=24):
-            raise ValueError("Leave at least 24 hours between voting and matching.")
+        if self.matching_at < self.voting_deadline + PACKING_TIME:
+            raise ValueError("Leave at least 3 days after voting for people to pack.")
         if self.dispatch_deadline < self.matching_at + timedelta(days=3):
-            raise ValueError("Give people at least 3 days to buy and send.")
+            raise ValueError("Give people at least 3 days to post their box.")
         if self.delivery_deadline < self.dispatch_deadline + timedelta(days=4):
             raise ValueError("Allow at least 4 days for the post.")
         return self
@@ -158,6 +160,7 @@ class Viewer(BaseModel):
     is_member: bool = False
     is_creator: bool = False
     max_total_paise: int | None
+    box: BoxOut | None  # what they have packed
     needs: list[Need]  # what is still missing before this member can be matched
     destination: OwnDestination | None  # where a gift to this member goes
     parcel: Parcel  # the one that shows who they give to

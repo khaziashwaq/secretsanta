@@ -10,6 +10,7 @@ from app.core.db import SessionDep, get_session_factory
 from app.core.ratelimit import enforce
 from app.core.request import client_ip
 from app.modules.auth.dependencies import AdminUser, CurrentUser, OptionalUser, VerifiedUser
+from app.modules.boxes.schemas import BoxIn
 from app.modules.exchanges import queries, service
 from app.modules.exchanges.schemas import (
     Budgeting,
@@ -127,7 +128,7 @@ def set_ceiling(slug: str, data: MembershipIn, user: CurrentUser, session: Sessi
 
 @router.post("/{slug}/leave", status_code=204)
 def leave(slug: str, user: CurrentUser, session: SessionDep, data: LeaveIn | None = None) -> Response:
-    """Free before matching. Afterwards it needs a reason, and someone else takes over the gift."""
+    """Free before matching. Afterwards it needs a reason, and someone else takes over the box."""
     service.leave(session, slug, user, data.reason if data else None)
     return Response(status_code=204)
 
@@ -135,6 +136,13 @@ def leave(slug: str, user: CurrentUser, session: SessionDep, data: LeaveIn | Non
 @router.get("/{slug}/budgets")
 def budgets(slug: str, user: OptionalUser, session: SessionDep, invite: Invite = None) -> Budgeting:
     return service.read_budgets(session, slug, user, invite)
+
+
+@router.put("/{slug}/box")
+def pack(slug: str, data: BoxIn, user: CurrentUser, session: SessionDep) -> ExchangeDetail:
+    """Show the box you've packed. Only people who have done this are matched."""
+    _limit(session, f"box:{user.id}", 30, timedelta(hours=1))
+    return service.pack(session, slug, user, data)
 
 
 @router.post("/{slug}/votes")
@@ -191,7 +199,7 @@ def report_problem(slug: str, data: ProblemIn, user: CurrentUser, session: Sessi
 
 @router.put("/{slug}/volunteer")
 def volunteer(slug: str, data: VolunteerIn, user: CurrentUser, session: SessionDep) -> ExchangeDetail:
-    """Offer to send a second gift if someone else's Santa lets them down."""
+    """Offer to send a second box if someone else's sender lets them down."""
     return service.volunteer(session, slug, user, data.volunteer)
 
 

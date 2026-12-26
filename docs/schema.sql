@@ -312,3 +312,21 @@ CREATE TABLE rate_limits (                        -- fixed window; replaces Redi
   PRIMARY KEY (bucket, window_start)
 );
 CREATE INDEX ON rate_limits (window_start);
+
+-- Packed boxes. Only members with one are matched. The photo is erased when nobody needs it any more.
+CREATE TABLE boxes (
+    id uuid PRIMARY KEY,
+    member_id uuid NOT NULL UNIQUE REFERENCES exchange_members (id),
+    photo bytea,
+    city text NOT NULL CHECK (char_length(city) BETWEEN 2 AND 60),
+    state_code text NOT NULL,
+    clue text NOT NULL DEFAULT '' CHECK (char_length(clue) <= 200),
+    is_public boolean NOT NULL,
+    review text NOT NULL DEFAULT 'pending' CHECK (review IN ('pending', 'approved', 'declined')),
+    guesses integer NOT NULL DEFAULT 0,
+    right_guesses integer NOT NULL DEFAULT 0 CHECK (right_guesses BETWEEN 0 AND guesses),
+    packed_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_boxes_pending ON boxes (packed_at) WHERE review = 'pending';
+-- Boxes missed before this no longer stop someone joining.
+ALTER TABLE users ADD COLUMN forgiven_at timestamptz;

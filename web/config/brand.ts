@@ -1,9 +1,9 @@
 /** Everything that changes if the product is renamed. Colours live in app/globals.css. */
 export const brand = {
-  name: "Secretly",
-  tagline: "Secret Santa for complete strangers",
+  name: "City in a Box",
+  tagline: "Swap a box of your city with a stranger",
   description:
-    "Join strangers across India, exchange gifts, and make someone's day. See the postage before you pay it.",
+    "Pack a small box of the place you live and post it to a stranger. A box from their city comes to you.",
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@example.com",
   termsVersion: "2026-12",
 } as const;

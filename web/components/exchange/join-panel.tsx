@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { brand } from "@/config/brand";
 import { messageOf } from "@/lib/api";
 import type { ExchangeDetail } from "@/lib/catalog";
 import { placeOf } from "@/lib/exchange";
@@ -44,6 +45,13 @@ export function JoinPanel(props: PanelProps) {
         <Button asChild><Link href="/home" onClick={() => rememberReturnPath(path)}>Go to my home page</Link></Button>
       </Panel>
     );
+  if (block === "owes_a_box")
+    return (
+      <Panel title="You still owe someone a box">
+        <p>You were matched in an earlier exchange and we never heard that you sent your box. Write to us to put it right, then you can join again.</p>
+        <Button asChild><a href={`mailto:${brand.supportEmail}`}>Write to us</a></Button>
+      </Panel>
+    );
   if (block)
     return (
       <Panel title={`Only for people in ${placeOf(exchange.allowed_states)}`}>
@@ -64,7 +72,7 @@ function JoinForm({ send, show }: PanelProps) {
   });
   return (
     <Panel title="Join this exchange">
-      <p>If you&apos;re matched, you agree to send one gift within the budget. You can leave freely until matching.</p>
+      <p>You&apos;ll vote on a budget, pack a box from your city, then post it to whoever you&apos;re matched with. You can leave freely until matching.</p>
       <form
         method="post"
         noValidate

@@ -8,8 +8,9 @@ from app.core.ratelimit import enforce
 from app.modules.auth import service as auth
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.auth.router import COOKIE, COOKIE_PATH
+from app.modules.sending import record
 from app.modules.users import service
-from app.modules.users.schemas import AddressIn, AddressOut, DeleteAccountIn, Me, ProfileUpdate, PublicProfile
+from app.modules.users.schemas import AddressIn, AddressOut, DeleteAccountIn, Me, Profile, ProfileUpdate
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -53,5 +54,5 @@ def delete_address(address_id: UUID, user: CurrentUser, session: SessionDep) -> 
 
 
 @router.get("/{username}")
-def read_profile(username: str, session: SessionDep) -> PublicProfile:
-    return service.get_public_profile(session, username)
+def read_profile(username: str, session: SessionDep) -> Profile:
+    return record.public_profile(session, username)

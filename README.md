@@ -1,8 +1,8 @@
-# Secretly
+# City in a Box
 
-Secret Santa for complete strangers across India: join a public exchange, vote on the budget, send one gift, and always know the postage before you pay it.
+Pack a small box of the place you live and post it to a stranger. A box from their city comes to you, and everyone gets to guess where it came from.
 
-**Working now:** the whole journey. Create or join an exchange, vote, get matched, open your parcel, post the gift at the counter, and thank your Santa. Volunteers step in for missing gifts, and administrators handle problems. Booking couriers online is not built; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
+**Working now:** the whole journey. Create or join an exchange, vote on a budget, pack a box and photograph it, get matched, post it at the counter, and thank whoever sent yours. Volunteers step in for missing boxes. Administrators check photos and handle problems. Booking couriers online is not built; see [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md).
 
 **Stack:** Next.js and Tailwind (`web/`) on Vercel, FastAPI (`api/`) on Render, PostgreSQL on Neon.
 
@@ -36,6 +36,12 @@ To make a confirmed account an administrator, in `api/`:
 
 ```bash
 uv run python -m app.admin grant EMAIL
+```
+
+Someone who never sent their box can't join another exchange until you clear it:
+
+```bash
+uv run python -m app.admin forgive EMAIL
 ```
 
 To change a setting, copy `api/.env.example` to `api/.env`, or `web/.env.example` to `web/.env.local`.

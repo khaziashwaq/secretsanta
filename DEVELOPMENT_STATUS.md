@@ -1,8 +1,8 @@
 # Development status
 
-_Updated 24 December 2026_
+_Updated 26 December 2026_
 
-**Now:** the whole journey works, from signing up to thanking your Santa. It is tested locally and not deployed.
+**Now:** the product is City in a Box, built on what began as Secretly, a Secret Santa. The whole journey works, tested locally and not deployed.
 **Next:** put it online with [the deployment steps](docs/10-deployment.md).
 
 | Milestone | State |
@@ -15,6 +15,15 @@ _Updated 24 December 2026_
 | 5. Receiving, problems, reports, backup Santas | Built. No automatic tracking |
 | 6. Booking a real courier | Not started: needs a courier's agreement and test credentials |
 | 7. Admin page, audit log, all emails | Built. Online payment not started: only needed with 6 |
+
+## The change to City in a Box
+Santa and gift below are the old words for sender and box.
+- **Pack first.** Only members with a photographed box and an address are matched, so nobody can join just to receive. A tracking number is required. Anyone who never sent a box is blocked from joining until an administrator clears it, and profiles count boxes sent and missed.
+- **Photos** are shrunk in the browser, redrawn by the API without hidden details such as location, and kept in PostgreSQL. This avoids a storage account. Neon's free 0.5 GB holds roughly 2,000 boxes; move photos to object storage before then.
+- **The wall** (`/boxes`) shows a box only if its packer agreed, an administrator approved it, and it arrived. Visitors choose between four states; the answer also names the city. Never the packer.
+- **A sheet of 36 stamps, not a map.** India's outline is legally sensitive to draw, and a stamp per state needs no borders.
+- **Wishlists became optional**: things you like and avoid, shown to whoever sends to you.
+- The wall trusts visitors: guesses aren't tied to a person, so the counts can be inflated.
 
 ## Verified in milestones 4 to 7
 - 354 API tests, 50 web unit tests and 22 browser tests on both desktop and phone. One browser test goes from matching through sending, receiving, a damaged gift and a report to an administrator suspending someone.
@@ -53,7 +62,7 @@ _Updated 24 December 2026_
 
 ## Choices made while building
 - Sign-up doesn't ask for a username. "Username taken" would complicate a form that must not reveal who has an account; one is generated and can be changed.
-- Profile pictures are eight illustrations, not uploads. This avoids moderation and file storage.
+- Profile pictures are eight illustrations, not uploads.
 - Changing a password goes through an emailed link. There is no separate form.
 - Exchanges have no drafts. The create form checks everything before publishing, and the terms stay editable until someone relies on them.
 - Everyone, including visitors, sees running vote totals. Only you see your own vote and spending limit.
@@ -74,7 +83,7 @@ _Updated 24 December 2026_
 - Legal review of the terms and privacy pages. They describe what the product does, but no lawyer has read them.
 
 ## Open risks
-- Administrators are not emailed. Someone has to look at the admin page every day while exchanges are running.
+- Administrators are not emailed. Someone has to look at the admin page every day while exchanges are running, and check every box photo.
 - In a group of three, or one reduced to two, people can work out who their Santa is. The create form says so.
 - The free email plan allows 100 a day, so a bigger match delays some emails, and after about a day of failures an email is given up. The news still shows on the home page.
 - A courier may insist on the sender's name on the parcel, which can reveal the Santa. The page warns about it.

@@ -36,7 +36,7 @@ export function PriceBreakdown({ giftBudget, shipping, priceKind, tax, platformF
     <div className="rounded border border-line bg-paper px-5 py-4 tabular-nums">
       <dl>
         <div className={row}>
-          <dt>Gift budget</dt>
+          <dt>Things in the box</dt>
           <dd className="font-semibold">{formatAmount(giftBudget)}</dd>
         </div>
         <div className={cn(row, "border-t border-dashed border-line")}>

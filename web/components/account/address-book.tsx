@@ -40,7 +40,7 @@ export function AddressBook() {
     <>
       <h1>Your addresses</h1>
       <p className="mt-4 text-lg">
-        Where gifts reach you. We encrypt these, and they never appear on your profile.
+        Where boxes reach you. We encrypt these, and they never appear on your profile.
       </p>
       {remove.isError && <Notice tone="problem" live className="mt-6">{messageOf(remove.error)}</Notice>}
 

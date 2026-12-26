@@ -26,17 +26,17 @@ export function IncomingGift({ exchange, send, show }: PanelProps) {
   if (!incoming) return null;
   const over = exchange.status !== "matched";
   return (
-    <Panel title="Your gift">
+    <Panel title="The box coming to you">
       {incoming.state === "waiting" && (
-        <p>{over ? "We're sorry that your gift never came." : "Your Santa is choosing it. We'll tell you when it's in the post."}</p>
+        <p>{over ? "We're sorry that your box never came." : "It's packed and waiting. We'll tell you when it's in the post."}</p>
       )}
       {incoming.state === "sent" && incoming.sent_at && (
         <p>{over ? "It was posted" : "It's on its way! It was posted"} on {formatDay(incoming.sent_at)}.</p>
       )}
-      {incoming.state === "received" && <p>It arrived. We&apos;ve told your Santa.</p>}
-      {incoming.problem_open && <Notice>We&apos;re looking into the problem with your gift, and we&apos;ll be in touch.</Notice>}
+      {incoming.state === "received" && <p>It arrived. We&apos;ve told the person who sent it.</p>}
+      {incoming.problem_open && <Notice>We&apos;re looking into the problem with your box, and we&apos;ll be in touch.</Notice>}
 
-      {incoming.state === "sent" && form === null && <Button onClick={() => setForm("received")}>I&apos;ve got my gift</Button>}
+      {incoming.state === "sent" && form === null && <Button onClick={() => setForm("received")}>I&apos;ve got my box</Button>}
       {form === "received" && (
         <form
           method="post"
@@ -47,7 +47,7 @@ export function IncomingGift({ exchange, send, show }: PanelProps) {
             if (!received.isPending) received.mutate();
           }}
         >
-          <TextAreaField label="Thank your Santa" optional rows={4} maxLength={500} hint="Only they will see it, with your display name." value={note} onChange={(e) => setNote(e.target.value)} />
+          <TextAreaField label="Thank whoever sent it" optional rows={4} maxLength={500} hint="Only they will see it, with your display name." value={note} onChange={(e) => setNote(e.target.value)} />
           {received.isError && <Notice tone="problem" live>{messageOf(received.error)}</Notice>}
           <div className="flex flex-wrap gap-3">
             <Button type="submit" busy={received.isPending}>It arrived</Button>
@@ -95,7 +95,7 @@ function ProblemForm({ exchange, send, show, close }: PanelProps & { close: () =
       </SelectField>
       <TextAreaField label="Details" optional rows={3} maxLength={500} hint="Only our administrators will see this." value={details} onChange={(e) => setDetails(e.target.value)} />
       {missing && !incoming.may_report_missing && kind === "missing" && (
-        <Notice>Gifts can take until {formatDay(exchange.dates.delivery_deadline)}. If it isn&apos;t here by then, tell us and we&apos;ll look for a backup Santa.</Notice>
+        <Notice>Boxes can take until {formatDay(exchange.dates.delivery_deadline)}. If it isn&apos;t here by then, tell us and we&apos;ll look for a backup sender.</Notice>
       )}
       {report.isError && <Notice tone="problem" live>{messageOf(report.error)}</Notice>}
       <div className="flex flex-wrap gap-3">
@@ -106,7 +106,7 @@ function ProblemForm({ exchange, send, show, close }: PanelProps & { close: () =
   );
 }
 
-/** Offering to send a second gift if someone else's Santa doesn't come through. */
+/** Offering to send a second box if someone else's sender doesn't come through. */
 export function BackupOffer({ exchange, send, show }: PanelProps) {
   const willing = exchange.viewer.backup_volunteer;
   const change = useMutation({
@@ -118,8 +118,8 @@ export function BackupOffer({ exchange, send, show }: PanelProps) {
       <label className="flex items-start gap-3">
         <input type="checkbox" className="mt-1 size-5 shrink-0 accent-forest" checked={change.isPending ? !willing : willing} disabled={change.isPending} onChange={() => change.mutate()} />
         <span>
-          <span className="font-semibold">I&apos;ll be a backup Santa</span>
-          <span className="block text-base text-mute">If someone&apos;s gift never gets sent, we may ask you to send them one too.</span>
+          <span className="font-semibold">I&apos;ll be a backup sender</span>
+          <span className="block text-base text-mute">If someone&apos;s box never gets sent, we may ask you to pack them one too.</span>
         </span>
       </label>
       {change.isError && <Notice tone="problem" live className="mt-3">{messageOf(change.error)}</Notice>}

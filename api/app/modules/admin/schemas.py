@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, Field
 
-from app.core.catalog import clean_text
+from app.core.catalog import StateCode, clean_text
 from app.modules.exchanges.schemas import Status
 from app.modules.users.schemas import Person
 
@@ -39,6 +39,19 @@ class ProblemOut(BaseModel):
     created_at: datetime
 
 
+class BoxToCheck(BaseModel):
+    id: UUID
+    person: Person | None
+    exchange_name: str
+    exchange_slug: str
+    city: str
+    state_code: StateCode
+    clue: str
+    is_public: bool
+    can_send_back: bool
+    packed_at: datetime
+
+
 class ExchangeRow(BaseModel):
     name: str
     slug: str
@@ -66,6 +79,7 @@ class Overview(BaseModel):
     emails_failed: int
     reports: list[ReportOut]
     problems: list[ProblemOut]
+    boxes: list[BoxToCheck]
     exchanges: list[ExchangeRow]
     audit: list[AuditRow]
 

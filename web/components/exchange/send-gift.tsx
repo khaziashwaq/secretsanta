@@ -14,7 +14,7 @@ import { speedPost } from "@/lib/tariff";
 
 type Props = { exchange: ExchangeDetail; assignment: Assignment; kind: AssignmentKind; onSent: (next: Assignment) => void };
 
-/** Buying, posting and following the gift, in the order it happens. */
+/** Finishing, posting and following the box, in the order it happens. */
 export function SendGift({ exchange, assignment, kind, onSent }: Props) {
   const [correcting, setCorrecting] = useState(false);
   const { shipment, recipient } = assignment;
@@ -36,12 +36,13 @@ export function SendGift({ exchange, assignment, kind, onSent }: Props) {
   if (shipment) return <section><h2>Correct the details</h2><div className="mt-4">{form}</div></section>;
   return (
     <section>
-      <h2>Send your gift by {formatDay(assignment.send_by)}</h2>
+      <h2>Post your box by {formatDay(assignment.send_by)}</h2>
       <ol className="mt-6 grid gap-10">
-        <Step number={1} title="Choose something">
+        <Step number={1} title={kind === "backup" ? "Pack another box" : "Add a finishing touch"}>
           <p>
-            Spend about <strong>{formatPaise(exchange.winning_amount_paise ?? 0)}</strong>. Take off the price tag, and leave your name out of the
-            note if you&apos;d like to stay a mystery.
+            {kind === "backup" && <>Fill it with about <strong>{formatPaise(exchange.winning_amount_paise ?? 0)}</strong> of things from your city. </>}
+            Write a note about where you live, and leave your name out if you&apos;d like to stay a mystery. Check what they avoid, below. Food must be
+            factory-sealed.
           </p>
         </Step>
         <Step number={2} title="Know the postage">
@@ -101,7 +102,7 @@ function Postage({ assignment, limit, budget }: { assignment: Assignment; limit:
         saved address. A large, light box or anything over 1 kg costs more. The counter has the final price, so ask before you pay.
       </p>
       {above && limit !== null && (
-        <Notice className="mt-4">With postage this could pass your {formatPaise(limit)} limit. A lighter or smaller gift costs less to send.</Notice>
+        <Notice className="mt-4">With postage this could pass your {formatPaise(limit)} limit. A lighter or smaller box costs less to send.</Notice>
       )}
     </>
   );
@@ -143,7 +144,7 @@ function SentForm({ assignment, url, onSent, onCancel }: { assignment: Assignmen
   const [carrier, setCarrier] = useState<Carrier>(assignment.shipment?.carrier ?? "india_post");
   const [number, setNumber] = useState(assignment.shipment?.tracking_number ?? "");
   const save = useMutation({
-    mutationFn: () => api<Assignment>(url, { method: "POST", body: { carrier, tracking_number: number.trim() || null } }),
+    mutationFn: () => api<Assignment>(url, { method: "POST", body: { carrier, tracking_number: number.trim() } }),
     onSuccess: onSent,
   });
   const badNumber = save.error instanceof ApiError ? save.error.fields?.tracking_number : undefined;
@@ -160,7 +161,7 @@ function SentForm({ assignment, url, onSent, onCancel }: { assignment: Assignmen
       <SelectField label="Sent with" value={carrier} onChange={(e) => setCarrier(e.target.value as Carrier)}>
         {Object.entries(carriers).map(([key, { name }]) => <option key={key} value={key}>{name}</option>)}
       </SelectField>
-      <TextField label="Tracking number" optional hint="Only you will see it." autoComplete="off" autoCapitalize="characters" value={number} onChange={(e) => setNumber(e.target.value)} error={badNumber} />
+      <TextField label="Tracking number" hint="It's printed on your receipt. Only you will see it." autoComplete="off" autoCapitalize="characters" value={number} onChange={(e) => setNumber(e.target.value)} error={badNumber} />
       {save.isError && !badNumber && <Notice tone="problem" live>{messageOf(save.error)}</Notice>}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" busy={save.isPending}>{onCancel ? "Save changes" : "I've sent it"}</Button>
@@ -176,7 +177,7 @@ function Sent({ assignment, over, onCorrect }: { assignment: Assignment; over: b
   const carrier = carriers[shipment.carrier];
   return (
     <section>
-      <h2>{shipment.received_at ? `${recipient.display_name} has your gift` : "Your gift is on its way"}</h2>
+      <h2>{shipment.received_at ? `${recipient.display_name} has your box` : "Your box is on its way"}</h2>
       {shipment.thank_you && (
         <figure className="mt-5 max-w-xl rounded-sm border-l-4 border-gold bg-paper px-5 py-4">
           <blockquote className="text-xl leading-snug font-medium break-words">{shipment.thank_you}</blockquote>

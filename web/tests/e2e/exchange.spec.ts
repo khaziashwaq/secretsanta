@@ -10,7 +10,7 @@ test("creating an exchange step by step, then editing and cancelling it", async 
   await expect(page.getByText("Use at least 3 characters.")).toBeVisible();
   await page.getByRole("textbox", { name: "Name" }).fill("Monsoon readers");
   await page.getByLabel("Description").fill("One rainy-day book each.");
-  await page.getByLabel("Theme").selectOption("Books");
+  await page.getByLabel("Theme").selectOption("Your childhood");
   await page.getByRole("group", { name: "Cover" }).locator("label", { hasText: "Books" }).click();
   await expect(page.getByRole("radio", { name: "Books" })).toBeChecked();
   await page.getByRole("button", { name: "Continue" }).click();
@@ -33,22 +33,22 @@ test("creating an exchange step by step, then editing and cancelling it", async 
   await page.getByLabel("Add a budget").fill("₹1,000");
   await page.getByLabel("Add a budget").press("Enter");
   await expect(page.getByRole("button", { name: "Remove ₹1,000" })).toBeVisible();
-  await page.getByRole("button", { name: "Remove ₹300" }).click();
+  await page.getByRole("button", { name: "Remove ₹200" }).click();
   await expectSoundPage(page);
   await page.getByRole("button", { name: "Continue" }).click();
 
   const joining = await page.getByLabel("Joining closes").inputValue();
   await page.getByLabel("Everyone is matched").fill(joining);
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Leave at least a day after voting closes")).toBeVisible();
+  await expect(page.getByText("Leave at least 3 days after voting closes")).toBeVisible();
   await expectSoundPage(page);
   const voting = await page.getByLabel("Voting closes").inputValue();
-  const matching = new Date(Date.parse(voting) + 2 * 86_400_000).toISOString().slice(0, 10);
+  const matching = new Date(Date.parse(voting) + 4 * 86_400_000).toISOString().slice(0, 10);
   await page.getByLabel("Everyone is matched").fill(matching);
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page.getByRole("heading", { name: "Check and publish" })).toBeVisible();
-  await expect(page.getByText("₹500, ₹750 or ₹1,000")).toBeVisible();
+  await expect(page.getByText("₹300, ₹500 or ₹1,000")).toBeVisible();
   await expectSoundPage(page);
   await page.getByRole("button", { name: "Publish" }).click();
 
@@ -103,27 +103,27 @@ test("strangers find an exchange, join, vote, see the result, and one leaves", a
   await tab.getByLabel("Your spending limit").fill("7");
   await tab.getByRole("button", { name: "Join exchange" }).click();
   await expect(tab.getByText("Enter whole rupees, at least ₹100.")).toBeVisible();
-  await tab.getByLabel("Your spending limit").fill("580");
+  await tab.getByLabel("Your spending limit").fill("380");
   await tab.getByRole("button", { name: "Join exchange" }).click();
   await expect(tab.getByRole("heading", { name: "You're in" })).toBeVisible();
-  await expect(tab.getByText("Above your ₹580 limit", { exact: true })).toBeVisible();
-  await expect(tab.getByText("Could go above your ₹580 limit")).toBeVisible();
+  await expect(tab.getByText("Above your ₹380 limit", { exact: true })).toBeVisible();
+  await expect(tab.getByText("Could go above your ₹380 limit")).toBeVisible();
   // On a slow connection, changing your mind before the first vote has arrived still counts.
   await tab.route("**/votes", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 600));
     await route.continue();
   });
+  await tab.getByRole("button", { name: /₹200/ }).click();
+  await expect(tab.getByRole("button", { name: /₹200/ })).toHaveAttribute("aria-pressed", "true");
   await tab.getByRole("button", { name: /₹300/ }).click();
-  await expect(tab.getByRole("button", { name: /₹300/ })).toHaveAttribute("aria-pressed", "true");
-  await tab.getByRole("button", { name: /₹500/ }).click();
-  await expect(tab.getByRole("button", { name: /₹500.*1 vote/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(tab.getByRole("button", { name: /₹300.*0 votes/ })).toBeVisible();
+  await expect(tab.getByRole("button", { name: /₹300.*1 vote/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(tab.getByRole("button", { name: /₹200.*0 votes/ })).toBeVisible();
   await expectSoundPage(tab);
 
   // The creator's page notices by itself.
-  await expect(page.getByRole("button", { name: /₹500.*1 vote/ })).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: /₹750/ }).click();
-  await expect(page.getByRole("button", { name: /₹750.*1 vote/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /₹300.*1 vote/ })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: /₹500/ }).click();
+  await expect(page.getByRole("button", { name: /₹500.*1 vote/ })).toHaveAttribute("aria-pressed", "true");
 
   const third = await apiMember(playwright, "Third Person");
   await third(`/exchanges/${slug}/join`, {});
@@ -131,8 +131,8 @@ test("strangers find an exchange, join, vote, see the result, and one leaves", a
   passTime(slug, "voting_deadline");
   await tab.reload();
   await expect(tab.getByText("The vote was tied, so the lower budget won.")).toBeVisible();
-  await expect(tab.getByText(/The budget is ₹500\. Matching is on/)).toBeVisible();
-  await expect(tab.getByText(/The ₹500 budget could go above your ₹580 limit/)).toBeVisible();
+  await expect(tab.getByText(/The budget is ₹300\. Boxes are packed and matched on/)).toBeVisible();
+  await expect(tab.getByText(/The ₹300 budget could go above your ₹380 limit/)).toBeVisible();
   await expect(tab.getByRole("button", { name: /Vote for/ })).toHaveCount(0);
   await expectSoundPage(tab);
 

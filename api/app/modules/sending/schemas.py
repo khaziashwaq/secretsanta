@@ -9,16 +9,16 @@ from app.core.catalog import LongNote, StateCode
 Carrier = Literal["india_post", "dtdc", "delhivery", "blue_dart", "other"]
 
 
-def _tracking(value: str | None) -> str | None:
-    value = re.sub(r"\s", "", value or "").upper()
-    if value and not re.fullmatch(r"[A-Z0-9-]{6,40}", value):
+def _tracking(value: str) -> str:
+    value = re.sub(r"\s", "", value).upper()
+    if not re.fullmatch(r"[A-Z0-9-]{6,40}", value):
         raise ValueError("Use the letters and numbers printed on your receipt.")
-    return value or None
+    return value
 
 
 class SentIn(BaseModel):
     carrier: Carrier
-    tracking_number: Annotated[str | None, AfterValidator(_tracking)] = None
+    tracking_number: Annotated[str, AfterValidator(_tracking)]
 
 
 class ReceivedIn(BaseModel):
@@ -35,7 +35,7 @@ class VolunteerIn(BaseModel):
 
 
 class ShipmentOut(BaseModel):
-    """For the Santa only."""
+    """For the sender only."""
 
     carrier: Carrier
     tracking_number: str | None

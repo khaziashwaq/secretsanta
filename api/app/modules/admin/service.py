@@ -9,6 +9,7 @@ from app.core.errors import AppError, not_found
 from app.modules.admin.models import AuditLog, Report
 from app.modules.admin.schemas import (
     AuditRow,
+    BoxToCheck,
     ExchangeRow,
     Overview,
     ProblemOut,
@@ -19,9 +20,13 @@ from app.modules.admin.schemas import (
 )
 from app.modules.auth import repository as accounts
 from app.modules.auth.models import User
+from app.modules.boxes import service as boxes
+from app.modules.boxes.models import Box
+from app.modules.boxes.schemas import ReviewBox
 from app.modules.exchanges import service as exchanges
 from app.modules.exchanges.models import Exchange, Member
 from app.modules.matching.models import Assignment, MatchRun
+from app.modules.notifications import service as notifications
 from app.modules.notifications.models import Notification
 from app.modules.sending import service as sending
 from app.modules.sending.models import Problem, Shipment
@@ -71,9 +76,11 @@ def overview(session: Session) -> Overview:
         .limit(50)
     ).all()
     audit = session.scalars(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(30)).all()
+    packed = boxes.waiting_for_review(session)
     people = _people(
         session,
-        {r.reporter_id for r, _ in reports}
+        {user for _, _, user in packed}
+        | {r.reporter_id for r, _ in reports}
         | {r.subject_user_id for r, _ in reports}
         | {user for _, _, user in problems}
         | {a.actor_id for a in audit},
@@ -114,6 +121,23 @@ def overview(session: Session) -> Overview:
                 }
             )
             for p, e, user in problems
+        ],
+        boxes=[
+            BoxToCheck.model_validate(
+                {
+                    "id": b.id,
+                    "person": people.get(user),
+                    "exchange_name": e.name,
+                    "exchange_slug": e.slug,
+                    "city": b.city,
+                    "state_code": b.state_code,
+                    "clue": b.clue,
+                    "is_public": b.is_public,
+                    "can_send_back": e.status in exchanges.BEFORE_MATCHING,
+                    "packed_at": b.packed_at,
+                }
+            )
+            for b, e, user in packed
         ],
         exchanges=_exchanges(session),
         audit=[
@@ -226,4 +250,28 @@ def resolve_problem(session: Session, admin: User, problem_id: UUID, data: Resol
             raise AppError(409, "too_late", "This exchange is over, so nobody can send another gift.")
         sending.replace_lost_gift(session, exchange, session.get_one(Member, problem.member_id), now)
     _record(session, admin, "closed_problem", problem.id, data.reason)
+    session.commit()
+
+
+def review_box(session: Session, admin: User, box_id: UUID, data: ReviewBox) -> None:
+    """Every photo is looked at before it can go on the wall. One that isn't a real box goes back."""
+    found = session.scalar(
+        select(Member.exchange_id).join(Box, Box.member_id == Member.id).where(Box.id == box_id)
+    )
+    exchange = (
+        session.scalar(select(Exchange).where(Exchange.id == found).with_for_update()) if found else None
+    )
+    box = session.get(Box, box_id, populate_existing=True)
+    if exchange is None or box is None:
+        raise not_found("That box isn't there any more.")
+    if data.action == "send_back":
+        now = session.execute(select(func.clock_timestamp())).scalar_one()
+        if exchange.status not in exchanges.BEFORE_MATCHING or now >= exchange.matching_at:
+            raise AppError(409, "too_late", "People have been matched, so this box can't be sent back.")
+        packer = session.get_one(Member, box.member_id)
+        boxes.unpack(session, packer.id)
+        notifications.notify(session, [packer.user_id], "box_returned", exchange.id, str(box_id))
+    else:
+        box.review = "approved" if data.action == "approve" else "declined"
+    _record(session, admin, f"box_{data.action}", box_id, "")
     session.commit()

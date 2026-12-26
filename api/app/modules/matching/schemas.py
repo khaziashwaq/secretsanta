@@ -10,7 +10,7 @@ from app.modules.users.schemas import PublicProfile
 from app.modules.wishlists.schemas import WishlistOut
 
 AssignmentKind = Literal["primary", "backup"]
-Need = Literal["wishlist", "address"]
+Need = Literal["box", "address"]
 
 
 class Destination(BaseModel):

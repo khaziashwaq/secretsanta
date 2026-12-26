@@ -19,7 +19,7 @@ from app.core.catalog import (
 )
 
 RESERVED = {
-    "admin", "administrator", "root", "support", "help", "secretly", "santa", "secretsanta", "secret_santa",
+    "admin", "administrator", "root", "support", "help", "secretly", "city_in_a_box", "cityinabox",
     "official", "staff", "team", "moderator", "mod", "security", "system", "me", "null", "undefined", "everyone",
 }  # fmt: skip
 
@@ -48,6 +48,13 @@ class PublicProfile(Person):
     city: str | None
     state_code: StateCode | None
     interests: list[Interest]
+
+
+class Profile(PublicProfile):
+    """A public profile with its record. Counts wait until an exchange is over, or they could name a sender."""
+
+    boxes_sent: int
+    boxes_missed: int
 
 
 class Me(PublicProfile):

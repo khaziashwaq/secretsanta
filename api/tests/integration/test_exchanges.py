@@ -10,15 +10,15 @@ from app.core.db import get_engine
 from tests.conftest import PASSWORD
 
 DATES = ("join_deadline", "voting_deadline", "matching_at", "dispatch_deadline", "delivery_deadline")
-DAYS = dict(zip(DATES, (10, 12, 14, 24, 33), strict=True))
+DAYS = dict(zip(DATES, (10, 12, 15, 24, 33), strict=True))
 
 
 def body(**changes):
     now = datetime.now(UTC)
     return {
-        "name": "Book Lovers Secret Santa",
+        "name": "Childhood in a Box",
         "description": "One book you'd press into anyone's hands.",
-        "theme": "books",
+        "theme": "childhood",
         "cover_key": "books",
         "visibility": "public",
         "min_participants": 3,
@@ -89,7 +89,7 @@ class TestCreating:
         assert made["budgets_paise"] == [30000, 50000, 75000]
         assert made["viewer"] == {
             "is_member": True, "is_creator": True, "max_total_paise": None, "join_block": None,
-            "needs": ["wishlist", "address"], "destination": None, "parcel": "none",
+            "box": None, "needs": ["box", "address"], "destination": None, "parcel": "none",
             "backup_parcel": "none", "backup_volunteer": False, "incoming": None,
         }  # fmt: skip
         assert made["postage"]["price_kind"] == "published_tariff"
@@ -260,13 +260,13 @@ class TestDiscovery:
         [person] = people(1)
         person.patch("users/me", json={"state_code": "KA"})
         create(person, name="Books 100% fun")
-        create(person, name="Coffee club", theme="coffee_tea", description="", budgets_paise=[80000, 90000])
-        create(person, name="Bengaluru only", theme="plants", description="", allowed_states=["KA"])
+        create(person, name="Coffee club", theme="smells_good", description="", budgets_paise=[80000, 90000])
+        create(person, name="Bengaluru only", theme="one_street", description="", allowed_states=["KA"])
         assert len(self.names(client)) == 3
         assert self.names(client, q="FUN books") == ["Books 100% fun"]
         assert self.names(client, q="100%") == ["Books 100% fun"]
         assert self.names(client, q="_") == []
-        assert self.names(client, theme="coffee_tea") == ["Coffee club"]
+        assert self.names(client, theme="smells_good") == ["Coffee club"]
         assert "Bengaluru only" not in self.names(client, state="KL")
         assert "Bengaluru only" in self.names(client, state="KA")
         assert "Coffee club" not in self.names(client, budget_max_paise=50000)

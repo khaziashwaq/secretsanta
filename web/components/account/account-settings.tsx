@@ -74,7 +74,7 @@ function DeleteAccount() {
   return (
     <section className="mt-12 border-t border-line pt-8">
       <h2>Delete your account</h2>
-      <p className="mt-2 max-w-[60ch]">This erases your email, profile, wishlist and addresses straight away, and takes you out of your exchanges. It can&apos;t be undone.</p>
+      <p className="mt-2 max-w-[60ch]">This erases your email, profile, boxes and addresses straight away, and takes you out of your exchanges. It can&apos;t be undone.</p>
       {open ? (
         <form method="post" onSubmit={submit} noValidate className="mt-5 grid max-w-md gap-5">
           {problem && <Notice tone="problem" live>{problem}</Notice>}

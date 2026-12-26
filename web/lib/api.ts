@@ -18,7 +18,7 @@ export class ApiError extends Error {
 /** The API could not be reached at all. Says nothing about whether the person is signed in. */
 export class UnreachableError extends Error {
   constructor() {
-    super("We can't reach Secretly right now. Check your connection and try again.");
+    super("We can't reach City in a Box right now. Check your connection and try again.");
   }
 }
 
@@ -89,7 +89,7 @@ export function refreshSession(): Promise<boolean> {
   return refreshing;
 }
 
-export async function api<T = void>(path: string, init?: Request): Promise<T> {
+async function sendSignedIn(path: string, init?: Request): Promise<Response> {
   let response = await send(path, init);
   if (response.status === 401 && accessToken) {
     const { error } = await response.clone().json();
@@ -99,7 +99,17 @@ export async function api<T = void>(path: string, init?: Request): Promise<T> {
       response = await send(path, init);
     }
   }
-  return unwrap<T>(response);
+  return response;
+}
+
+export async function api<T = void>(path: string, init?: Request): Promise<T> {
+  return unwrap<T>(await sendSignedIn(path, init));
+}
+
+/** For pictures that need a login. */
+export async function apiBlob(path: string): Promise<Blob> {
+  const response = await sendSignedIn(path);
+  return response.ok ? response.blob() : unwrap<never>(response);
 }
 
 export async function logIn(email: string, password: string): Promise<void> {

@@ -21,6 +21,9 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.errors import AppError, not_found
 from app.modules.auth.models import User
+from app.modules.boxes import photos
+from app.modules.boxes import service as boxes
+from app.modules.boxes.schemas import BoxIn
 from app.modules.exchanges import queries
 from app.modules.exchanges.models import BudgetOption, BudgetVote, Exchange, Member
 from app.modules.exchanges.rules import winning_amount
@@ -41,6 +44,7 @@ from app.modules.matching import service as matching
 from app.modules.matching.schemas import AssignmentKind, AssignmentOut
 from app.modules.notifications import service as notifications
 from app.modules.notifications.messages import Kind
+from app.modules.sending import record
 from app.modules.sending import service as sending
 from app.modules.sending.schemas import FullAddress, ProblemIn, SentIn
 from app.modules.shipping.tariff import estimate_postage
@@ -144,6 +148,7 @@ def _cancel(session: Session, exchange: Exchange, reason: str, by: UUID | None =
     exchange.status, exchange.cancel_reason = "cancelled", reason
     _tell_members(session, exchange, "cancelled", but=by)
     matching.erase_addresses(session, exchange_id=exchange.id)
+    boxes.settle(session, exchange.id)
 
 
 def _find(session: Session, slug: str, user_id: UUID | None, invite: str | None = None) -> Exchange:
@@ -205,6 +210,8 @@ def _join_block(session: Session, exchange: Exchange, count: int, user: User | N
         return None
     if user.email_verified_at is None:
         return "email_not_verified"
+    if record.owes_a_box(session, user.id):
+        return "owes_a_box"
     if exchange.allowed_states is not None:
         profile = session.get(UserProfile, user.id)
         state = profile.state_code if profile else None
@@ -231,6 +238,7 @@ def _detail(session: Session, exchange: Exchange, user: User | None) -> Exchange
                 is_member=active is not None,
                 is_creator=is_creator,
                 max_total_paise=active.max_total_paise if active else None,
+                box=boxes.read(session, active.id) if active else None,
                 needs=needs,
                 destination=destination,
                 parcel=matching.parcel_state(session, active, "primary") if active else "none",
@@ -421,6 +429,11 @@ _REFUSALS: dict[JoinBlock, tuple[int, str, str]] = {
         "state_needed",
         "This is for certain states only. Add yours to your profile first.",
     ),
+    "owes_a_box": (
+        403,
+        "owes_a_box",
+        "You haven't sent a box you promised in an earlier exchange. Write to us to put it right.",
+    ),
     "outside_region": (422, "outside_region", "This exchange is only for people in certain states."),
 }
 
@@ -451,6 +464,7 @@ def _require_member(session: Session, exchange: Exchange, user_id: UUID) -> Memb
 
 def _end_membership(session: Session, exchange: Exchange, member: Member, now: datetime, reason: str) -> None:
     member.status, member.ended_at, member.max_total_paise = "left", now, None
+    boxes.unpack(session, member.id)
     if exchange.status == "matched":
         member.status, member.withdrawal_reason = "withdrawn", reason
         if matching.withdraw(session, exchange, member, now):
@@ -471,9 +485,7 @@ def leave(session: Session, slug: str, user: User, reason: str | None) -> None:
         message = "People have been matched, so choose a reason for withdrawing."
         raise AppError(422, "reason_needed", message, {"reason": message})
     if exchange.status == "matched" and matching.parcel_state(session, member, "primary") == "sent":
-        raise AppError(
-            409, "already_sent", "You've sent your gift, so there's nothing left to withdraw from."
-        )
+        raise AppError(409, "already_sent", "You've sent your box, so there's nothing left to withdraw from.")
     _end_membership(session, exchange, member, now, reason or "")
     session.commit()
 
@@ -525,6 +537,18 @@ def vote(session: Session, slug: str, user: User, option_id: UUID) -> Budgeting:
     )
     session.commit()
     return _budgeting(session, exchange, member)
+
+
+def pack(session: Session, slug: str, user: User, data: BoxIn) -> ExchangeDetail:
+    # Redrawing a photo takes a moment, so it happens before the exchange is locked for everyone else.
+    photo = photos.clean(data.photo) if data.photo else None
+    exchange, now = _locked(session, slug, user.id)
+    member = _require_member(session, exchange, user.id)
+    if exchange.status not in BEFORE_MATCHING:
+        raise AppError(409, "too_late", "People have been matched, so your box can't be changed.")
+    boxes.pack(session, member, data, photo, now)
+    session.commit()
+    return _detail(session, exchange, user)
 
 
 # ── After matching ──

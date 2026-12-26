@@ -1,5 +1,7 @@
 # 5. Architecture
 
+> **Changed on 26 December 2026.** The product is now City in a Box. Members pack and photograph a box before matching, wishlists are optional, and arrived boxes can be guessed at in public. Read "Santa" as sender and "gift" as box. [The status page](../DEVELOPMENT_STATUS.md) lists what changed.
+
 ```
 Browser ──► Vercel: Next.js ──/api/* proxied──► Render: FastAPI ──► Neon PostgreSQL
                                                    │  ▲

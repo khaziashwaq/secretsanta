@@ -53,9 +53,9 @@ describe("the form", () => {
   it("starts with a schedule that works", () => expect(problems({})).toEqual([]));
   it.each([
     [{ voting_deadline: "2027-01-06" }, "voting_deadline"],
-    [{ matching_at: "2027-01-09" }, "matching_at"],
-    [{ dispatch_deadline: "2027-01-13" }, "dispatch_deadline"],
-    [{ delivery_deadline: "2027-01-24" }, "delivery_deadline"],
+    [{ matching_at: "2027-01-11" }, "matching_at"],
+    [{ dispatch_deadline: "2027-01-17" }, "dispatch_deadline"],
+    [{ delivery_deadline: "2027-01-22" }, "delivery_deadline"],
     [{ region: "some" }, "allowed_states"],
     [{ max_participants: 4 }, "max_participants"],
     [{ min_participants: Number.NaN }, "min_participants"],

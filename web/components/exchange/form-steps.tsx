@@ -18,7 +18,7 @@ export function IdeaStep({ form }: StepProps) {
   const { errors } = form.formState;
   return (
     <>
-      <TextField label="Name" hint="For example, Book Lovers Secret Santa." maxLength={80} error={errors.name?.message} {...form.register("name")} />
+      <TextField label="Name" hint="For example, Smells Like Home." maxLength={80} error={errors.name?.message} {...form.register("name")} />
       <TextAreaField label="Description" optional hint="What makes this one fun? Leave out personal details." maxLength={600} rows={3} error={errors.description?.message} {...form.register("description")} />
       <SelectField label="Theme" error={errors.theme?.message} {...form.register("theme")}>
         {keysOf(themes).map((key) => <option key={key} value={key}>{themes[key]}</option>)}
@@ -76,10 +76,10 @@ export function PeopleStep({ form }: StepProps) {
         />
       )}
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField label="Fewest people" hint="Below this, it's cancelled and nobody buys anything." type="number" inputMode="numeric" min={3} max={500} error={errors.min_participants?.message} {...form.register("min_participants", { valueAsNumber: true })} />
+        <TextField label="Fewest people" hint="Below this, it's cancelled and nobody sends anything." type="number" inputMode="numeric" min={3} max={500} error={errors.min_participants?.message} {...form.register("min_participants", { valueAsNumber: true })} />
         <MostPeople form={form} />
       </div>
-      <p className="text-mute">In a group of three, everyone can work out who their Santa is. With more people it stays a surprise.</p>
+      <p className="text-mute">In a group of three, everyone can work out who sent their box. With more people it stays a surprise.</p>
     </>
   );
 }
@@ -110,7 +110,7 @@ export function BudgetStep({ form }: StepProps) {
     <>
       <div>
         <p className="font-semibold">People will vote on these</p>
-        <p className="text-base text-mute">Offer 2 to 5, for the gift alone. Include a low one so nobody is priced out.</p>
+        <p className="text-base text-mute">Offer 2 to 5, for the things in the box, without postage. Include a low one so nobody is priced out.</p>
         <ul className="mt-3 flex flex-wrap gap-3">
           {budgets.map((paise) => (
             <li key={paise} className="flex items-center rounded-full border-2 border-forest bg-paper pl-5 text-lg font-bold">
@@ -148,9 +148,9 @@ export function BudgetStep({ form }: StepProps) {
 const dateLabels: Record<(typeof DATE_FIELDS)[number], [string, string]> = {
   join_deadline: ["Joining closes", "People can also vote from the moment they join."],
   voting_deadline: ["Voting closes", "The winning budget is fixed here."],
-  matching_at: ["Everyone is matched", "At least a day later, so anyone can leave if the budget is too high."],
-  dispatch_deadline: ["Send gifts by", "At least 3 days after matching."],
-  delivery_deadline: ["Gifts should arrive by", "At least 4 days for the post."],
+  matching_at: ["Everyone is matched", "At least 3 days after voting, so people have time to pack."],
+  dispatch_deadline: ["Post boxes by", "At least 3 days after matching."],
+  delivery_deadline: ["Boxes should arrive by", "At least 4 days for the post."],
 };
 
 export function DatesStep({ form }: StepProps) {

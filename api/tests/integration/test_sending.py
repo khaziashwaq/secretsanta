@@ -97,7 +97,7 @@ class TestSending:
         for text in (page.text, by[recipient].get("notifications").text):
             assert "EK123456789IN" not in text
             assert "india_post" not in text
-        assert "A gift is on its way to you" in titles(by[recipient])
+        assert "A box is on its way to you" in titles(by[recipient])
 
     def test_sending_twice_corrects_the_number(self, trio):
         made, members, *_ = trio
@@ -177,8 +177,8 @@ class TestBackups:
         assert viewer(by[lazy], made)["parcel"] == "none"
         second = helper.get(f"exchanges/{made['slug']}/my-assignment?kind=backup").json()
         assert second["recipient"]["username"] == pairs[lazy]
-        assert "Could you be someone's backup Santa?" in titles(helper)
-        assert "Your gift will take a little longer" in titles(by[pairs[lazy]])
+        assert "Could you be someone's backup sender?" in titles(helper)
+        assert "Your box will take a little longer" in titles(by[pairs[lazy]])
         address = helper.post(f"exchanges/{made['slug']}/my-assignment/address?kind=backup")
         assert address.json()["line1"] == "221 Hidden Lane"
         tick(client)
@@ -200,7 +200,7 @@ class TestBackups:
         assert rows("SELECT kind FROM problems") == [("no_santa",)]
         # Volunteering later settles it.
         volunteer(next(p for n, p in by.items() if n not in (lazy, pairs[lazy])), made)
-        assert rows("SELECT resolution FROM problems") == [("A backup Santa took over.",)]
+        assert rows("SELECT resolution FROM problems") == [("A backup sender took over.",)]
 
     def test_no_gift_for_someone_who_sent_none(self, client, trio):
         made, members, _pairs, _by = trio

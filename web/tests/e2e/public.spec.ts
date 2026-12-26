@@ -1,6 +1,6 @@
 import { expect, expectSoundPage, test } from "./helpers";
 
-for (const path of ["/", "/explore", "/privacy", "/terms", "/login", "/register", "/forgot-password", "/verify-email", "/reset-password", "/nowhere"])
+for (const path of ["/", "/explore", "/boxes", "/boxes/00000000-0000-0000-0000-000000000000", "/privacy", "/terms", "/login", "/register", "/forgot-password", "/verify-email", "/reset-password", "/nowhere"])
   test(`${path} is accessible, fits a 360 px screen, and logs no errors`, async ({ page, isMobile }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && !m.text().includes("404") && errors.push(m.text()));

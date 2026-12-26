@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.crypto import Sealed, get_address_cipher
 from app.core.errors import AppError
 from app.modules.admin.models import AuditLog
+from app.modules.boxes import service as boxes
 from app.modules.exchanges.models import Exchange, Member
 from app.modules.matching import service as matching
 from app.modules.matching.models import Assignment, DeliveryAddress
@@ -110,14 +111,14 @@ def mark_received(
 ) -> None:
     found = _coming(session, member)
     if found is None or found[1] is None:
-        raise AppError(409, "not_sent", "Your Santa hasn't told us they've sent your gift yet.")
+        raise AppError(409, "not_sent", "Your sender hasn't told us they've posted your box yet.")
     assignment, shipment = found[0], found[1]
     if shipment.received_at:
         return
     shipment.received_at, shipment.thank_you = now, thank_you
     problem = _open_problem(session, member.id)
     if problem and problem.kind in ("missing", "no_santa"):
-        problem.resolved_at, problem.resolution = now, "The gift arrived."
+        problem.resolved_at, problem.resolution = now, "The box arrived."
     santa = session.get_one(Member, assignment.santa_id)
     notifications.notify(session, [santa.user_id], "gift_received", exchange.id, str(assignment.id))
     session.flush()
@@ -130,11 +131,11 @@ def report_problem(
 ) -> None:
     status = incoming(session, exchange, member, now)
     if status is None or status.state == "waiting":
-        raise AppError(409, "not_sent", "Your Santa hasn't told us they've sent your gift yet.")
+        raise AppError(409, "not_sent", "Your sender hasn't told us they've posted your box yet.")
     if data.kind == "missing" and not status.may_report_missing:
-        raise AppError(409, "too_early", "Please wait until the date gifts should arrive by.")
+        raise AppError(409, "too_early", "Please wait until the date boxes should arrive by.")
     if status.problem_open:
-        raise AppError(409, "already_reported", "We're already looking into a problem with your gift.")
+        raise AppError(409, "already_reported", "We're already looking into a problem with your box.")
     session.add(Problem(member_id=member.id, kind=data.kind, details=data.details, created_at=now))
 
 
@@ -177,7 +178,7 @@ def find_backups(session: Session, exchange: Exchange, now: datetime) -> None:
         assignment = matching.assign_backup(session, exchange, helper.id, member.id, now)
         problem = _open_problem(session, member.id)
         if problem and problem.kind == "no_santa":
-            problem.resolved_at, problem.resolution = now, "A backup Santa took over."
+            problem.resolved_at, problem.resolution = now, "A backup sender took over."
         notifications.notify(session, [helper.user_id], "backup", exchange.id, str(assignment.id))
         notifications.notify(session, [member.user_id], "gift_delayed", exchange.id)
     session.flush()
@@ -245,6 +246,7 @@ def _finish_if_done(session: Session, exchange: Exchange, now: datetime) -> None
 
 def _finish(session: Session, exchange: Exchange) -> None:
     exchange.status = "completed"
+    boxes.settle(session, exchange.id)
     matching.erase_addresses(session, exchange_id=exchange.id)
 
 

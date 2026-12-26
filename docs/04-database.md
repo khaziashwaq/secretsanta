@@ -1,5 +1,7 @@
 # 4. Database schema
 
+> **Changed on 26 December 2026.** The product is now City in a Box. Members pack and photograph a box before matching, wishlists are optional, and arrived boxes can be guessed at in public. Read "Santa" as sender and "gift" as box. [The status page](../DEVELOPMENT_STATUS.md) lists what changed.
+
 The full design is in [schema.sql](schema.sql). It loads cleanly on PostgreSQL 16. Alembic migrations will be authoritative once they exist, added milestone by milestone, not all at once.
 
 ```mermaid

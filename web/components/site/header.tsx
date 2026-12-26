@@ -11,13 +11,13 @@ import { useSession } from "@/lib/use-session";
 
 const publicLinks = [
   ["/explore", "Explore exchanges"],
+  ["/boxes", "Guess the city"],
   ["/#how-it-works", "How it works"],
-  ["/#postage", "Postage costs"],
 ] as const;
 const memberLinks = [
   ["/home", "Home"],
   ["/explore", "Explore exchanges"],
-  ["/wishlist", "Wishlist"],
+  ["/boxes", "Guess the city"],
   ["/profile", "Profile"],
   ["/addresses", "Addresses"],
   ["/account", "Account"],

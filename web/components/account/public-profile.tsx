@@ -39,6 +39,13 @@ export function PublicProfileView({ username }: { username: string }) {
           <p className="mt-2 text-lg">{person.interests.map((key) => interests[key]).join(", ")}</p>
         </section>
       )}
+      <section className="mt-8">
+        <h2>Boxes</h2>
+        <p className="mt-2 text-lg">
+          {person.boxes_sent === 0 ? "None sent yet." : `${person.boxes_sent} sent and received.`}
+          {person.boxes_missed > 0 && ` ${person.boxes_missed} never sent.`}
+        </p>
+      </section>
       <BlockPerson person={person} />
     </>
   );

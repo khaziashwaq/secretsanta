@@ -1,5 +1,7 @@
 # 1. Product requirements
 
+> **Changed on 26 December 2026.** The product is now City in a Box. Members pack and photograph a box before matching, wishlists are optional, and arrived boxes can be guessed at in public. Read "Santa" as sender and "gift" as box. [The status page](../DEVELOPMENT_STATUS.md) lists what changed.
+
 ## What we are building and why
 
 Secretly lets strangers across India join a public gift exchange, agree a budget by vote, and each send one gift to a randomly assigned person. The platform exists to remove the two things that stop strangers doing this today: **nobody trusts the other person to send something**, and **nobody knows what postage will cost until it is too late**.

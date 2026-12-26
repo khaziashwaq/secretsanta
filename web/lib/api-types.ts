@@ -166,7 +166,7 @@ export interface paths {
         };
         /**
          * Read
-         * @description Only the owner sees this here. Their Santa sees it as part of an assignment.
+         * @description Only the owner sees this here. Their sender sees it as part of an assignment.
          */
         get: operations["read_api_v1_users_me_wishlist_get"];
         /** Save */
@@ -406,6 +406,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/boxes/{box_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Box */
+        post: operations["review_box_api_v1_admin_boxes__box_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/exchanges": {
         parameters: {
             query?: never;
@@ -561,7 +578,7 @@ export interface paths {
         put?: never;
         /**
          * Leave
-         * @description Free before matching. Afterwards it needs a reason, and someone else takes over the gift.
+         * @description Free before matching. Afterwards it needs a reason, and someone else takes over the box.
          */
         post: operations["leave_api_v1_exchanges__slug__leave_post"];
         delete?: never;
@@ -580,6 +597,26 @@ export interface paths {
         /** Budgets */
         get: operations["budgets_api_v1_exchanges__slug__budgets_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exchanges/{slug}/box": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pack
+         * @description Show the box you've packed. Only people who have done this are matched.
+         */
+        put: operations["pack_api_v1_exchanges__slug__box_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -739,7 +776,7 @@ export interface paths {
         get?: never;
         /**
          * Volunteer
-         * @description Offer to send a second gift if someone else's Santa lets them down.
+         * @description Offer to send a second box if someone else's sender lets them down.
          */
         put: operations["volunteer_api_v1_exchanges__slug__volunteer_put"];
         post?: never;
@@ -777,6 +814,91 @@ export interface paths {
         put?: never;
         /** Rematch */
         post: operations["rematch_api_v1_exchanges__slug__rematch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/boxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wall */
+        get: operations["wall_api_v1_boxes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/boxes/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Box Map */
+        get: operations["box_map_api_v1_boxes_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/boxes/{box_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One */
+        get: operations["one_api_v1_boxes__box_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/boxes/{box_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Photo */
+        get: operations["photo_api_v1_boxes__box_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/boxes/{box_id}/guess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Guess */
+        post: operations["guess_api_v1_boxes__box_id__guess_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -875,6 +997,22 @@ export interface components {
              */
             id: string;
         };
+        /** Answer */
+        Answer: {
+            /** Correct */
+            correct: boolean;
+            /** City */
+            city: string;
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+            /** Guesses */
+            guesses: number;
+            /** Right Guesses */
+            right_guesses: number;
+        };
         /**
          * AssignmentOut
          * @description Only ever returned to the Santa. Nothing here or anywhere else tells a recipient who that is.
@@ -908,6 +1046,95 @@ export interface components {
              */
             created_at: string;
         };
+        /** BoxIn */
+        BoxIn: {
+            /** Photo */
+            photo?: string | null;
+            /** City */
+            city: string;
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+            /**
+             * Clue
+             * @default
+             */
+            clue: string;
+            /** Is Public */
+            is_public: boolean;
+        };
+        /**
+         * BoxMap
+         * @description How many boxes from each state have reached someone.
+         */
+        BoxMap: {
+            /** Total */
+            total: number;
+            /** States */
+            states: components["schemas"]["StateCount"][];
+        };
+        /**
+         * BoxOut
+         * @description For the person who packed it.
+         */
+        BoxOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** City */
+            city: string;
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+            /** Clue */
+            clue: string;
+            /** Is Public */
+            is_public: boolean;
+            /**
+             * Packed At
+             * Format: date-time
+             */
+            packed_at: string;
+            /** Has Photo */
+            has_photo: boolean;
+        };
+        /** BoxToCheck */
+        BoxToCheck: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            person: components["schemas"]["Person"] | null;
+            /** Exchange Name */
+            exchange_name: string;
+            /** Exchange Slug */
+            exchange_slug: string;
+            /** City */
+            city: string;
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+            /** Clue */
+            clue: string;
+            /** Is Public */
+            is_public: boolean;
+            /** Can Send Back */
+            can_send_back: boolean;
+            /**
+             * Packed At
+             * Format: date-time
+             */
+            packed_at: string;
+        };
         /** BudgetOut */
         BudgetOut: {
             /**
@@ -930,7 +1157,7 @@ export interface components {
         };
         /**
          * Dates
-         * @description Matching waits a day after voting so people can leave. Later gaps allow for shopping and the post.
+         * @description The budget is settled first, then people pack, then they are matched. Later gaps are for the post.
          */
         Dates: {
             /**
@@ -994,7 +1221,7 @@ export interface components {
              * Theme
              * @enum {string}
              */
-            theme: "anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive";
+            theme: "anything" | "under_50" | "childhood" | "smells_good" | "one_street" | "snacks" | "handmade" | "festive";
             /**
              * Cover Key
              * @enum {string}
@@ -1040,7 +1267,7 @@ export interface components {
              * Theme
              * @enum {string}
              */
-            theme: "anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive";
+            theme: "anything" | "under_50" | "childhood" | "smells_good" | "one_street" | "snacks" | "handmade" | "festive";
             /**
              * Cover Key
              * @enum {string}
@@ -1073,7 +1300,7 @@ export interface components {
              * Theme
              * @enum {string}
              */
-            theme: "anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive";
+            theme: "anything" | "under_50" | "childhood" | "smells_good" | "one_street" | "snacks" | "handmade" | "festive";
             /**
              * Cover Key
              * @enum {string}
@@ -1150,7 +1377,7 @@ export interface components {
             /** Description */
             description?: string | null;
             /** Theme */
-            theme?: ("anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive") | null;
+            theme?: ("anything" | "under_50" | "childhood" | "smells_good" | "one_street" | "snacks" | "handmade" | "festive") | null;
             /** Cover Key */
             cover_key?: ("parcels" | "books" | "coffee" | "stationery" | "strangers" | "sweets" | "plants" | "handmade") | null;
             /** Max Participants */
@@ -1201,6 +1428,14 @@ export interface components {
             url: string | null;
             /** Note */
             note: string;
+        };
+        /** GuessIn */
+        GuessIn: {
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1357,6 +1592,8 @@ export interface components {
             reports: components["schemas"]["ReportOut"][];
             /** Problems */
             problems: components["schemas"]["ProblemOut"][];
+            /** Boxes */
+            boxes: components["schemas"]["BoxToCheck"][];
             /** Exchanges */
             exchanges: components["schemas"]["ExchangeRow"][];
             /** Audit */
@@ -1474,6 +1711,31 @@ export interface components {
             created_at: string;
         };
         /**
+         * Profile
+         * @description A public profile with its record. Counts wait until an exchange is over, or they could name a sender.
+         */
+        Profile: {
+            /** Username */
+            username: string;
+            /** Display Name */
+            display_name: string;
+            /**
+             * Avatar Key
+             * @enum {string}
+             */
+            avatar_key: "parcel" | "kite" | "chai" | "marigold" | "book" | "lamp" | "mango" | "peacock";
+            /** City */
+            city: string | null;
+            /** State Code */
+            state_code: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB") | null;
+            /** Interests */
+            interests: ("reading" | "cooking" | "travel" | "cricket" | "football" | "fitness" | "music" | "films" | "gaming" | "gardening" | "photography" | "art" | "writing" | "history" | "science" | "pets" | "yoga" | "dance" | "craft" | "board_games")[];
+            /** Boxes Sent */
+            boxes_sent: number;
+            /** Boxes Missed */
+            boxes_missed: number;
+        };
+        /**
          * ProfileUpdate
          * @description Only the fields that are sent are changed.
          */
@@ -1496,27 +1758,6 @@ export interface components {
             liked_categories?: ("books" | "stationery" | "coffee_tea" | "snacks" | "plants" | "handmade" | "home_decor" | "games_puzzles" | "art_craft" | "accessories" | "self_care" | "music" | "kitchen" | "tech_accessories")[] | null;
             /** Disliked Categories */
             disliked_categories?: ("books" | "stationery" | "coffee_tea" | "snacks" | "plants" | "handmade" | "home_decor" | "games_puzzles" | "art_craft" | "accessories" | "self_care" | "music" | "kitchen" | "tech_accessories")[] | null;
-        };
-        /**
-         * PublicProfile
-         * @description What anyone may see. Adding a field here publishes it.
-         */
-        PublicProfile: {
-            /** Username */
-            username: string;
-            /** Display Name */
-            display_name: string;
-            /**
-             * Avatar Key
-             * @enum {string}
-             */
-            avatar_key: "parcel" | "kite" | "chai" | "marigold" | "book" | "lamp" | "mango" | "peacock";
-            /** City */
-            city: string | null;
-            /** State Code */
-            state_code: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB") | null;
-            /** Interests */
-            interests: ("reading" | "cooking" | "travel" | "cricket" | "football" | "fitness" | "music" | "films" | "gaming" | "gardening" | "photography" | "art" | "writing" | "history" | "science" | "pets" | "yoga" | "dance" | "craft" | "board_games")[];
         };
         /** ReceivedIn */
         ReceivedIn: {
@@ -1644,6 +1885,14 @@ export interface components {
             /** Options */
             options: components["schemas"]["BudgetOut"][];
         };
+        /** ReviewBox */
+        ReviewBox: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "approve" | "send_back" | "keep_private";
+        };
         /** SeenIn */
         SeenIn: {
             /**
@@ -1660,7 +1909,7 @@ export interface components {
              */
             carrier: "india_post" | "dtdc" | "delhivery" | "blue_dart" | "other";
             /** Tracking Number */
-            tracking_number?: string | null;
+            tracking_number: string;
         };
         /** SessionOut */
         SessionOut: {
@@ -1671,7 +1920,7 @@ export interface components {
         };
         /**
          * ShipmentOut
-         * @description For the Santa only.
+         * @description For the sender only.
          */
         ShipmentOut: {
             /**
@@ -1690,6 +1939,16 @@ export interface components {
             received_at: string | null;
             /** Thank You */
             thank_you: string;
+        };
+        /** StateCount */
+        StateCount: {
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+            /** Boxes */
+            boxes: number;
         };
         /** TokenIn */
         TokenIn: {
@@ -1726,8 +1985,9 @@ export interface components {
             is_creator: boolean;
             /** Max Total Paise */
             max_total_paise: number | null;
+            box: components["schemas"]["BoxOut"] | null;
             /** Needs */
-            needs: ("wishlist" | "address")[];
+            needs: ("box" | "address")[];
             destination: components["schemas"]["OwnDestination"] | null;
             /**
              * Parcel
@@ -1743,7 +2003,7 @@ export interface components {
             backup_volunteer: boolean;
             incoming: components["schemas"]["Incoming"] | null;
             /** Join Block */
-            join_block: ("closed" | "full" | "outside_region" | "state_needed" | "email_not_verified") | null;
+            join_block: ("closed" | "full" | "outside_region" | "state_needed" | "email_not_verified" | "owes_a_box") | null;
         };
         /** VolunteerIn */
         VolunteerIn: {
@@ -1757,6 +2017,35 @@ export interface components {
              * Format: uuid
              */
             option_id: string;
+        };
+        /**
+         * WallBox
+         * @description What anyone may see. It names neither the packer nor the exchange, and not where it came from.
+         */
+        WallBox: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Clue */
+            clue: string;
+            /**
+             * Arrived At
+             * Format: date-time
+             */
+            arrived_at: string;
+            /** Choices */
+            choices: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB")[];
+            /** Guesses */
+            guesses: number;
+        };
+        /** WallPage */
+        WallPage: {
+            /** Items */
+            items: components["schemas"]["WallBox"][];
+            /** Next Cursor */
+            next_cursor: string | null;
         };
         /** WishlistIn */
         WishlistIn: {
@@ -2414,7 +2703,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PublicProfile"];
+                    "application/json": components["schemas"]["Profile"];
                 };
             };
             /** @description Validation Error */
@@ -2596,11 +2885,44 @@ export interface operations {
             };
         };
     };
+    review_box_api_v1_admin_boxes__box_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewBox"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     discover_api_v1_exchanges_get: {
         parameters: {
             query?: {
                 q?: string;
-                theme?: ("anything" | "books" | "coffee_tea" | "stationery" | "snacks" | "plants" | "handmade" | "festive") | null;
+                theme?: ("anything" | "under_50" | "childhood" | "smells_good" | "one_street" | "snacks" | "handmade" | "festive") | null;
                 state?: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB") | null;
                 budget_max_paise?: number | null;
                 sort?: "closing" | "newest";
@@ -2987,6 +3309,41 @@ export interface operations {
             };
         };
     };
+    pack_api_v1_exchanges__slug__box_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BoxIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     vote_api_v1_exchanges__slug__votes_post: {
         parameters: {
             query?: never;
@@ -3349,6 +3706,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MatchStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    wall_api_v1_boxes_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    box_map_api_v1_boxes_map_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoxMap"];
+                };
+            };
+        };
+    };
+    one_api_v1_boxes__box_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WallBox"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    photo_api_v1_boxes__box_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    guess_api_v1_boxes__box_id__guess_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuessIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
                 };
             };
             /** @description Validation Error */

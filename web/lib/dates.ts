@@ -1,4 +1,4 @@
-/** Every date in Secretly is India time, wherever the browser is. */
+/** Every date on this site is India time, wherever the browser is. */
 const ZONE = "Asia/Kolkata";
 const DAY_MS = 86_400_000;
 

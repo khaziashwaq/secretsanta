@@ -28,6 +28,7 @@ class TestProfile:
         response = client.get(f"users/{username(person)}")
         assert set(response.json()) == {
             "username", "display_name", "avatar_key", "city", "state_code", "interests",
+            "boxes_sent", "boxes_missed",
         }  # fmt: skip
         for private in ("560001", "asha@example.com", "9876543210", "MG Road"):
             assert private not in response.text

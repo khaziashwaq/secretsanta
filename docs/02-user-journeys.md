@@ -1,5 +1,7 @@
 # 2. User journeys
 
+> **Changed on 26 December 2026.** The product is now City in a Box. Members pack and photograph a box before matching, wishlists are optional, and arrived boxes can be guessed at in public. Read "Santa" as sender and "gift" as box. [The status page](../DEVELOPMENT_STATUS.md) lists what changed.
+
 **A. Discover and join.** Landing page → explore → exchange page showing theme, dates, budget options and likely total → *Join* → sign up or log in, returning to the same exchange → confirm email → set an optional spending ceiling → joined.
 *If it goes wrong:* full or closed exchange suggests similar ones; a private exchange without a valid invite looks the same as one that does not exist; outside the allowed states, the reason is shown before sign-up.
 

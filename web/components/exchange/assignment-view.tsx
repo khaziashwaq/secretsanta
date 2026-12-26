@@ -36,12 +36,12 @@ export function AssignmentView({ slug, kind }: { slug: string; kind: AssignmentK
     if (open.isSuccess && !unwrapping) heading.current?.focus({ preventScroll: true });
   }, [open.isSuccess, unwrapping]);
 
-  if (exchange.isPending || assignment.isPending) return <Loading what="your parcel" />;
+  if (exchange.isPending || assignment.isPending) return <Loading what="your label" />;
   if (assignment.error instanceof ApiError && [403, 404].includes(assignment.error.status))
     return (
       <>
-        <h1>There&apos;s no parcel here</h1>
-        <p className="mt-4 text-lg">You&apos;ll have one once you&apos;ve joined an exchange and everyone in it has been matched.</p>
+        <h1>There&apos;s nobody to send to yet</h1>
+        <p className="mt-4 text-lg">You&apos;ll find out who your box is for once everyone in the exchange has packed and been matched.</p>
         <p className="mt-4"><Link href={`/exchanges/${slug}`} className="underline underline-offset-4">Go to the exchange</Link></p>
       </>
     );
@@ -54,7 +54,7 @@ export function AssignmentView({ slug, kind }: { slug: string; kind: AssignmentK
     <>
       <p><Link href={`/exchanges/${slug}`} className="break-words underline underline-offset-4">{exchange.data.name}</Link></p>
       <h1 ref={heading} tabIndex={-1} className="mt-2 break-words outline-none">
-        {shown ? `You're ${recipient.display_name}'s Santa` : kind === "backup" ? "Someone needs a backup Santa" : "Your parcel is ready"}
+        {shown ? `Your box is for ${recipient.display_name}` : kind === "backup" ? "Someone needs a backup sender" : "Your box has somewhere to go"}
       </h1>
       <div className="relative mt-8 max-w-xl overflow-hidden pb-6 [perspective:1100px]">
         <Parcel>
@@ -82,9 +82,9 @@ export function AssignmentView({ slug, kind }: { slug: string; kind: AssignmentK
         />
       ) : (
         <div className="mt-4 grid max-w-xl justify-items-start gap-4">
-          <p className="text-lg">{kind === "backup" && "Their first Santa didn't come through. "}Inside is the name of the person you&apos;re choosing a gift for, and their wishlist. They won&apos;t know it&apos;s you.</p>
+          <p className="text-lg">{kind === "backup" && "Their first sender didn't come through. "}Under the paper is the name of the person who gets your city. They won&apos;t know it&apos;s from you.</p>
           {open.isError && <Notice tone="problem" live>{messageOf(open.error)}</Notice>}
-          <Button busy={open.isPending || unwrapping} onClick={() => open.mutate()}>{open.isPending || unwrapping ? "Opening" : "Open the parcel"}</Button>
+          <Button busy={open.isPending || unwrapping} onClick={() => open.mutate()}>{open.isPending || unwrapping ? "Opening" : "Open the label"}</Button>
         </div>
       )}
     </>
@@ -112,11 +112,12 @@ type DetailsProps = { exchange: ExchangeDetail; assignment: Assignment; kind: As
 
 function Details({ exchange, assignment, kind, onSent }: DetailsProps) {
   const { recipient, wishlist } = assignment;
+  const told = [wishlist.items, wishlist.avoid, wishlist.note, recipient.liked_categories, recipient.disliked_categories, recipient.interests].some((x) => x.length);
   return (
     <div className="mt-6 grid gap-12">
-      {assignment.shipment && <SendGift exchange={exchange} assignment={assignment} kind={kind} onSent={onSent} />}
-      <section>
-        <h2>What {recipient.display_name} would love</h2>
+      <SendGift exchange={exchange} assignment={assignment} kind={kind} onSent={onSent} />
+      {told && <section>
+        <h2>A little about {recipient.display_name}</h2>
         <ul className="mt-4 grid gap-3">
           {wishlist.items.map((idea, i) => (
             <li key={i} className="rounded-sm border-l-4 border-kraft bg-paper px-5 py-4 break-words">
@@ -141,8 +142,7 @@ function Details({ exchange, assignment, kind, onSent }: DetailsProps) {
           <Fact name="Would rather not get" values={recipient.disliked_categories.map((c) => giftCategories[c])} />
           <Fact name="Interests" values={recipient.interests.map((c) => interests[c])} />
         </dl>
-      </section>
-      {!assignment.shipment && <SendGift exchange={exchange} assignment={assignment} kind={kind} onSent={onSent} />}
+      </section>}
     </div>
   );
 }

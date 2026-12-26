@@ -15,7 +15,9 @@ Interest = Literal[
     "reading", "cooking", "travel", "cricket", "football", "fitness", "music", "films", "gaming", "gardening",
     "photography", "art", "writing", "history", "science", "pets", "yoga", "dance", "craft", "board_games",
 ]  # fmt: skip
-Theme = Literal["anything", "books", "coffee_tea", "stationery", "snacks", "plants", "handmade", "festive"]
+Theme = Literal[
+    "anything", "under_50", "childhood", "smells_good", "one_street", "snacks", "handmade", "festive"
+]
 CoverKey = Literal["parcels", "books", "coffee", "stationery", "strangers", "sweets", "plants", "handmade"]
 # ISO 3166-2:IN
 StateCode = Literal[

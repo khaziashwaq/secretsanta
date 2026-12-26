@@ -5,13 +5,13 @@ import { cn } from "@/lib/utils";
 type Sample = { name: string; cover: CoverKey; description: string; size: string; budgets: string };
 
 const openSamples: Sample[] = [
-  { name: "New Year, New Stranger", cover: "parcels", description: "A small surprise to start the year. Anyone in India can join.", size: "Up to 50 people", budgets: "₹300, ₹500 or ₹750" },
-  { name: "Book Lovers Secret Santa", cover: "books", description: "One book you'd press into anyone's hands.", size: "Up to 30 people", budgets: "₹300 or ₹500" },
-  { name: "Coffee Lovers Exchange", cover: "coffee", description: "Beans, brews and small-batch finds.", size: "Up to 24 people", budgets: "₹500 or ₹750" },
+  { name: "India, Sent by Strangers", cover: "parcels", description: "A box from anywhere, for Republic Day. What would you want someone to know about your city?", size: "Up to 100 people", budgets: "₹200, ₹300 or ₹500" },
+  { name: "Nothing Over ₹50", cover: "stationery", description: "Bus tickets, matchboxes, that one biscuit. Small things only.", size: "Up to 30 people", budgets: "₹200 or ₹300" },
+  { name: "Smells Like Home", cover: "coffee", description: "Soap, spices, incense, coffee. Someone should know it with their eyes shut.", size: "Up to 24 people", budgets: "₹300 or ₹500" },
 ];
 const laterSamples: Sample[] = [
-  { name: "Stationery Exchange", cover: "stationery", description: "Good paper, better pens, and a handwritten note.", size: "Up to 40 people", budgets: "₹300 or ₹500" },
-  { name: "Random Strangers Gift Exchange", cover: "strangers", description: "No theme and no hints. Just their wishlist and your imagination.", size: "Up to 100 people", budgets: "₹300 to ₹1,000" },
+  { name: "All From One Street", cover: "handmade", description: "Pick a street you love and buy everything there.", size: "Up to 40 people", budgets: "₹300 or ₹500" },
+  { name: "My Childhood in a Box", cover: "sweets", description: "The sweets, toys and comics you grew up with, for someone who grew up elsewhere.", size: "Up to 50 people", budgets: "₹200 to ₹500" },
 ];
 
 function Card({ sample, className }: { sample: Sample; className?: string }) {

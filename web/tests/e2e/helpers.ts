@@ -102,8 +102,13 @@ export async function apiMember(playwright: PlaywrightWorkerArgs["playwright"], 
 }
 export type ApiMember = Awaited<ReturnType<typeof apiMember>>;
 
-/** Give an API member everything they need to be matched. */
-export async function prepare(member: ApiMember, name: string) {
+/** A picture of a box: a brown square that any browser can read. */
+export const PHOTO = path.join(__dirname, "box.jpg");
+
+/** Give an API member, who has joined, everything they need to be matched. */
+export async function prepare(member: ApiMember, name: string, slug: string, { isPublic = true } = {}) {
+  const photo = (await readFile(PHOTO)).toString("base64");
+  await member(`/exchanges/${slug}/box`, { photo, city: "Shillong", state_code: "ML", clue: `${name} hears rain most days.`, is_public: isPublic }, {}, "PUT");
   const items = ["paperback", "tea sampler", "brass bookmark"].map((thing) => ({ title: `${name}'s ${thing}`, url: "https://www.example.com/x" }));
   await member("/users/me/wishlist", { items, avoid: "Scented candles.", note: "Surprise me!" }, {}, "PUT");
   await member("/users/me/addresses", {
@@ -116,6 +121,19 @@ export async function tick(playwright: PlaywrightWorkerArgs["playwright"]) {
   const request = await playwright.request.newContext();
   const response = await request.post("http://localhost:8100/api/v1/internal/tick", { headers: { "X-Tick-Secret": "development-tick-secret" } });
   expect(response.ok()).toBe(true);
+}
+
+/** Pack a box through the page, as a member would. */
+export async function packBox(page: Page, { city = "Bengaluru", state = "Karnataka" } = {}) {
+  await page.getByRole("button", { name: "Add a photo of your box" }).click();
+  await page.getByLabel("Photo of the open box").setInputFiles(PHOTO);
+  await expect(page.getByAltText("The photo you chose")).toBeVisible();
+  await page.getByLabel("City or town").fill(city);
+  await page.getByLabel("State").selectOption(state);
+  await page.getByLabel("A clue").fill("The traffic has its own weather.");
+  await page.getByText("Yes, once it has arrived").click();
+  await page.getByRole("button", { name: "It's packed" }).click();
+  await expect(page.getByAltText("The box you packed")).toBeVisible();
 }
 
 const slugOf = (page: Page) => new URL(page.url()).pathname.split("/").pop()!;

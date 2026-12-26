@@ -1,5 +1,9 @@
 """Things members do, shared by the tests that need an exchange to be further along."""
 
+import base64
+import io
+
+from PIL import Image
 from sqlalchemy import text
 
 from app.core.db import get_engine
@@ -20,7 +24,27 @@ def me(person):
     return person.get("users/me").json()
 
 
-def prepare(person, **address):
+def picture(size=(900, 600), kind="JPEG", **options):
+    out = io.BytesIO()
+    Image.new("RGB", size, "#ddbf92").save(out, kind, **options)
+    return base64.b64encode(out.getvalue()).decode()
+
+
+BOX = {
+    "photo": picture(),
+    "city": "Shillong",
+    "state_code": "ML",
+    "clue": "It rains here.",
+    "is_public": True,
+}
+
+
+def pack(person, made, **changes):
+    return person.put(f"exchanges/{made['slug']}/box", json={**BOX, **changes})
+
+
+def prepare(person, made, **address):
+    assert pack(person, made).status_code == 200
     assert person.put("users/me/wishlist", json={"items": IDEAS}).status_code == 200
     assert person.post("users/me/addresses", json={**ADDRESS, **address}).status_code == 201
 
@@ -37,7 +61,7 @@ def gathered(members, *, ready=True, **changes):
     for person in members[1:]:
         assert join(person, made).status_code in (200, 201)
     for person in members if ready else []:
-        prepare(person)
+        prepare(person, made)
     return made
 
 

@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session, aliased
 
 from app.core.crypto import Sealed, get_address_cipher
 from app.core.errors import AppError
+from app.modules.boxes.models import Box
 from app.modules.exchanges.models import Exchange, Member
 from app.modules.matching.models import Assignment, DeliveryAddress, MatchRun
 from app.modules.matching.rules import make_ring, mend
@@ -34,7 +35,6 @@ from app.modules.shipping.tariff import postage_between
 from app.modules.trust.models import UserBlock
 from app.modules.users.models import Address, UserProfile
 from app.modules.wishlists import service as wishlists
-from app.modules.wishlists.models import Wishlist, WishlistItem
 
 log = logging.getLogger("app.matching")
 
@@ -65,13 +65,7 @@ def participants(session: Session, exchange: Exchange, user_id: UUID | None = No
         query = query.where(Member.user_id == user_id)
     members = list(session.scalars(query.order_by(Member.id).execution_options(populate_existing=True)))
     users = [m.user_id for m in members]
-    ideas: dict[UUID, int] = dict(
-        session.execute(
-            select(WishlistItem.user_id, func.count())
-            .where(WishlistItem.user_id.in_(users))
-            .group_by(WishlistItem.user_id)
-        ).all()
-    )
+    packed = set(session.scalars(select(Box.member_id).where(Box.member_id.in_([m.id for m in members]))))
     chosen: dict[UUID, Address] = {}
     for address in session.scalars(
         select(Address)
@@ -84,8 +78,8 @@ def participants(session: Session, exchange: Exchange, user_id: UUID | None = No
     result = []
     for member in members:
         needs: list[Need] = []
-        if ideas.get(member.user_id, 0) < wishlists.IDEAS_NEEDED:
-            needs.append("wishlist")
+        if member.id not in packed:
+            needs.append("box")
         if member.user_id not in chosen:
             needs.append("address")
         result.append(Participant(member, chosen.get(member.user_id), needs))
@@ -159,14 +153,6 @@ def _assign(session: Session, run: MatchRun, pairs: dict[UUID, UUID]) -> None:
 
 def match(session: Session, exchange: Exchange, now: datetime) -> Outcome:
     """Match everyone who is ready. Anything but "matched" leaves every membership as it was."""
-    # Nobody can shorten their wishlist between being counted as ready and being matched.
-    taking_part = select(Member.user_id).where(Member.exchange_id == exchange.id, Member.status == "active")
-    session.execute(
-        select(Wishlist.user_id)
-        .where(Wishlist.user_id.in_(taking_part))
-        .order_by(Wishlist.user_id)
-        .with_for_update(read=True)
-    )
     everyone = participants(session, exchange)
     ready = [p for p in everyone if not p.needs]
     if len(ready) < exchange.min_participants:
@@ -182,6 +168,7 @@ def match(session: Session, exchange: Exchange, now: datetime) -> Outcome:
     for person in unready:
         person.member.status, person.member.ended_at = "removed", now
         person.member.max_total_paise = None
+        session.execute(delete(Box).where(Box.member_id == person.member.id))
     for person in ready:
         if person.address:
             session.add(_seal_copy(person.member, person.address, now))
@@ -417,20 +404,6 @@ def rematch(session: Session, exchange: Exchange, admin: UUID, reason: str, now:
 
 
 # ── What a member sees ──
-
-
-def has_santa(session: Session, user_id: UUID) -> bool:
-    return bool(
-        session.scalar(
-            select(
-                exists().where(
-                    Assignment.status == "active",
-                    Assignment.recipient_id == Member.id,
-                    Member.user_id == user_id,
-                )
-            )
-        )
-    )
 
 
 def parcel_state(

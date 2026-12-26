@@ -42,24 +42,24 @@ export const exchangeSchema = z
     if (form.region === "some" && !form.allowed_states.length) wrong("allowed_states", "Choose at least one state.");
     if (form.max_participants < form.min_participants) wrong("max_participants", "This can't be lower than the fewest.");
     if (daysApart(form.join_deadline, form.voting_deadline) < 0) wrong("voting_deadline", "Voting can't close before joining does.");
-    if (daysApart(form.voting_deadline, form.matching_at) < 1) wrong("matching_at", "Leave at least a day after voting closes, so people can leave.");
-    if (daysApart(form.matching_at, form.dispatch_deadline) < 3) wrong("dispatch_deadline", "Give people at least 3 days after matching to buy and send.");
+    if (daysApart(form.voting_deadline, form.matching_at) < 3) wrong("matching_at", "Leave at least 3 days after voting closes, so people can pack.");
+    if (daysApart(form.matching_at, form.dispatch_deadline) < 3) wrong("dispatch_deadline", "Give people at least 3 days after matching to post their box.");
     if (daysApart(form.dispatch_deadline, form.delivery_deadline) < 4) wrong("delivery_deadline", "Allow at least 4 days for the post.");
   });
 
 export type ExchangeForm = z.input<typeof exchangeSchema>;
 
-/** A sensible schedule: ten days to gather people, then about three weeks to the last gift. */
+/** A sensible schedule: ten days to gather people, then time to pack, match and post. */
 export function newExchange(today = dayOf(new Date())): ExchangeForm {
   return {
     name: "", description: "", theme: "anything", cover_key: "parcels",
     visibility: "public", region: "all", allowed_states: [], min_participants: 5, max_participants: 30,
-    budgets: [30000, 50000, 75000],
+    budgets: [20000, 30000, 50000],
     join_deadline: addDays(today, 10),
     voting_deadline: addDays(today, 12),
-    matching_at: addDays(today, 14),
-    dispatch_deadline: addDays(today, 24),
-    delivery_deadline: addDays(today, 33),
+    matching_at: addDays(today, 18),
+    dispatch_deadline: addDays(today, 22),
+    delivery_deadline: addDays(today, 31),
   };
 }
 

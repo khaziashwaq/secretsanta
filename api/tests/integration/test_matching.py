@@ -17,6 +17,7 @@ from tests.helpers import (
     gathered,
     matched,
     me,
+    pack,
     prepare,
     rows,
 )
@@ -106,12 +107,11 @@ class TestMatching:
         members = people(6)
         made = gathered(members, ready=False)
         for person in members[:3]:
-            prepare(person)
-        members[3].put("users/me/wishlist", json={"items": IDEAS})  # no address
-        members[4].post("users/me/addresses", json=ADDRESS)  # no wishlist
-        members[4].put("users/me/wishlist", json={"items": IDEAS[:2]})
+            prepare(person, made)
+        pack(members[3], made)  # no address
+        members[4].post("users/me/addresses", json=ADDRESS)  # no box
         assert [viewer(p, made)["needs"] for p in members[2:]] == [
-            [], ["address"], ["wishlist"], ["wishlist", "address"],
+            [], ["address"], ["box"], ["box", "address"],
         ]  # fmt: skip
         pass_time(made, "matching_at")
         tick(client)
@@ -125,7 +125,7 @@ class TestMatching:
         members = people(4)
         made = gathered(members, ready=False)
         for person in members[:2]:
-            prepare(person)
+            prepare(person, made)
         pass_time(made, "matching_at")
         tick(client)
         assert (stored(made), stored(made, "cancel_reason")) == ("cancelled", "too_few_people")
@@ -136,7 +136,7 @@ class TestMatching:
         for person in members:
             person.patch("users/me", json={"state_code": "ML", "city": "Shillong"})
         made = gathered(members, ready=False, allowed_states=["ML"])
-        prepare(members[0], state_code="KA", city="Bengaluru", pin_code="560001")
+        prepare(members[0], made, state_code="KA", city="Bengaluru", pin_code="560001")
         assert viewer(members[0], made)["needs"] == ["address"]
         members[0].post("users/me/addresses", json=ADDRESS)
         seen = viewer(members[0], made)
@@ -218,7 +218,10 @@ class TestSecrecy:
             admin.post(f"exchanges/{made['slug']}/match")
         pairs, by = active_pairs(made), names(members)
         for santa in pairs:
-            sent = by[santa].post(f"exchanges/{made['slug']}/my-assignment/sent", json={"carrier": "dtdc"})
+            sent = by[santa].post(
+                f"exchanges/{made['slug']}/my-assignment/sent",
+                json={"carrier": "dtdc", "tracking_number": "D12345678"},
+            )
             assert sent.status_code == 200
         tick(client)
         reads = [
@@ -236,6 +239,10 @@ class TestSecrecy:
             "users/{username}",
             "health",
             "auth/google/start",
+            "boxes",
+            "boxes/map",
+            "boxes/{box_id}",
+            "boxes/{box_id}/photo",  # see test_boxes
             "admin/overview",  # administrators only, and it names no pairs either
         }  # list new endpoints above
         ids = dict(
@@ -458,18 +465,6 @@ class TestWishlist:
         [person] = people(1)
         assert person.put("users/me/wishlist", json={"items": IDEAS * 2}).status_code == 422
 
-    def test_cannot_be_emptied_while_a_santa_uses_it(self, client, people):
-        members = people(3)
-        made = matched(client, members)
-        assert error(members[0].put("users/me/wishlist", json={"items": IDEAS[:2]})) == (
-            409,
-            "wishlist_in_use",
-        )
-        better = [*IDEAS, {"title": "A kite"}]
-        assert members[0].put("users/me/wishlist", json={"items": better}).status_code == 200
-        santa = next(p for p in members if len(assignment(p, made).json()["wishlist"]["items"]) == 4)
-        assert santa is not members[0]
-
 
 class TestBlocks:
     def test_list_and_undo(self, people):
@@ -510,14 +505,14 @@ class TestNews:
             vote(person, made, 500)
         pass_time(made, "voting_deadline")
         assert tick(client).json() == {"exchanges_advanced": 1, "emails_sent": 3}
-        assert outbox.messages[0]["subject"] == "The budget is ₹500"
+        assert outbox.messages[0]["subject"] == "Time to pack: the budget is ₹500"
         pass_time(made, "matching_at")
         assert tick(client).json()["emails_sent"] == 3
         assert tick(client).json()["emails_sent"] == 0
         text = outbox.messages[-1]["text"]
         assert f"/exchanges/{made['slug']}/assignment" in text
         [newest, older] = members[0].get("notifications").json()
-        assert (newest["title"], newest["is_read"]) == ("Your parcel is ready to open", False)
+        assert (newest["title"], newest["is_read"]) == ("Your box has somewhere to go", False)
         members[0].post("notifications/read", json={"until": older["created_at"]})
         assert [n["is_read"] for n in members[0].get("notifications").json()] == [False, True]
         assert not any(n["is_read"] for n in members[1].get("notifications").json())
@@ -525,7 +520,7 @@ class TestNews:
     def test_reminders_twice_and_only_if_needed(self, client, people):
         members = people(3)
         made = gathered(members, ready=False)
-        prepare(members[0])
+        prepare(members[0], made)
         count = "SELECT count(*) FROM notifications WHERE kind = 'reminder'"
         pass_time(made, "voting_deadline")
         rows("UPDATE exchanges SET matching_at = now() + interval '49 hours'")
@@ -592,12 +587,12 @@ class TestNews:
         members[0].post(f"exchanges/{made['slug']}/leave")
         pass_time(made, "matching_at")
         tick(client)
-        assert {m["subject"] for m in outbox.messages} == {"Book Lovers Secret Santa is cancelled"}
+        assert {m["subject"] for m in outbox.messages} == {"Childhood in a Box is cancelled"}
 
 
 def test_joined_but_unmatched_members_need_nothing_from_a_new_exchange(people):
     a, b = people(2)
     made = create(a)
     assert join(b, made).status_code in (200, 201)
-    assert viewer(b, made)["needs"] == ["wishlist", "address"]
+    assert viewer(b, made)["needs"] == ["box", "address"]
     assert viewer(b, made)["parcel"] == "none"
