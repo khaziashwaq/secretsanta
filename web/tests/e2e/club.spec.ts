@@ -1,6 +1,6 @@
 import { stat } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import { PASSWORD, PHOTO, expect, expectSoundPage, linkFromEmail, newEmail, test } from "./helpers";
+import { PASSWORD, PHOTO, admin, expect, expectSoundPage, linkFromEmail, newEmail, newMember, test } from "./helpers";
 
 test.use({ actionTimeout: 10_000 });
 
@@ -163,6 +163,40 @@ test("an owner sets up a club, a member joins, and the box is posted", async ({ 
   await guest.goto(`/c/${slug}`);
   await expect(guest.getByRole("main").getByText("I'll send it again, free.")).toBeVisible();
   await visitor.close();
+});
+
+test("a club that outgrows the free plan is asked to upgrade, until it has paid", async ({ page, request }, info) => {
+  test.setTimeout(90_000);
+  const slug = `plan-${randomUUID().slice(0, 8)}`;
+  await newMember(page);
+  await page.goto("/club");
+  await page.getByLabel("Club name").fill("The Paper Lantern");
+  await page.getByLabel("Link name").fill(slug);
+  await page.getByLabel("Price in rupees").fill("399");
+  await page.getByLabel("Razorpay link").fill("https://rzp.io/rzp/lantern");
+  await page.getByRole("button", { name: "Make my page" }).click();
+  await expect(page.getByRole("heading", { name: "Add your first box" })).toBeVisible();
+
+  const address = { recipient_name: "Riya Sen", phone: "9876543210", line1: "14 Ferry Lane", city: "Kolkata", state_code: "WB", pin_code: "700001" };
+  const join = async () => {
+    const response = await request.post(`/api/v1/clubs/${slug}/join`, { data: { ...address, email: newEmail() } });
+    expect(response.status(), await response.text()).toBe(201);
+  };
+  const upgrade = page.getByRole("link", { name: "Upgrade for ₹299 a month" });
+  for (let i = 0; i < 10; i++) await join();
+  await page.reload();
+  await expect(page.getByText("10 active members", { exact: true })).toBeVisible();
+  await expect(upgrade).toHaveCount(0);
+  await join();
+  await page.reload();
+  await expect(upgrade).toHaveAttribute("href", "https://rzp.io/rzp/postday");
+  await expectSoundPage(page);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${info.project.name}-upgrade.png` });
+
+  admin("set-plan", slug, "paid");
+  await page.reload();
+  await expect(page.getByText("11 active members", { exact: true })).toBeVisible();
+  await expect(upgrade).toHaveCount(0);
 });
 
 test("a link nobody owns, and a private page without its key", async ({ page }) => {

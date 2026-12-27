@@ -31,7 +31,7 @@ const month = [
 
 const questions = [
   { question: "How do I get paid?", answer: "Straight from your members, through your own Razorpay link. We never hold your money. For now you check who has paid and tick them off yourself." },
-  { question: "What does it cost?", answer: "Nothing while we're getting started. If that changes, we'll tell you first and you can leave with your list." },
+  { question: "What does it cost?", answer: `Nothing for a club of up to ${clubBrand.freeMembers} active members. Above that it's ${clubBrand.planPrice}, however big you get. We don't take a share of what your members pay you. If you started your club before we set a price, it stays free.` },
   { question: "Will it find members for me?", answer: "No, and we won't pretend it does. It gives people who find you a page that's never out of date, and it makes your posts quicker to share." },
   { question: "Is the artwork made by AI?", answer: "No. The pictures are laid out from your own photos and your own words. Nothing is invented." },
   { question: "Who can see my members' addresses?", answer: "You can, once someone has paid, so you can post to them. They're encrypted, they never appear on your page, and we erase them 60 days after someone cancels." },
@@ -50,7 +50,7 @@ export default function ClubsPage() {
               {clubBrand.name} is for people who run a mail club in India: your page, your members, your labels and your posts, in one place.
             </p>
             <div className="mt-8"><StartButton /></div>
-            <p className="mt-3 text-mute">Free while we&apos;re getting started. You need a Razorpay link to take payments.</p>
+            <p className="mt-3 text-mute">Free for clubs of up to {clubBrand.freeMembers} members, then {clubBrand.planPrice}. You need a Razorpay link to take payments.</p>
           </div>
           <Envelope />
         </section>

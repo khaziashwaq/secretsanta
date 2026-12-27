@@ -13,4 +13,7 @@ export const clubBrand = {
   name: "Postday",
   tagline: "Run your mail club from one place",
   description: "One page that never goes stale, a posting list that makes itself, and a month of posts from your own photos.",
+  /** The API's copy of this limit is FREE_MEMBERS in clubs/service.py. */
+  freeMembers: 10,
+  planPrice: "₹299 a month",
 } as const;

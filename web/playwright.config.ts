@@ -24,6 +24,7 @@ export default defineConfig({
         ENVIRONMENT: "test",
         DATABASE_URL: process.env.E2E_DATABASE_URL ?? "postgresql://postgres@localhost:5432/secretly_e2e",
         WEB_ORIGIN: WEB,
+        PLAN_PAYMENT_URL: "https://rzp.io/rzp/postday",
         DEV_MAILBOX_DIR: "../web/test-results-mail",
       },
     },

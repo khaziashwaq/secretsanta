@@ -26,6 +26,7 @@ Deploy in this order, because each step needs a value from the one before.
    | `TICK_SECRET` | `openssl rand -base64 32` |
    | `ADDRESS_KEYS` | `{"1":"<openssl rand -base64 32>"}` |
    | `RESEND_API_KEY`, `EMAIL_FROM` | From Resend |
+   | `PLAN_PAYMENT_URL` | Optional. Your Razorpay link for the mail club plan. Until it's set, no club is asked to pay |
 
    **Keep a copy of `ADDRESS_KEYS` in a password manager.** If it is lost, every stored address is unreadable.
 4. **Vercel.** Import the repository with root directory `web`. Set `API_ORIGIN` (the Render address), `PROXY_SECRET` (the same value), `SITE_URL` (the public web address, used for shared links) and `NEXT_PUBLIC_SUPPORT_EMAIL` (an inbox you read).

@@ -19,6 +19,7 @@ _Updated 27 December 2026_
 ## Mail clubs (Postday)
 A second product in the same app, for people who run a mail club in India. [Design](docs/superpowers/specs/2026-12-27-mail-clubs-design.md). It is the front page; City in a Box moved to `/city`. A club's page is `/c/NAME`, and its owner works in `/club`. "Postday" is a working name in `web/config/brand.ts` and `api/app/modules/clubs/mail.py`, not checked for trademarks or domains.
 - **Built, tested locally:** the club page, joining with an address, private member links, ticking off payments, address labels, posted emails with tracking, lost-mail reports, and pictures and captions made from the owner's photos.
+- **The plan:** free up to 10 active members, then ₹299 a month, switched on by hand with `python -m app.admin set-plan`. No club is asked to pay until `PLAN_PAYMENT_URL` is set on the API. Clubs from before the price stay free.
 - **The owner ticks who paid.** We only link to their Razorpay page, so nothing here knows about a payment, and pausing here doesn't stop one.
 - **Not tested:** a real Razorpay link, real email, sharing from a real phone, and labels on real sticker paper.
 - Shares accounts with City in a Box, and no other tables. Deleting an account deletes its club and members.

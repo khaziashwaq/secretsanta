@@ -5,9 +5,12 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 
 from app.admin import main as admin_command
+from app.core.config import Settings, get_settings
 from app.core.db import get_session_factory
 from app.main import app
 from app.modules.clubs import service
@@ -349,6 +352,77 @@ class TestContentKit:
         assert outbox.messages[-1]["subject"] == "Today's post: Last day to order"
         owner.put("my-club", json={**CLUB, "reminders": False})
         assert remind(13) == 0
+
+
+PLAN_LINK = "https://rzp.io/rzp/postday"
+
+
+class TestPlan:
+    """Ten active members are free. Bigger clubs are asked to pay, and nobody is ever locked out."""
+
+    @pytest.fixture
+    def on_sale(self, monkeypatch):
+        monkeypatch.setattr(get_settings(), "plan_payment_url", PLAN_LINK)
+
+    @staticmethod
+    def fill(client, count, start=0):
+        for i in range(start, start + count):
+            assert join(client, f"member{i}@example.com").status_code == 201
+
+    @staticmethod
+    def asked(owner):
+        club = owner.get("my-club").json()
+        assert (club["plan_payment_url"] is not None) == club["needs_plan"]
+        return club["needs_plan"]
+
+    def test_eleventh_active_member_brings_the_button(self, client, owner, outbox, on_sale):
+        self.fill(client, 10)
+        assert not self.asked(owner)
+        self.fill(client, 1, start=10)
+        assert owner.get("my-club").json()["plan_payment_url"] == PLAN_LINK
+        assert join(client, "later@example.com").status_code == 201  # joining still works
+        for who in ("member0@example.com", "member1@example.com"):
+            key = key_from(outbox, who)
+            client.put("clubs/enchanted-post/member/status", json={"status": "paused"}, headers=key)
+        assert not self.asked(owner)
+
+    def test_nothing_is_asked_until_there_is_a_way_to_pay(self, client, owner):
+        self.fill(client, 11)
+        assert not self.asked(owner)
+
+    def test_switched_by_hand(self, client, owner, on_sale):
+        self.fill(client, 11)
+        assert "paid" in admin_command(["set-plan", "enchanted-post", "paid"])
+        assert not self.asked(owner)
+        admin_command(["set-plan", "enchanted-post", "free"])
+        assert self.asked(owner)
+        admin_command(["set-plan", "enchanted-post", "founder"])
+        assert not self.asked(owner)
+        with pytest.raises(SystemExit):
+            admin_command(["set-plan", "enchanted-post", "gold"])
+        with pytest.raises(SystemExit):
+            admin_command(["set-plan", "nobody", "paid"])
+
+    def test_owner_cannot_choose_and_visitors_cannot_see(self, client, owner, on_sale):
+        self.fill(client, 11)
+        owner.put("my-club", json={**CLUB, "plan": "paid", "needs_plan": False})
+        assert self.asked(owner)
+        assert "plan" not in client.get("clubs/enchanted-post").text
+
+    def test_only_a_razorpay_link_is_accepted(self):
+        assert Settings(plan_payment_url="").plan_payment_url is None
+        with pytest.raises(ValueError):
+            Settings(plan_payment_url="https://rzp.io.evil.example/pay")
+
+
+def test_clubs_from_before_the_plan_stay_free(owner):
+    config = Config("alembic.ini")
+    command.downgrade(config, "0006")
+    command.upgrade(config, "head")
+    assert rows("SELECT plan FROM clubs")[0][0] == "founder"
+    rows("DELETE FROM clubs")
+    assert owner.post("my-club", json=CLUB).status_code == 201
+    assert rows("SELECT plan FROM clubs")[0][0] == "free"
 
 
 def test_member_key_and_email_stay_out_of_logs(owner, outbox, capsys):

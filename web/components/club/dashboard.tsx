@@ -8,6 +8,7 @@ import { LoadProblem, Loading } from "@/components/site/states";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { myBoxesQuery, type MyBox } from "@/lib/club";
+import { clubBrand } from "@/config/brand";
 import { formatDay } from "@/lib/dates";
 import { MyPhoto } from "./my-photo";
 import { useMyClub } from "./require-club";
@@ -62,6 +63,15 @@ export function Dashboard() {
       </div>
 
       <div className="mt-5 grid gap-3">
+        {club.plan_payment_url && (
+          <Notice className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 sm:px-5">
+            <div className="max-w-[58ch]">
+              <p className="font-semibold">Your club has outgrown the free plan</p>
+              <p>{clubBrand.name} is free for up to {clubBrand.freeMembers} active members, then {clubBrand.planPrice}. When you pay, give your club&apos;s link name, <strong className="break-all">{club.slug}</strong>. We switch you over by hand, so this message can stay up for a day or so.</p>
+            </div>
+            <Button asChild><a href={club.plan_payment_url} target="_blank" rel="noreferrer">Upgrade for {clubBrand.planPrice}</a></Button>
+          </Notice>
+        )}
         {lost.map((box) => (
           <Notice key={box.id} tone="problem">
             {box.lost === 1 ? "1 person says" : `${box.lost} people say`} {box.title} hasn&apos;t arrived.{" "}

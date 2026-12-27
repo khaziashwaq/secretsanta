@@ -1,9 +1,10 @@
-"""Grants or removes administrator access, forgives boxes someone never sent, and takes mail clubs offline.
+"""Grants or removes administrator access, forgives boxes someone never sent, and manages mail clubs.
 
 Deliberately not possible through the API.
 
 Usage: python -m app.admin grant|revoke|forgive EMAIL
        python -m app.admin hide-club|show-club NAME_IN_ITS_LINK
+       python -m app.admin set-plan NAME_IN_ITS_LINK free|paid|founder
 """
 
 import sys
@@ -35,6 +36,13 @@ def main(arguments: list[str]) -> str:
                     raise SystemExit("There's no club with that link.")
                 club.hidden_at = datetime.now(UTC) if action == "hide-club" else None
             return f"Done: {action}."
+        case ["set-plan", slug, "free" | "paid" | "founder" as plan]:
+            with get_session_factory().begin() as session:
+                club = session.scalar(select(Club).where(Club.slug == slug.strip().lower()))
+                if club is None:
+                    raise SystemExit("There's no club with that link.")
+                club.plan = plan
+            return f"Done: {club.slug} is now {plan}."
     raise SystemExit(__doc__)
 
 

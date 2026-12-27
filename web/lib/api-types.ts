@@ -2242,6 +2242,10 @@ export interface components {
             is_hidden: boolean;
             /** Active Members */
             active_members: number;
+            /** Needs Plan */
+            needs_plan: boolean;
+            /** Plan Payment Url */
+            plan_payment_url: string | null;
         };
         /** NotificationOut */
         NotificationOut: {

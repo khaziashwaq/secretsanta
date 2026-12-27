@@ -22,3 +22,4 @@ services:
       - { key: ADDRESS_KEY_VERSION, value: "1" }
       - { key: RESEND_API_KEY, sync: false }
       - { key: EMAIL_FROM, sync: false }
+      - { key: PLAN_PAYMENT_URL, sync: false }

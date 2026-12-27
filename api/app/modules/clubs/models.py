@@ -14,6 +14,7 @@ class Club(Base):
         CheckConstraint("slug ~ '^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$'", name="slug"),
         CheckConstraint("price_paise BETWEEN 100 AND 10000000", name="price"),
         CheckConstraint("wait_days BETWEEN 5 AND 60", name="wait_days"),
+        CheckConstraint("plan IN ('free','paid','founder')", name="plan"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -33,6 +34,8 @@ class Club(Base):
     wait_days: Mapped[int] = mapped_column(SmallInteger, server_default="21", default=21)
     accepting: Mapped[bool] = mapped_column(server_default=text("true"), default=True)
     reminders: Mapped[bool] = mapped_column(server_default=text("true"), default=True)
+    # Set by an administrator. Founders joined before there was a price and never pay.
+    plan: Mapped[str] = mapped_column(server_default="free", default="free")
     hidden_at: Mapped[datetime | None]  # set by an administrator
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 

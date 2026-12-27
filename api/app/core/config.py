@@ -1,9 +1,11 @@
 import base64
 from functools import lru_cache
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import AfterValidator, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.core.razorpay import razorpay_link
 
 DEV_JWT_SECRET = "development-only-secret-never-use-in-production"
 DEV_PROXY_SECRET = "development-proxy-secret"
@@ -34,6 +36,11 @@ class Settings(BaseSettings):
     resend_api_key: SecretStr | None = None
     email_from: str = "Secretly <hello@example.com>"
     dev_mailbox_dir: str = ".dev-mailbox"
+
+    # Where mail clubs pay us. Until it's set, no club is asked to.
+    plan_payment_url: Annotated[
+        str | None, AfterValidator(lambda link: razorpay_link(link) if link else None)
+    ] = None
 
     @property
     def is_production(self) -> bool:

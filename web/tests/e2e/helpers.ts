@@ -152,10 +152,12 @@ export async function publish(page: Page, name: string, { isPrivate = false } = 
   return slugOf(page);
 }
 
-/** Make someone an administrator, with the command used in production. */
-export function grantAdmin(email: string) {
-  execFileSync("uv", ["run", "python", "-m", "app.admin", "grant", email], {
+/** Run an administrator's command, as in production. */
+export function admin(...command: string[]) {
+  execFileSync("uv", ["run", "python", "-m", "app.admin", ...command], {
     cwd: path.join(__dirname, "../../../api"),
     env: { ...process.env, DATABASE_URL: E2E_DATABASE },
   });
 }
+
+export const grantAdmin = (email: string) => admin("grant", email);

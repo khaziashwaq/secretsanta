@@ -50,6 +50,12 @@ The same app also holds Postday, for people who run a mail club: open the front 
 uv run python -m app.admin hide-club NAME
 ```
 
+To record that a club has paid for its plan (`free` undoes it, `founder` means free for good):
+
+```bash
+uv run python -m app.admin set-plan NAME paid
+```
+
 To change a setting, copy `api/.env.example` to `api/.env`, or `web/.env.example` to `web/.env.local`.
 
 ## Check it

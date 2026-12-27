@@ -11,6 +11,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.crypto import Sealed, get_address_cipher
 from app.core.errors import AppError, not_found
 from app.modules.auth.models import User
@@ -45,6 +46,7 @@ from app.modules.users.service import hold_account
 log = logging.getLogger("app.clubs")
 INDIA = ZoneInfo("Asia/Kolkata")
 MAX_MEMBERS, MAX_BOXES, MAX_PHOTOS = 1000, 120, 6
+FREE_MEMBERS = 10  # active ones; the web app's copy is in config/brand.ts
 KEEP_ADDRESS_DAYS = 60
 MAX_EMAIL_ATTEMPTS = 24  # the scheduler runs hourly, so about a day
 REMIND_FROM_HOUR = 9
@@ -181,7 +183,15 @@ def _my_club(session: Session, club: Club) -> MyClub:
         select(func.count()).where(ClubMember.club_id == club.id, ClubMember.status == "active")
     )
     fields = {name: getattr(club, name) for name in ClubIn.model_fields}
-    return MyClub(**fields, is_hidden=club.hidden_at is not None, active_members=active or 0)
+    link = get_settings().plan_payment_url
+    needs_plan = bool(link) and club.plan == "free" and (active or 0) > FREE_MEMBERS
+    return MyClub(
+        **fields,
+        is_hidden=club.hidden_at is not None,
+        active_members=active or 0,
+        needs_plan=needs_plan,
+        plan_payment_url=link if needs_plan else None,
+    )
 
 
 def my_club(session: Session, owner: UUID) -> MyClub | None:

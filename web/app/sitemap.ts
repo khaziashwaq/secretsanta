@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const site = process.env.SITE_URL ?? "http://localhost:3000";
-  return ["", "/explore", "/boxes", "/city", "/privacy", "/terms"].map((path) => ({ url: site + path }));
+  return ["", "/explore", "/boxes", "/city", "/privacy", "/terms"].map((path) => ({ url: siteUrl + path }));
 }

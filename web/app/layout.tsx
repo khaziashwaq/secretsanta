@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import { brand } from "@/config/brand";
+import { siteUrl } from "@/config/site";
 import "./globals.css";
 
 const anek = localFont({
@@ -12,7 +13,7 @@ const anek = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: { default: `${brand.name}: ${brand.tagline}`, template: `%s | ${brand.name}` },
   description: brand.description,
   openGraph: { siteName: brand.name, locale: "en_IN", type: "website" },

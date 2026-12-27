@@ -1,7 +1,6 @@
 import re
 from datetime import date, datetime
 from typing import Annotated, Literal, Self
-from urllib.parse import urlsplit
 from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, Field, model_validator
@@ -20,6 +19,7 @@ from app.core.catalog import (
     ShortNote,
     StateCode,
 )
+from app.core.razorpay import razorpay_link
 from app.modules.auth.schemas import Email
 
 ClubColor = Literal["forest", "berry", "gold", "ink", "plum"]
@@ -37,24 +37,6 @@ def _slug(value: str) -> str:
     return value
 
 
-def _razorpay(value: str) -> str:
-    """Members are sent here to pay, so nothing but Razorpay's own addresses is allowed."""
-    problem = "Paste a Razorpay link, like https://rzp.io/rzp/your-club."
-    value = value.strip()
-    if len(value) > 300 or re.search(r"[\s\\]", value):
-        raise ValueError(problem)
-    try:
-        url = urlsplit(value)
-        port = url.port
-    except ValueError:
-        raise ValueError(problem) from None
-    host = url.hostname or ""
-    known = host in ("rzp.io", "razorpay.me", "razorpay.com") or host.endswith(".razorpay.com")
-    if url.scheme != "https" or not known or port or "@" in url.netloc or len(url.path) < 2:
-        raise ValueError(problem)
-    return value
-
-
 def _instagram(value: str) -> str:
     value = re.sub(r"^(https?://)?(www\.)?instagram\.com/", "", value.strip()).split("?")[0].strip("/@ ")
     if value and not re.fullmatch(r"[A-Za-z0-9._]{1,30}", value):
@@ -69,7 +51,7 @@ class ClubIn(BaseModel):
     about: Description = ""
     price_paise: Annotated[int, Field(ge=100, le=10_000_000)]
     price_note: OptionalLine = ""
-    payment_url: Annotated[str, AfterValidator(_razorpay)]
+    payment_url: Annotated[str, AfterValidator(razorpay_link)]
     instagram: Annotated[str, AfterValidator(_instagram)] = ""
     color: ClubColor = "forest"
     refund_policy: LongNote = ""
@@ -82,6 +64,8 @@ class ClubIn(BaseModel):
 class MyClub(ClubIn):
     is_hidden: bool
     active_members: int
+    needs_plan: bool
+    plan_payment_url: str | None  # only when a plan is needed
 
 
 class ClubBoxIn(BaseModel):
