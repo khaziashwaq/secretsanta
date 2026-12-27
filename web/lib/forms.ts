@@ -72,3 +72,49 @@ export const wishlistSchema = z.object({
   avoid: z.string().trim().max(500, "Use at most 500 characters."),
   note: z.string().trim().max(500, "Use at most 500 characters."),
 });
+
+// ── Mail clubs ──
+
+const mailTo = addressSchema.omit({ is_default: true });
+export const clubAddressSchema = mailTo;
+export const joinSchema = mailTo.extend({
+  email,
+  agreed: z.boolean().refine(Boolean, "Tick this so the club can post to you."),
+});
+
+const rupees = z
+  .string()
+  .trim()
+  .regex(/^\d{1,6}(\.\d{1,2})?$/, "Enter an amount like 399.")
+  .refine((value) => Number(value) >= 1, "Enter at least ₹1.");
+const upTo = (most: number) => z.string().trim().max(most, `Use at most ${most} characters.`);
+
+export const clubSchema = z.object({
+  name: upTo(80).min(3, "Use at least 3 characters."),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/, "Use 3 to 30 letters, numbers or hyphens."),
+  tagline: upTo(120),
+  about: upTo(600),
+  price: rupees,
+  price_note: upTo(120),
+  payment_url: z.string().trim().min(1, "Paste your Razorpay link."),
+  instagram: upTo(100),
+  color: z.enum(["forest", "berry", "gold", "ink", "plum"]),
+  refund_policy: upTo(500),
+  lost_policy: upTo(500),
+  wait_days: z.coerce.number<string | number>("Enter a number of days.").int().min(5, "Use at least 5 days.").max(60, "Use at most 60 days."),
+  accepting: z.boolean(),
+  reminders: z.boolean(),
+});
+
+export const clubBoxSchema = z
+  .object({
+    title: upTo(80).min(3, "Use at least 3 characters."),
+    description: upTo(600),
+    items: z.string(),
+    closes_on: z.string().min(1, "Choose a day."),
+    posts_on: z.string().min(1, "Choose a day."),
+  })
+  .refine((box) => !box.closes_on || !box.posts_on || box.posts_on > box.closes_on, {
+    path: ["posts_on"],
+    message: "Choose a day after orders close.",
+  });

@@ -905,6 +905,338 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/clubs/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show */
+        get: operations["show_api_v1_clubs__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{slug}/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Photo */
+        get: operations["photo_api_v1_clubs__slug__photos__photo_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{slug}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join
+         * @description Answers the same whether or not this email is already a member.
+         */
+        post: operations["join_api_v1_clubs__slug__join_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{slug}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Link */
+        post: operations["send_link_api_v1_clubs__slug__link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{slug}/member": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Membership */
+        get: operations["membership_api_v1_clubs__slug__member_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{slug}/member/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Address */
+        put: operations["change_address_api_v1_clubs__slug__member_address_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{slug}/member/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Status */
+        put: operations["change_status_api_v1_clubs__slug__member_status_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clubs/{slug}/member/lost/{box_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report Lost */
+        post: operations["report_lost_api_v1_clubs__slug__member_lost__box_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Club */
+        get: operations["my_club_api_v1_my_club_get"];
+        /** Update Club */
+        put: operations["update_club_api_v1_my_club_put"];
+        /** Create Club */
+        post: operations["create_club_api_v1_my_club_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Members */
+        get: operations["members_api_v1_my_club_members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Member */
+        delete: operations["remove_member_api_v1_my_club_members__member_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/boxes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Boxes */
+        get: operations["my_boxes_api_v1_my_club_boxes_get"];
+        put?: never;
+        /** Add Box */
+        post: operations["add_box_api_v1_my_club_boxes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/boxes/{box_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Box */
+        get: operations["my_box_api_v1_my_club_boxes__box_id__get"];
+        /** Update Box */
+        put: operations["update_box_api_v1_my_club_boxes__box_id__put"];
+        post?: never;
+        /** Delete Box */
+        delete: operations["delete_box_api_v1_my_club_boxes__box_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/boxes/{box_id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Photo */
+        post: operations["add_photo_api_v1_my_club_boxes__box_id__photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Photo */
+        get: operations["my_photo_api_v1_my_club_photos__photo_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Photo */
+        delete: operations["delete_photo_api_v1_my_club_photos__photo_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/boxes/{box_id}/posting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Posting */
+        get: operations["posting_api_v1_my_club_boxes__box_id__posting_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/boxes/{box_id}/parcels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Parcels */
+        put: operations["change_parcels_api_v1_my_club_boxes__box_id__parcels_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/boxes/{box_id}/parcels/{member_id}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Tracking */
+        put: operations["set_tracking_api_v1_my_club_boxes__box_id__parcels__member_id__tracking_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-club/boxes/{box_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Content Kit */
+        get: operations["content_kit_api_v1_my_club_boxes__box_id__content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1154,6 +1486,166 @@ export interface components {
             postage: components["schemas"]["PostageEstimate"];
             /** My Option Id */
             my_option_id: string | null;
+        };
+        /** ClubAddress */
+        ClubAddress: {
+            /** Recipient Name */
+            recipient_name: string;
+            /** Phone */
+            phone: string;
+            /** Line1 */
+            line1: string;
+            /**
+             * Line2
+             * @default
+             */
+            line2: string;
+            /**
+             * Landmark
+             * @default
+             */
+            landmark: string;
+            /** City */
+            city: string;
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+            /** Pin Code */
+            pin_code: string;
+        };
+        /** ClubBoxIn */
+        ClubBoxIn: {
+            /** Title */
+            title: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Items
+             * @default []
+             */
+            items: string[];
+            /**
+             * Closes On
+             * Format: date
+             */
+            closes_on: string;
+            /**
+             * Posts On
+             * Format: date
+             */
+            posts_on: string;
+        };
+        /** ClubIn */
+        ClubIn: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /**
+             * Tagline
+             * @default
+             */
+            tagline: string;
+            /**
+             * About
+             * @default
+             */
+            about: string;
+            /** Price Paise */
+            price_paise: number;
+            /**
+             * Price Note
+             * @default
+             */
+            price_note: string;
+            /** Payment Url */
+            payment_url: string;
+            /**
+             * Instagram
+             * @default
+             */
+            instagram: string;
+            /**
+             * Color
+             * @default forest
+             * @enum {string}
+             */
+            color: "forest" | "berry" | "gold" | "ink" | "plum";
+            /**
+             * Refund Policy
+             * @default
+             */
+            refund_policy: string;
+            /**
+             * Lost Policy
+             * @default
+             */
+            lost_policy: string;
+            /**
+             * Wait Days
+             * @default 21
+             */
+            wait_days: number;
+            /**
+             * Accepting
+             * @default true
+             */
+            accepting: boolean;
+            /**
+             * Reminders
+             * @default true
+             */
+            reminders: boolean;
+        };
+        /** ClubMemberOut */
+        ClubMemberOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Email */
+            email: string;
+            /** City */
+            city: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "cancelled";
+            /**
+             * Joined At
+             * Format: date-time
+             */
+            joined_at: string;
+            /** Boxes Paid */
+            boxes_paid: number;
+        };
+        /** ClubPhotoIn */
+        ClubPhotoIn: {
+            /** Photo */
+            photo: string;
+            /**
+             * Caption
+             * @default
+             */
+            caption: string;
+        };
+        /** ContentKit */
+        ContentKit: {
+            club: components["schemas"]["PublicClub"];
+            box: components["schemas"]["MyBox"];
+            /** Posts */
+            posts: components["schemas"]["PlannedPost"][];
+            /** Shots */
+            shots: string[];
         };
         /**
          * Dates
@@ -1459,6 +1951,44 @@ export interface components {
             /** Problem Open */
             problem_open: boolean;
         };
+        /** JoinIn */
+        JoinIn: {
+            /** Recipient Name */
+            recipient_name: string;
+            /** Phone */
+            phone: string;
+            /** Line1 */
+            line1: string;
+            /**
+             * Line2
+             * @default
+             */
+            line2: string;
+            /**
+             * Landmark
+             * @default
+             */
+            landmark: string;
+            /** City */
+            city: string;
+            /**
+             * State Code
+             * @enum {string}
+             */
+            state_code: "AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB";
+            /** Pin Code */
+            pin_code: string;
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
+        /** JoinOut */
+        JoinOut: {
+            /** Payment Url */
+            payment_url: string;
+        };
         /**
          * LeaveIn
          * @description Needed only after matching. Administrators can see it; other members can't.
@@ -1466,6 +1996,14 @@ export interface components {
         LeaveIn: {
             /** Reason */
             reason?: ("budget" | "postage" | "time" | "other") | null;
+        };
+        /** LinkIn */
+        LinkIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
         };
         /** LoginIn */
         LoginIn: {
@@ -1476,6 +2014,14 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** LostIn */
+        LostIn: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /**
          * MatchStatus
@@ -1541,6 +2087,49 @@ export interface components {
             /** State Code */
             state_code: ("AN" | "AP" | "AR" | "AS" | "BR" | "CH" | "CG" | "DH" | "DL" | "GA" | "GJ" | "HR" | "HP" | "JK" | "JH" | "KA" | "KL" | "LA" | "LD" | "MP" | "MH" | "MN" | "ML" | "MZ" | "NL" | "OD" | "PY" | "PB" | "RJ" | "SK" | "TN" | "TS" | "TR" | "UP" | "UK" | "WB") | null;
         };
+        /** MemberParcel */
+        MemberParcel: {
+            /**
+             * Box Id
+             * Format: uuid
+             */
+            box_id: string;
+            /** Title */
+            title: string;
+            /** Posted At */
+            posted_at: string | null;
+            /** Tracking */
+            tracking: string;
+            /** Can Report */
+            can_report: boolean;
+            /** Report From */
+            report_from: string | null;
+            /** Lost At */
+            lost_at: string | null;
+            /** Sorted At */
+            sorted_at: string | null;
+        };
+        /**
+         * Membership
+         * @description What a private link opens. Shows only where mail goes, in case the link is ever passed on.
+         */
+        Membership: {
+            /** Club Slug */
+            club_slug: string;
+            /** Club Name */
+            club_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "cancelled";
+            /** Going To */
+            going_to: string | null;
+            /** Payment Url */
+            payment_url: string;
+            /** Parcels */
+            parcels: components["schemas"]["MemberParcel"][];
+        };
         /** MembershipIn */
         MembershipIn: {
             /** Max Total Paise */
@@ -1550,6 +2139,109 @@ export interface components {
         MessageOut: {
             /** Message */
             message: string;
+        };
+        /** MyBox */
+        MyBox: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Items */
+            items: string[];
+            /**
+             * Closes On
+             * Format: date
+             */
+            closes_on: string;
+            /**
+             * Posts On
+             * Format: date
+             */
+            posts_on: string;
+            /** Photos */
+            photos: components["schemas"]["PhotoOut"][];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "upcoming" | "current" | "past";
+            /** Paid */
+            paid: number;
+            /** Posted */
+            posted: number;
+            /** Lost */
+            lost: number;
+        };
+        /** MyClub */
+        MyClub: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /**
+             * Tagline
+             * @default
+             */
+            tagline: string;
+            /**
+             * About
+             * @default
+             */
+            about: string;
+            /** Price Paise */
+            price_paise: number;
+            /**
+             * Price Note
+             * @default
+             */
+            price_note: string;
+            /** Payment Url */
+            payment_url: string;
+            /**
+             * Instagram
+             * @default
+             */
+            instagram: string;
+            /**
+             * Color
+             * @default forest
+             * @enum {string}
+             */
+            color: "forest" | "berry" | "gold" | "ink" | "plum";
+            /**
+             * Refund Policy
+             * @default
+             */
+            refund_policy: string;
+            /**
+             * Lost Policy
+             * @default
+             */
+            lost_policy: string;
+            /**
+             * Wait Days
+             * @default 21
+             */
+            wait_days: number;
+            /**
+             * Accepting
+             * @default true
+             */
+            accepting: boolean;
+            /**
+             * Reminders
+             * @default true
+             */
+            reminders: boolean;
+            /** Is Hidden */
+            is_hidden: boolean;
+            /** Active Members */
+            active_members: number;
         };
         /** NotificationOut */
         NotificationOut: {
@@ -1611,6 +2303,16 @@ export interface components {
             /** Pin Code */
             pin_code: string;
         };
+        /** ParcelsIn */
+        ParcelsIn: {
+            /** Member Ids */
+            member_ids: string[];
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "paid" | "unpaid" | "posted" | "unposted" | "sorted";
+        };
         /** Person */
         Person: {
             /** Username */
@@ -1622,6 +2324,37 @@ export interface components {
              * @enum {string}
              */
             avatar_key: "parcel" | "kite" | "chai" | "marigold" | "book" | "lamp" | "mango" | "peacock";
+        };
+        /** PhotoOut */
+        PhotoOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Caption */
+            caption: string;
+        };
+        /** PlannedPost */
+        PlannedPost: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "reveal" | "item" | "closing_soon" | "last_day" | "posting";
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Title */
+            title: string;
+            /** Caption */
+            caption: string;
+            /** Photo Id */
+            photo_id: string | null;
         };
         /**
          * PostageBand
@@ -1671,6 +2404,44 @@ export interface components {
              * @default 2026-08-01
              */
             effective_from: string;
+        };
+        /** Posting */
+        Posting: {
+            box: components["schemas"]["MyBox"];
+            /** Rows */
+            rows: components["schemas"]["PostingRow"][];
+        };
+        /** PostingRow */
+        PostingRow: {
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+            /** Name */
+            name: string;
+            /** City */
+            city: string;
+            /** Email */
+            email: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "cancelled";
+            /** Paid */
+            paid: boolean;
+            /** Posted At */
+            posted_at: string | null;
+            /** Tracking */
+            tracking: string;
+            /** Lost At */
+            lost_at: string | null;
+            /** Lost Note */
+            lost_note: string;
+            /** Sorted At */
+            sorted_at: string | null;
+            address: components["schemas"]["ClubAddress"] | null;
         };
         /** ProblemIn */
         ProblemIn: {
@@ -1758,6 +2529,71 @@ export interface components {
             liked_categories?: ("books" | "stationery" | "coffee_tea" | "snacks" | "plants" | "handmade" | "home_decor" | "games_puzzles" | "art_craft" | "accessories" | "self_care" | "music" | "kitchen" | "tech_accessories")[] | null;
             /** Disliked Categories */
             disliked_categories?: ("books" | "stationery" | "coffee_tea" | "snacks" | "plants" | "handmade" | "home_decor" | "games_puzzles" | "art_craft" | "accessories" | "self_care" | "music" | "kitchen" | "tech_accessories")[] | null;
+        };
+        /**
+         * PublicBox
+         * @description What anyone may see of a box. Adding a field here publishes it.
+         */
+        PublicBox: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Items */
+            items: string[];
+            /**
+             * Closes On
+             * Format: date
+             */
+            closes_on: string;
+            /**
+             * Posts On
+             * Format: date
+             */
+            posts_on: string;
+            /** Photos */
+            photos: components["schemas"]["PhotoOut"][];
+        };
+        /**
+         * PublicClub
+         * @description What anyone may see of a club. Adding a field here publishes it.
+         */
+        PublicClub: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Tagline */
+            tagline: string;
+            /** About */
+            about: string;
+            /** Price Paise */
+            price_paise: number;
+            /** Price Note */
+            price_note: string;
+            /** Instagram */
+            instagram: string;
+            /**
+             * Color
+             * @enum {string}
+             */
+            color: "forest" | "berry" | "gold" | "ink" | "plum";
+            /** Refund Policy */
+            refund_policy: string;
+            /** Lost Policy */
+            lost_policy: string;
+            /** Wait Days */
+            wait_days: number;
+            /** Accepting */
+            accepting: boolean;
+            current: components["schemas"]["PublicBox"] | null;
+            /** Past */
+            past: components["schemas"]["PublicBox"][];
         };
         /** ReceivedIn */
         ReceivedIn: {
@@ -1950,10 +2786,23 @@ export interface components {
             /** Boxes */
             boxes: number;
         };
+        /** StatusIn */
+        StatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "paused" | "cancelled";
+        };
         /** TokenIn */
         TokenIn: {
             /** Token */
             token: string;
+        };
+        /** TrackingIn */
+        TrackingIn: {
+            /** Tracking */
+            tracking: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -3854,6 +4703,795 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Answer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    show_api_v1_clubs__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicClub"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    photo_api_v1_clubs__slug__photos__photo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    join_api_v1_clubs__slug__join_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_link_api_v1_clubs__slug__link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    membership_api_v1_clubs__slug__member_get: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Key": string;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_address_api_v1_clubs__slug__member_address_put: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Key": string;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClubAddress"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_status_api_v1_clubs__slug__member_status_put: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Key": string;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_lost_api_v1_clubs__slug__member_lost__box_id__post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Member-Key": string;
+            };
+            path: {
+                slug: string;
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LostIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_club_api_v1_my_club_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyClub"] | null;
+                };
+            };
+        };
+    };
+    update_club_api_v1_my_club_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClubIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyClub"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_club_api_v1_my_club_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClubIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyClub"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    members_api_v1_my_club_members_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClubMemberOut"][];
+                };
+            };
+        };
+    };
+    remove_member_api_v1_my_club_members__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_boxes_api_v1_my_club_boxes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBox"][];
+                };
+            };
+        };
+    };
+    add_box_api_v1_my_club_boxes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClubBoxIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBox"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_box_api_v1_my_club_boxes__box_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBox"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_box_api_v1_my_club_boxes__box_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClubBoxIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBox"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_box_api_v1_my_club_boxes__box_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_photo_api_v1_my_club_boxes__box_id__photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClubPhotoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyBox"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_photo_api_v1_my_club_photos__photo_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_photo_api_v1_my_club_photos__photo_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    posting_api_v1_my_club_boxes__box_id__posting_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Posting"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_parcels_api_v1_my_club_boxes__box_id__parcels_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParcelsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Posting"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_tracking_api_v1_my_club_boxes__box_id__parcels__member_id__tracking_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Posting"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    content_kit_api_v1_my_club_boxes__box_id__content_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                box_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentKit"];
                 };
             };
             /** @description Validation Error */

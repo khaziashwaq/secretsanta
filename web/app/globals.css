@@ -122,3 +122,28 @@ input[type="file"]::file-selector-button {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Mail clubs. The striped edge is the one on an airmail envelope, in the club's own colour. */
+@utility airmail {
+  --stripe: var(--club, var(--color-forest));
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--stripe) 0 14px,
+    var(--color-paper) 14px 24px,
+    var(--color-kraft-deep) 24px 38px,
+    var(--color-paper) 38px 48px
+  );
+}
+/* A postage stamp: scalloped holes punched along all four edges. */
+@utility perforated {
+  --hole: 5px;
+  --step: 16px;
+  padding: 11px;
+  background: var(--color-paper);
+  mask:
+    radial-gradient(circle var(--hole), #0000 97%, #000) calc(var(--step) / -2) calc(var(--step) / -2) / var(--step) var(--step) round,
+    linear-gradient(#000 0 0) center / calc(100% - var(--step)) calc(100% - var(--step)) no-repeat;
+}
+@page {
+  margin: 10mm;
+}

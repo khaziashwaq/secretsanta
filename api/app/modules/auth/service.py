@@ -14,6 +14,7 @@ from app.modules.auth import repository as repo
 from app.modules.auth.models import OneTimeToken, RefreshToken, User
 from app.modules.auth.schemas import RegisterIn
 from app.modules.boxes import service as boxes
+from app.modules.clubs import service as clubs
 from app.modules.exchanges import service as exchanges
 from app.modules.matching import service as matching
 from app.modules.notifications import email as mail
@@ -206,6 +207,7 @@ def delete_account(session: Session, user_id: UUID, password: str) -> None:
     matching.erase_addresses(session, user_id=user_id)
     sending.erase(session, user_id)
     boxes.erase(session, user_id)
+    clubs.erase(session, user_id)
     trust.erase(session, user_id)
     wishlists.erase(session, user_id)
     notifications.erase(session, user_id)

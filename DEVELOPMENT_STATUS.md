@@ -1,6 +1,6 @@
 # Development status
 
-_Updated 26 December 2026_
+_Updated 27 December 2026_
 
 **Now:** the product is City in a Box, built on what began as Secretly, a Secret Santa. The whole journey works, tested locally and not deployed.
 **Next:** put it online with [the deployment steps](docs/10-deployment.md).
@@ -15,6 +15,13 @@ _Updated 26 December 2026_
 | 5. Receiving, problems, reports, backup Santas | Built. No automatic tracking |
 | 6. Booking a real courier | Not started: needs a courier's agreement and test credentials |
 | 7. Admin page, audit log, all emails | Built. Online payment not started: only needed with 6 |
+
+## Mail clubs (Postday)
+A second product in the same app, for people who run a mail club in India. [Design](docs/superpowers/specs/2026-12-27-mail-clubs-design.md). Start at `/clubs`; a club's page is `/c/NAME`, and its owner works in `/club`. "Postday" is a working name in `web/config/brand.ts` and `api/app/modules/clubs/mail.py`, not checked for trademarks or domains.
+- **Built, tested locally:** the club page, joining with an address, private member links, ticking off payments, address labels, posted emails with tracking, lost-mail reports, and pictures and captions made from the owner's photos.
+- **The owner ticks who paid.** We only link to their Razorpay page, so nothing here knows about a payment, and pausing here doesn't stop one.
+- **Not tested:** a real Razorpay link, real email, sharing from a real phone, and labels on real sticker paper.
+- Shares accounts with City in a Box, and no other tables. Deleting an account deletes its club and members.
 
 ## The change to City in a Box
 Santa and gift below are the old words for sender and box.

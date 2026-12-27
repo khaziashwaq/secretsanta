@@ -44,6 +44,12 @@ Someone who never sent their box can't join another exchange until you clear it:
 uv run python -m app.admin forgive EMAIL
 ```
 
+The same app also holds Postday, for people who run a mail club: open `/clubs`. To take a club's page offline, or bring it back with `show-club`:
+
+```bash
+uv run python -m app.admin hide-club NAME
+```
+
 To change a setting, copy `api/.env.example` to `api/.env`, or `web/.env.example` to `web/.env.local`.
 
 ## Check it

@@ -7,10 +7,12 @@ import { Notice } from "@/components/ui/notice";
 import { ApiError, api, messageOf } from "@/lib/api";
 import { returnPath } from "@/lib/return-path";
 import { useLinkToken } from "@/lib/use-link-token";
+import { useClubVisitor } from "./auth-frame";
 
 /** Asks for a click, because some email scanners open links and would use them up. */
 export function VerifyEmail() {
   const token = useLinkToken();
+  const club = useClubVisitor();
   const queries = useQueryClient();
   const confirm = useMutation({
     mutationFn: () => api("/auth/verify-email", { method: "POST", body: { token } }),
@@ -23,7 +25,7 @@ export function VerifyEmail() {
       <div role="status">
         <h1>{confirm.isSuccess ? "Your email is confirmed" : "This link has already been used"}</h1>
         <p className="mt-4 text-lg">
-          {confirm.isSuccess ? "Next, add a delivery address and a little about yourself." : "Your email is most likely confirmed. Log in to check."}
+          {confirm.isSuccess ? (club ? "Next, log in and set up your club." : "Next, add a delivery address and a little about yourself.") : "Your email is most likely confirmed. Log in to check."}
         </p>
         <Button asChild className="mt-6"><Link href={`/login?next=${encodeURIComponent(returnPath() ?? "/home")}`}>Continue</Link></Button>
       </div>

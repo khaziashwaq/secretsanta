@@ -12,6 +12,7 @@ export function Footer() {
         <ul className="grid gap-x-10 gap-y-1 sm:grid-cols-2 [&_a]:inline-block [&_a]:py-1 [&_a]:underline-offset-4 [&_a:hover]:underline">
           <li><Link href="/explore">Explore exchanges</Link></li>
           <li><Link href="/boxes">Guess the city</Link></li>
+          <li><Link href="/clubs">Run a mail club</Link></li>
           <li><Link href="/#staying-safe">Staying safe</Link></li>
           <li><Link href="/#questions">Questions</Link></li>
           <li><Link href="/privacy">Privacy</Link></li>

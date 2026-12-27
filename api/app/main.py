@@ -10,6 +10,8 @@ from app.jobs.tick import router as tick_router
 from app.modules.admin.router import router as admin_router
 from app.modules.auth.router import router as auth_router
 from app.modules.boxes.router import router as boxes_router
+from app.modules.clubs.router import owner_router as my_club_router
+from app.modules.clubs.router import router as clubs_router
 from app.modules.exchanges.router import router as exchanges_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.trust.router import router as trust_router
@@ -39,6 +41,8 @@ def create_app() -> FastAPI:
     v1.include_router(admin_router)
     v1.include_router(exchanges_router)
     v1.include_router(boxes_router)
+    v1.include_router(clubs_router)
+    v1.include_router(my_club_router)
     v1.include_router(tick_router)
 
     @v1.get("/health", tags=["System"])

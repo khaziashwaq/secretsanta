@@ -234,6 +234,8 @@ class TestSecrecy:
             path.removeprefix("/api/v1/").replace("{slug}", made["slug"])
             for path, methods in app.openapi()["paths"].items()
             if "get" in methods
+            # Mail clubs share no tables with exchanges, so they know no pairs; see test_clubs.
+            and not path.startswith(("/api/v1/clubs/", "/api/v1/my-club"))
         }
         assert known - set(reads) == {
             "users/{username}",

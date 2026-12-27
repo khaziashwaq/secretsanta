@@ -7,3 +7,10 @@ export const brand = {
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@example.com",
   termsVersion: "2026-12",
 } as const;
+
+/** The product for mail club owners. A working name: not yet checked for trademarks or domains. The API's copy is in clubs/mail.py. */
+export const clubBrand = {
+  name: "Postday",
+  tagline: "Run your mail club from one place",
+  description: "One page that never goes stale, a posting list that makes itself, and a month of posts from your own photos.",
+} as const;

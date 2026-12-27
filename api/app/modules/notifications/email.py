@@ -56,9 +56,9 @@ def get_email_sender() -> EmailSender:
     return MailboxSender(settings.dev_mailbox_dir)
 
 
-def compose(lines: list[str], button: str, url: str) -> tuple[str, str]:
+def compose(lines: list[str], button: str, url: str, *, brand: str | None = None) -> tuple[str, str]:
     """Plain text and HTML versions of one short message with one button."""
-    brand = get_settings().brand_name
+    brand = brand or get_settings().brand_name
     text = "\n\n".join([*lines, f"{button}:\n{url}", brand])
     paragraphs = "".join(f"<p>{html.escape(line)}</p>" for line in lines)
     body = (
@@ -93,7 +93,7 @@ def send_verification(sender: EmailSender, to: str, token: str) -> None:
     brand = get_settings().brand_name
     _deliver(
         sender, "verify_email", to, "Confirm your email",
-        [f"Welcome to {brand}. Confirm your email and you're ready to join an exchange.",
+        [f"Welcome to {brand}. Confirm your email and you're ready to start.",
          "The link works for 24 hours. If you didn't sign up, ignore this email."],
         "Confirm email", _link("/verify-email", token),
     )  # fmt: skip
