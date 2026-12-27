@@ -12,7 +12,7 @@ import { useSession } from "@/lib/use-session";
 const publicLinks = [
   ["/explore", "Explore exchanges"],
   ["/boxes", "Guess the city"],
-  ["/#how-it-works", "How it works"],
+  ["/city#how-it-works", "How it works"],
 ] as const;
 const memberLinks = [
   ["/home", "Home"],
@@ -53,7 +53,7 @@ export function Header({ memberArea = false }: { memberArea?: boolean }) {
   return (
     <header className="shell py-4">
       <nav aria-label="Main" className="flex flex-wrap items-center justify-between gap-x-6">
-        <Link href={member ? "/home" : "/"} className="wide py-2 text-2xl font-bold text-forest" onClick={() => setOpen(false)}>
+        <Link href={member ? "/home" : "/city"} className="wide py-2 text-2xl font-bold text-forest" onClick={() => setOpen(false)}>
           {brand.name}
         </Link>
         <button

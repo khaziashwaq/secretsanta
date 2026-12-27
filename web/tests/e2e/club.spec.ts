@@ -14,7 +14,8 @@ test("an owner sets up a club, a member joins, and the box is posted", async ({ 
   };
 
   // Signing up from the owners' page leads back to setting up a club.
-  await page.goto("/clubs");
+  await page.goto("/clubs"); // the address this page had first
+  await expect(page).toHaveURL(/\/$/);
   await expectSoundPage(page);
   await shot("landing");
   await page.getByRole("link", { name: "Set up your club" }).click();

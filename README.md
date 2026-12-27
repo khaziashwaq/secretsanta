@@ -44,7 +44,7 @@ Someone who never sent their box can't join another exchange until you clear it:
 uv run python -m app.admin forgive EMAIL
 ```
 
-The same app also holds Postday, for people who run a mail club: open `/clubs`. To take a club's page offline, or bring it back with `show-club`:
+The same app also holds Postday, for people who run a mail club: open the front page. City in a Box is at `/city`. To take a club's page offline, or bring it back with `show-club`:
 
 ```bash
 uv run python -m app.admin hide-club NAME

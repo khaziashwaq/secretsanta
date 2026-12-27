@@ -159,7 +159,7 @@ export function MadeWith() {
   return (
     <footer className="border-t border-line">
       <p className="shell flex flex-wrap gap-x-6 gap-y-1 py-6 text-mute">
-        <Link href="/clubs" className="py-1 underline underline-offset-4">Made with {clubBrand.name}</Link>
+        <Link href="/" className="py-1 underline underline-offset-4">Made with {clubBrand.name}</Link>
         <Link href="/privacy" className="py-1 underline underline-offset-4">Privacy</Link>
         <Link href="/terms" className="py-1 underline underline-offset-4">Terms</Link>
       </p>

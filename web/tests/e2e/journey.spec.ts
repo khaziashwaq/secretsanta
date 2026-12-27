@@ -90,7 +90,7 @@ test("a new person signs up, sets up their account, and later deletes it", async
   await page.goto("/account");
   await expectSoundPage(page);
   await page.getByRole("button", { name: "Log out" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /Send your city/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /You make the mail/ })).toBeVisible();
   await expect(second.getByRole("heading", { name: "Log in" })).toBeVisible();
   await page.goto("/addresses");
   await expect(page).toHaveURL("/login?next=%2Faddresses");

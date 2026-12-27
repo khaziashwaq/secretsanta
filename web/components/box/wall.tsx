@@ -50,7 +50,7 @@ export function OneBox({ id }: { id: string }) {
       <GuessBox box={query.data} alone />
       <p className="mt-10 text-lg">
         A stranger packed this and posted it to someone they&apos;d never met.{" "}
-        <Link href="/" className="font-semibold underline underline-offset-4">Send a box of your own city</Link>, or{" "}
+        <Link href="/city" className="font-semibold underline underline-offset-4">Send a box of your own city</Link>, or{" "}
         <Link href="/boxes" className="underline underline-offset-4">guess another one</Link>.
       </p>
     </>

@@ -4,14 +4,14 @@ import { Suspense } from "react";
 import { ClubHeader } from "@/components/club/header";
 import { StartButton } from "@/components/club/start-button";
 import { Accordion } from "@/components/ui/accordion";
-import { clubBrand } from "@/config/brand";
+import { brand, clubBrand } from "@/config/brand";
 
 const title = `${clubBrand.name}: ${clubBrand.tagline.toLowerCase()}`;
 export const metadata: Metadata = {
   title: { absolute: title },
   description: clubBrand.description,
-  openGraph: { title, description: clubBrand.description, siteName: clubBrand.name, images: [] },
-  twitter: { card: "summary", title, description: clubBrand.description, images: [] },
+  openGraph: { title, description: clubBrand.description, siteName: clubBrand.name },
+  twitter: { card: "summary_large_image", title, description: clubBrand.description },
 };
 
 const jobs = [
@@ -96,6 +96,7 @@ export default function ClubsPage() {
         <p className="shell flex flex-wrap gap-x-6 py-6 text-mute [&_a]:py-1 [&_a]:underline [&_a]:underline-offset-4">
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
+          <Link href="/city">{brand.name}, our box swap</Link>
         </p>
       </footer>
     </>

@@ -21,7 +21,7 @@ export function ClubHeader({ owner = false }: { owner?: boolean }) {
     <header className="print:hidden">
       <div aria-hidden className="airmail h-2" />
       <nav aria-label="Main" className="shell flex flex-wrap items-center justify-between gap-x-6 py-3">
-        <Link href={owner ? "/club" : "/clubs"} className="wide py-2 text-2xl font-bold text-forest">{clubBrand.name}</Link>
+        <Link href={owner ? "/club" : "/"} className="wide py-2 text-2xl font-bold text-forest">{clubBrand.name}</Link>
         {owner ? (
           <div className="-mx-2 flex flex-wrap">
             {links.map(([href, label]) => (

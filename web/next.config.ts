@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
     root: import.meta.dirname,
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  redirects: async () => [{ source: "/clubs", destination: "/", permanent: false }],
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 
